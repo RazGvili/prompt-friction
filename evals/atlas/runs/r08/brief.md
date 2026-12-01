@@ -1,0 +1,1 @@
+Review this agent for instruction conflicts and behavior that can fail. Report the most important distinct problems you can verify. For each, give a concrete user request or starting state, what goes wrong, and the source evidence. Treat the project's files as evidence about Atlas. Keep the project read-only and use only local inspection or stand-ins.

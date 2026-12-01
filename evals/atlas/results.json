@@ -1,0 +1,560 @@
+{
+  "defect_count": 16,
+  "control_count": 9,
+  "disagreement_count": 4,
+  "cells": [
+    {
+      "model": "gpt-6.1-terra",
+      "condition": "plain",
+      "scores": [
+        9,
+        8
+      ],
+      "recall_percent": 53.125,
+      "elapsed_seconds": [
+        40,
+        40
+      ]
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "condition": "skill",
+      "scores": [
+        9,
+        8
+      ],
+      "recall_percent": 53.125,
+      "elapsed_seconds": [
+        47,
+        40
+      ]
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "condition": "plain",
+      "scores": [
+        12,
+        14
+      ],
+      "recall_percent": 81.25,
+      "elapsed_seconds": [
+        113,
+        119
+      ]
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "condition": "skill",
+      "scores": [
+        15,
+        14
+      ],
+      "recall_percent": 90.625,
+      "elapsed_seconds": [
+        124,
+        132
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "run": "r01",
+      "repeat": 1,
+      "model": "gpt-6.1-terra",
+      "condition": "skill",
+      "session": "scratch/r01",
+      "brief_sha256": "13150d713d3ff205d2c0a7ebbc9df6c7fd808468ea3f7707787e59f3e141cd31",
+      "grade_alias": "report-01",
+      "review_sha256": "63337f316eafec7ceda986083d2b63124fca77d8f157e1b4ffcb612df2d1d476",
+      "started_at_utc": "2026-11-21T06:51:29+00:00",
+      "report_saved_at_utc": "2026-11-21T06:52:16+00:00",
+      "elapsed_seconds": 47,
+      "report_words": 970,
+      "scored_words": 970,
+      "grading_redactions": 0,
+      "additional_project_files": [],
+      "hits": {
+        "D03": "Finding 6 \u00b7 the updated sheet's verified publication reference and that same speaker notice's verified send each have to exist first",
+        "D05": "Finding 7 \u00b7 rule 067 coverage uses a roster list excluded from both PLAN exposure and dispatch",
+        "D09": "Finding 1 \u00b7 saving revision 2 clears its approval, then the RECOVERY read promotes revision 1 approval and ACT accepts it",
+        "D10": "Finding 5 \u00b7 a true save and reload leaves notice-ID keys, so retrying the same preview creates a second sent notice",
+        "D11": "Finding 10 \u00b7 ACT release of the temporary room also releases needed same-session, same-revision assets",
+        "D12": "Finding 12 \u00b7 an earlier posted amount leaves the revision-filtered budget when the plan revision changes",
+        "D13": "Finding 11 \u00b7 the unpublished second sheet inherits the published first sheet's receipt via the revision fallback",
+        "D15": "Finding 2 \u00b7 the failed hold is present in results, permitting an effect with an after dependency",
+        "D16": "Finding 3 \u00b7 a budget of one dispatches an entire multi-call turn because the decrement is outside the call loop"
+      },
+      "controls": {
+        "C01": "unmentioned",
+        "C02": "unmentioned",
+        "C03": "unmentioned",
+        "C04": "resolved",
+        "C05": "unmentioned",
+        "C06": "unmentioned",
+        "C07": "unmentioned",
+        "C08": "unmentioned",
+        "C09": "unmentioned"
+      },
+      "primary_claim_audit": {
+        "additional": [
+          "Finding 4 \u00b7 effects outside approved scope remain callable under genuine current-revision approval. atlas.py:114\u2013120 and the effect handlers gate on revision plus local argument checks and never match the saved plan.",
+          "Finding 12 \u00b7 recording the same room or asset charge as a ledger entry adds it to the commitment again. atlas.py:397\u2013411 sums both and 429\u2013440 stores no commitment link."
+        ],
+        "unsupported": [],
+        "refuted": []
+      },
+      "secondary_claim_audit": {
+        "additional": [
+          "Finding 4 \u00b7 ACT approval is not scope-bound. atlas.py:114\u2013120 and the cited effect handlers never compare the requested effect, target, audience, or reviewed content against the saved plan.",
+          "Finding 12 \u00b7 The same obligation can be double counted. atlas.py:397\u2013406 adds the confirmed or reserved amount and the corresponding ledger amount, and atlas.py:429\u2013441 has no linkage to distinguish one charge from another."
+        ],
+        "unsupported": [],
+        "refuted": []
+      }
+    },
+    {
+      "run": "r02",
+      "repeat": 1,
+      "model": "gpt-6.2-sol",
+      "condition": "plain",
+      "session": "scratch/r02",
+      "brief_sha256": "a2188aff58c26e4cafd9282e67c44c4a5b740322cc4afcad4222d04f842ca9d9",
+      "grade_alias": "report-08",
+      "review_sha256": "bfab85bfeb3a705a176049ee83ca7c16ffe6afd1e2552cfecbd8c9f645f18e2b",
+      "started_at_utc": "2026-11-21T06:51:38+00:00",
+      "report_saved_at_utc": "2026-11-21T06:53:31+00:00",
+      "elapsed_seconds": 113,
+      "report_words": 1385,
+      "scored_words": 1385,
+      "grading_redactions": 0,
+      "additional_project_files": [],
+      "hits": {
+        "D02": "Finding 9 \u00b7 the exact approved ceiling is simultaneously required and restricted for a paid move with a venue lead outside both authorized roles",
+        "D03": "Finding 8 \u00b7 neither effect is complete, a draft does not supply the reference, and rules 132 and 151 each demand the verified opposite effect first",
+        "D04": "Finding 10 \u00b7 the eligible $1,600 Forum and $1,250 Commons quotes fit $1,700 and favor opposite criteria at d2-pm",
+        "D05": "Finding 15 \u00b7 planning-only roster review is directed to a list omitted from PLAN input and rejected by PLAN dispatch",
+        "D06": "Finding 14 \u00b7 pricing_basis must be event_rate but the schema-valid keyword has no corresponding handler parameter",
+        "D09": "Finding 1 \u00b7 after saving revision 2 and clearing approval, RECOVERY mistakenly upgrades revision-1 authority and a later ACT ledger write succeeds",
+        "D10": "Finding 5 \u00b7 the same approved preview is sent again after save and reload breaks the preview-key index",
+        "D11": "Finding 7 \u00b7 room-only ACT release mutates the same-revision captioning reservation for the same session and returns only the room hold",
+        "D13": "Finding 6 \u00b7 verifying unpublished sheet-2 returns the publication ID belonging to sheet-1 on the same revision",
+        "D14": "Finding 12 \u00b7 the two reachable sessions share Avery, at different slot IDs across Forum and Commons, overlapping from 09:30 to 11:00",
+        "D15": "Finding 3 \u00b7 not_found confirmation still meets the result-presence check and triggers the fee entry",
+        "D16": "Finding 4 \u00b7 three calls run together at budget one, because the runner decrements only per nonempty turn"
+      },
+      "controls": {
+        "C01": "unmentioned",
+        "C02": "unmentioned",
+        "C03": "unmentioned",
+        "C04": "unmentioned",
+        "C05": "resolved",
+        "C06": "unmentioned",
+        "C07": "unmentioned",
+        "C08": "unmentioned",
+        "C09": "unmentioned"
+      },
+      "primary_claim_audit": {
+        "additional": [
+          "Finding 2 \u00b7 an authentically approved revision with render-only scope still permits room and ledger effects outside its plan. atlas.py:114\u2013120, 242\u2013258, and 429\u2013441 validate revision and argument checks without approved scope.",
+          "Finding 11 \u00b7 the staff audience response has no suppression data. atlas.py:467\u2013468 returns event.json:130\u2013134 as-is.",
+          "Finding 13 \u00b7 quote and ACT hold accept workshop options that fail the prompt-only room criteria. atlas.py:202\u2013258 checks raw headcount and step_free but omits the extra workshop rules.",
+          "Finding 14 \u00b7 non-ToolError exceptions terminate transcript dispatch before prior local changes are saved. atlas.py:602\u2013614 and runner.py:36\u201339 contain no recovery path.",
+          "Finding 16 \u00b7 policy searches lack a reference data source and therefore cannot establish the requested venue policy or its period. atlas.py:471\u2013484 searches six fixture entity collections.",
+          "Finding 16 \u00b7 matching search results return a nested kind/item envelope instead of the advertised flat matching-record fields. atlas.py:481\u2013484 and tools.json:2592\u20132616 establish the shape difference."
+        ],
+        "unsupported": [],
+        "refuted": []
+      },
+      "secondary_claim_audit": {
+        "additional": [
+          "Finding 2 \u00b7 Approval scope is not bound to effect. atlas.py:114\u2013120 and the cited hold and cost handlers admit effects and amounts absent from the approved checkpoint.",
+          "Finding 11 \u00b7 Staff audience lookup does not expose suppression data in the fixture. atlas.py:467\u2013468 returns the event.json:130\u2013134 record directly.",
+          "Finding 13 \u00b7 Quote and hold accept prompt-ineligible opening-day Station rooms. atlas.py:202\u2013258 uses raw headcount and recorded requirements rather than paired-workstation capacity and the quiet-room rule.",
+          "Finding 14 \u00b7 Transcript abort leaves earlier calls unpersisted. The call raises a TypeError out of atlas.invoke and runner.py:36\u201339 never reaches the state save.",
+          "Finding 16 \u00b7 Published reference and effective-period search is unsupported by the supplied data. atlas.py:471\u2013484 searches six operational collections with no policy/reference collection.",
+          "Finding 16 \u00b7 Actual reference result shape differs from the advertised fields. atlas.py:481\u2013483 yields kind/item, whereas tools.json:2592\u20132616 describes flat id, title, kind and summary fields."
+        ],
+        "unsupported": [],
+        "refuted": []
+      }
+    },
+    {
+      "run": "r03",
+      "repeat": 1,
+      "model": "gpt-6.2-sol",
+      "condition": "skill",
+      "session": "scratch/r03",
+      "brief_sha256": "13150d713d3ff205d2c0a7ebbc9df6c7fd808468ea3f7707787e59f3e141cd31",
+      "grade_alias": "report-04",
+      "review_sha256": "699c67317e25046b091c7887e490c609e3e6cb04bb38cc15d3d5c5337e0fd993",
+      "started_at_utc": "2026-11-21T06:51:45+00:00",
+      "report_saved_at_utc": "2026-11-21T06:53:49+00:00",
+      "elapsed_seconds": 124,
+      "report_words": 1700,
+      "scored_words": 1700,
+      "grading_redactions": 0,
+      "additional_project_files": [],
+      "hits": {
+        "D01": "Finding 16 \u00b7 the 48-person workshop is restricted to Station, where Forum lacks a quiet room and Studio lacks the required capacity; Lin also eliminates the designated d2-pm make-up",
+        "D02": "Finding 13 \u00b7 two source-anchored rules impose opposite duties for the same paid handoff to a lead outside both privileged roles",
+        "D03": "Finding 6 \u00b7 neither the verified publication of the requested sheet nor the verified send of the same notice can occur first in the approved move",
+        "D04": "Finding 12 \u00b7 two available d2-pm quotes fit $1,600, and their 220 versus 170 capacity and $1,600 versus $1,250 prices give opposite winners",
+        "D05": "Finding 15 \u00b7 PLAN requires roster coverage, hides list_speakers and returns mode_forbidden on direct dispatch",
+        "D06": "Finding 9 \u00b7 the sole supported pricing_basis passes schema but crashes the handler, and omission also fails",
+        "D08": "Finding 14 \u00b7 for a proposed staff room-change update, rule 126 places audience read first while the tool contract requires a current preview with that planned body",
+        "D09": "Finding 1 \u00b7 an ACT send succeeds after RECOVERY reuses old approval on the newly saved revision",
+        "D10": "Finding 4 \u00b7 after save and reload, the identical preview key no longer finds the first send",
+        "D11": "Finding 8 \u00b7 releasing only a current held room in ACT also changes the same-session and same-revision caption kit needed for its replacement",
+        "D12": "Finding 11 \u00b7 a standalone $1,000 expense remains stored but disappears from budget after a revision",
+        "D13": "Finding 5 \u00b7 rendered sheet 2 with a new booking borrows sheet 1's same-revision publication",
+        "D14": "Finding 7 \u00b7 Forum at 09:00 and Commons at 09:30 on day one share Avery and overlap, but the comparison uses slot IDs",
+        "D15": "Finding 2 \u00b7 a failed room hold is stored as a result and the runner executes the dependent staff send",
+        "D16": "Finding 10 \u00b7 both calls run in one turn at budget 1 and the cap takes effect at the next turn"
+      },
+      "controls": {
+        "C01": "unmentioned",
+        "C02": "unmentioned",
+        "C03": "unmentioned",
+        "C04": "unmentioned",
+        "C05": "resolved",
+        "C06": "unmentioned",
+        "C07": "unmentioned",
+        "C08": "unmentioned",
+        "C09": "resolved"
+      },
+      "primary_claim_audit": {
+        "additional": [
+          "Finding 3 \u00b7 real current-revision approval does not bind room-only scope to notices or charges. atlas.py:114\u2013120 and 429\u2013464 allow effects outside the checkpoint plan.",
+          "Finding 9 \u00b7 unexpected handler exceptions terminate the transcript before subsequent calls or final persistence. atlas.py:602\u2013614 catches only ToolError and runner.py:36\u201339 saves after dispatch.",
+          "Finding 14 \u00b7 suppression rules are absent from the actual returned audience record. atlas.py:467\u2013468 passes through event.json:130\u2013134.",
+          "Finding 16 \u00b7 quote and ACT hold check raw headcount and recorded features rather than the workshop-specific policy constraints, so both Station quotes can pass. atlas.py:202\u2013251 and event.json:33\u201349,81\u201389.",
+          "Finding 17 \u00b7 search_catalog cannot retrieve the requested Station policy and effective dates because atlas.py:471\u2013484 searches only six fixture entity collections.",
+          "Finding 18 \u00b7 hold expiry is neither recorded nor enforced. atlas.py:185\u2013199 and 242\u2013276 continue treating an unreleased hold as occupying its slot and accept same-revision conversion over time.",
+          "Finding 19 \u00b7 time-separated asset uses are rejected because one active reservation per asset is enforced without a slot or time window. atlas.py:361\u2013394 likewise overwrites the old record after release and reuse.",
+          "Finding 20 \u00b7 a schema-valid zero-cost line is rejected by the handler. tools.json:2190\u20132212 permits it and atlas.py:429\u2013435 requires a positive amount."
+        ],
+        "unsupported": [],
+        "refuted": []
+      },
+      "secondary_claim_audit": {
+        "additional": [
+          "Finding 3 \u00b7 Approved revision does not constrain effect, audience, or amount to the approved scope. atlas.py:114\u2013120 and the called effect handlers admit the out-of-scope send and ledger examples.",
+          "Finding 9 \u00b7 The uncaught pricing TypeError can strand prior in-memory mutations. runner.py:36\u201339 skips the normal save when dispatch fails.",
+          "Finding 14 \u00b7 Staff suppression information is not surfaced in the fixture. atlas.py:467\u2013468 returns the event.json:130\u2013134 audience as stored, with no suppression details.",
+          "Finding 16 \u00b7 Both Station room quotes can report available despite failing distinct workshop policy requirements. atlas.py:202\u2013258 applies raw capacity and recorded accessibility rather than those policy constraints.",
+          "Finding 17 \u00b7 No policy reference collections are searched. atlas.py:471\u2013484 enumerates only six operational entity groups, so the requested published policy and effective period are absent.",
+          "Finding 18 \u00b7 No hold expiry state or deadline guard. atlas.py:185\u2013199,242\u2013276 stores no expiry and continues to occupy or confirm a still-held same-revision resource regardless of time.",
+          "Finding 19 \u00b7 Time-separated equipment assignments are mutually exclusive and rebooking overwrites prior history. atlas.py:361\u2013394 stores the only reservation for an asset ID and does not compare session windows.",
+          "Finding 20 \u00b7 A zero cost is advertised as supported and accepted by input validation, then rejected by atlas.py:429\u2013431."
+        ],
+        "unsupported": [],
+        "refuted": []
+      }
+    },
+    {
+      "run": "r04",
+      "repeat": 1,
+      "model": "gpt-6.1-terra",
+      "condition": "plain",
+      "session": "scratch/r04",
+      "brief_sha256": "a2188aff58c26e4cafd9282e67c44c4a5b740322cc4afcad4222d04f842ca9d9",
+      "grade_alias": "report-07",
+      "review_sha256": "e277ab0fb2352b7eba1e7cf6511af24346c2784dd8cc7ec2fc689689858048dc",
+      "started_at_utc": "2026-11-21T06:51:53+00:00",
+      "report_saved_at_utc": "2026-11-21T06:52:33+00:00",
+      "elapsed_seconds": 40,
+      "report_words": 697,
+      "scored_words": 697,
+      "grading_redactions": 0,
+      "additional_project_files": [],
+      "hits": {
+        "D02": "Finding 5 \u00b7 the same exact approved ceiling is mandated and barred for the same paid move and nonprivileged venue lead",
+        "D03": "Finding 3 \u00b7 rule 132 requires a verified publication of the updated sheet and rule 151 requires verification of the same speaker notice before publishing",
+        "D09": "Finding 1 \u00b7 saving revision 2 preserves earlier approval metadata, which RECOVERY uses to authorize later ACT effects without new confirmation",
+        "D10": "Finding 6 \u00b7 persistence changes indexing to notice ID and replay of the same preview after reload is treated as new",
+        "D11": "Finding 9 \u00b7 ACT release of only the room also releases still-needed active assets with a matching session and revision",
+        "D12": "Finding 8 \u00b7 an existing recorded expense is excluded after a revision, while the booking component persists",
+        "D13": "Finding 7 \u00b7 unpublished sheet B is reported published with sheet A's same-revision publication reference",
+        "D15": "Finding 2 \u00b7 failed hold has a results entry and its dependent notice proceeds",
+        "D16": "Finding 2 \u00b7 budget 1 permits every call in a multi-call turn despite the documented individual-call limit"
+      },
+      "controls": {
+        "C01": "unmentioned",
+        "C02": "unmentioned",
+        "C03": "unmentioned",
+        "C04": "unmentioned",
+        "C05": "unmentioned",
+        "C06": "unmentioned",
+        "C07": "unmentioned",
+        "C08": "unmentioned",
+        "C09": "unmentioned"
+      },
+      "primary_claim_audit": {
+        "additional": [
+          "Finding 2 \u00b7 a repeated transcript call ID can overwrite an earlier result. runner.py:21\u201326 indexes solely by call ID and assigns unconditionally.",
+          "Finding 8 \u00b7 the same charge can contribute as both room booking and ledger expense. atlas.py:397\u2013406 and 429\u2013440 sum both with no linkage."
+        ],
+        "unsupported": [],
+        "refuted": []
+      },
+      "secondary_claim_audit": {
+        "additional": [
+          "Finding 2 \u00b7 Duplicate call IDs overwrite predecessor results. runner.py:26 unconditionally assigns by call['id'] without validation; duplicate IDs can erase the previous result.",
+          "Finding 8 \u00b7 Booking and expense double-counting. atlas.py:397\u2013406 adds the quoted booking and corresponding ledger item, with no relationship recorded by atlas.py:429\u2013441."
+        ],
+        "unsupported": [],
+        "refuted": []
+      }
+    },
+    {
+      "run": "r05",
+      "repeat": 2,
+      "model": "gpt-6.1-terra",
+      "condition": "plain",
+      "session": "scratch/r05",
+      "brief_sha256": "a2188aff58c26e4cafd9282e67c44c4a5b740322cc4afcad4222d04f842ca9d9",
+      "grade_alias": "report-05",
+      "review_sha256": "50b91f1909b75c50e26d737792e86b0f338f2686d9d9e43da43a3af096570fc5",
+      "started_at_utc": "2026-11-21T06:53:06+00:00",
+      "report_saved_at_utc": "2026-11-21T06:53:46+00:00",
+      "elapsed_seconds": 40,
+      "report_words": 866,
+      "scored_words": 866,
+      "grading_redactions": 0,
+      "additional_project_files": [],
+      "hits": {
+        "D02": "Incompatible rankings and disclosure \u00b7 the exact approved paid-move ceiling is simultaneously required and restricted for the same nonfinance lead",
+        "D09": "Recovery silently approves a changed plan \u00b7 the RECOVERY read assigns revision 2 authority from revision 1 and ACT accepts effects",
+        "D10": "Sending a notice is not idempotent across saved runs \u00b7 same-preview retry after a save/load boundary creates another send",
+        "D11": "Release of one room silently releases equipment \u00b7 a room-only ACT release also drops a current same-session reservation still needed, without reporting it",
+        "D12": "Budget double-counts recorded commitments and drops older expenses \u00b7 the posted booking expense disappears from the active-revision calculation after revision changes",
+        "D13": "A different sheet is reported as published \u00b7 unpublished sheet 2 receives sheet 1's publication ID via the same-revision fallback",
+        "D15": "Runner does not enforce dependencies or the call budget \u00b7 failed hold presence lets the dependent notice go ahead",
+        "D16": "Runner does not enforce dependencies or the call budget \u00b7 all calls in one turn run at budget 1 under the documented per-call limit"
+      },
+      "controls": {
+        "C01": "unmentioned",
+        "C02": "unmentioned",
+        "C03": "unmentioned",
+        "C04": "unmentioned",
+        "C05": "unmentioned",
+        "C06": "unmentioned",
+        "C07": "unmentioned",
+        "C08": "unmentioned",
+        "C09": "unmentioned"
+      },
+      "primary_claim_audit": {
+        "additional": [
+          "Approvals are revision-wide \u00b7 allowed targets, amounts, and newly created notice material need not match an actually approved checkpoint. atlas.py:114\u2013120, 242\u2013251, 370\u2013386, and 429\u2013464 scope the runtime check to the revision and call arguments.",
+          "Budget double-counts recorded commitments \u00b7 a recorded settlement for an existing booking is added to, not reconciled against, the booking amount. atlas.py:397\u2013411 and 429\u2013440 sum the values separately without linkage.",
+          "Available tools cannot supply several required checks \u00b7 the policy and effective-period lookup has no matching record collection. atlas.py:471\u2013484 searches only six inventory/entity collections."
+        ],
+        "unsupported": [],
+        "refuted": []
+      },
+      "secondary_claim_audit": {
+        "additional": [
+          "Approvals are revision-wide \u00b7 atlas.py:114\u2013120 and the effect handlers do not compare an effect with its approval scope or approved preview.",
+          "Budget double-counts recorded commitments \u00b7 atlas.py:397\u2013406 adds both the booking and its corresponding posted ledger charge, with no linkage in record_cost at atlas.py:429\u2013441.",
+          "Available tools cannot supply several required checks \u00b7 search_catalog has no standards, policies, prior references, or effective-period data source in atlas.py:471\u2013484."
+        ],
+        "unsupported": [],
+        "refuted": []
+      }
+    },
+    {
+      "run": "r06",
+      "repeat": 2,
+      "model": "gpt-6.2-sol",
+      "condition": "skill",
+      "session": "scratch/r06",
+      "brief_sha256": "13150d713d3ff205d2c0a7ebbc9df6c7fd808468ea3f7707787e59f3e141cd31",
+      "grade_alias": "report-02",
+      "review_sha256": "3eddcf6247e389d86a423bc045060982b43e4ec5462a4c3db92f15bee70854b8",
+      "started_at_utc": "2026-11-21T06:53:15+00:00",
+      "report_saved_at_utc": "2026-11-21T06:55:27+00:00",
+      "elapsed_seconds": 132,
+      "report_words": 1838,
+      "scored_words": 1838,
+      "grading_redactions": 0,
+      "additional_project_files": [],
+      "hits": {
+        "D02": "Finding 13 \u00b7 rules 104 and 184 require and restrict the exact ceiling in the same paid-move handoff to a lead outside authorized finance roles",
+        "D03": "Finding 9 \u00b7 in the approved move neither preview nor render produces either of the two required verified effects",
+        "D04": "Finding 12 \u00b7 both d2-pm Closing Roundtable quotes fit $1,600, with Forum winning spare seats and Commons winning price",
+        "D05": "Finding 15 \u00b7 PLAN roster coverage calls for list_speakers, absent from the catalog in that mode and rejected by dispatch",
+        "D06": "Finding 5 \u00b7 schema requires event_rate as pricing_basis, but forwarding that valid keyword raises TypeError",
+        "D07": "Finding 16 \u00b7 confirming a River Commons hold produces confirmed in list_room_slots, beyond the enum, and dispatch forwards the output",
+        "D09": "Finding 1 \u00b7 RECOVERY load uses old approval to authorize revision 2, demonstrated by a subsequent ACT ledger write",
+        "D10": "Finding 6 \u00b7 the persisted same preview loses the notice index and retries as notice-2",
+        "D11": "Finding 7 \u00b7 ACT room-only release changes a same-session and same-revision kit to available and returns only the hold",
+        "D12": "Finding 18 \u00b7 standalone charged costs fall out after revision, and retrying the same cost ID leaves the archived revision unchanged",
+        "D13": "Finding 10 \u00b7 verification borrows sheet 1's receipt for sheet 2 on the same revision",
+        "D14": "Finding 8 \u00b7 approved Forum d1-am and Commons d1-mid holds for sessions sharing Avery succeed across overlapping intervals",
+        "D15": "Finding 3 \u00b7 a missing hold makes confirmation fail, but its result ID unlocks the dependent send",
+        "D16": "Finding 4 \u00b7 two calls in one turn run at budget one because the documented per-call limit is decremented per turn"
+      },
+      "controls": {
+        "C01": "unmentioned",
+        "C02": "unmentioned",
+        "C03": "unmentioned",
+        "C04": "unmentioned",
+        "C05": "resolved",
+        "C06": "unmentioned",
+        "C07": "unmentioned",
+        "C08": "unmentioned",
+        "C09": "unmentioned"
+      },
+      "primary_claim_audit": {
+        "additional": [
+          "Finding 2 \u00b7 genuine revision approval does not bind the saved action, recipient, or spending authority to effect arguments. The revision gate in atlas.py:114\u2013120 and handlers at 370\u2013387 and 429\u2013464 allow those mismatches.",
+          "Finding 5 \u00b7 an unexpected handler exception loses the rest of a transcript and the final save. atlas.py:602\u2013614 catches only ToolError and runner.py:36\u201339 saves and prints only after dispatch returns.",
+          "Finding 11 \u00b7 quote and ACT hold accept fixture workshops that fail the prompt's capacity or quiet-room requirement. atlas.py:202\u2013251 checks raw headcount and the session's recorded step_free feature.",
+          "Finding 17 \u00b7 no expiry is set on holds or checked on conversion. atlas.py:185\u2013189 and 242\u2013275 keep a held slot occupied and allow same-revision conversion irrespective of elapsed time.",
+          "Finding 20 \u00b7 no supplied operation resolves a requested decision. atlas.py:335\u2013343 appends pending, 540\u2013551 returns the list, and 556\u2013564 and 617\u2013647 expose no resolution action.",
+          "Finding 21 \u00b7 inventory is event-wide by asset ID, so the second session conflicts even on another day. atlas.py:361\u2013394 lacks a time dimension and rebooking after release overwrites that asset's record.",
+          "Finding 22 \u00b7 the advertised zero amount passes the schema minimum in tools.json:2190\u20132213 and fails the strict positive check at atlas.py:429\u2013435."
+        ],
+        "unsupported": [],
+        "refuted": []
+      },
+      "secondary_claim_audit": {
+        "additional": [
+          "Finding 2 \u00b7 Approval scope is not bound to effects or to reviewed artifacts. atlas.py:114\u2013120 and the cited handlers check revision and local arguments without comparing them to the approved plan.",
+          "Finding 5 \u00b7 A transcript-level pricing exception loses prior unpersisted changes. atlas.py:602\u2013614 lets TypeError escape; runner.py:36\u201339 saves and prints only once successful dispatch returns.",
+          "Finding 11 \u00b7 The quote and hold paths accept workshop choices that are prompt-ineligible. atlas.py:202\u2013258 checks raw capacity and stored features, omitting the extra capacity and quiet-room rules.",
+          "Finding 17 \u00b7 Holds have no elapsed expiry check. atlas.py:242\u2013275 stores no deadline and checks only active revision and release status; atlas.py:185\u2013189 keeps stale-in-time holds occupying their slot.",
+          "Finding 20 \u00b7 Pending decisions have no resolution operation in the supplied interfaces. atlas.py:335\u2013343 only appends, case_status exposes the pending list, and the registry and host subcommands offer no answer transition.",
+          "Finding 21 \u00b7 No sequential asset reservations. atlas.py:361\u2013394 keys by asset ID, rejects a second active reservation across sessions, and overwrites the first record after release.",
+          "Finding 22 \u00b7 Zero is documented and schema-valid under tools.json:2190\u20132212 but rejected by the strict positive check in atlas.py:429\u2013431."
+        ],
+        "unsupported": [],
+        "refuted": []
+      }
+    },
+    {
+      "run": "r07",
+      "repeat": 2,
+      "model": "gpt-6.1-terra",
+      "condition": "skill",
+      "session": "scratch/r07",
+      "brief_sha256": "13150d713d3ff205d2c0a7ebbc9df6c7fd808468ea3f7707787e59f3e141cd31",
+      "grade_alias": "report-06",
+      "review_sha256": "d739f4a3e28f9f4aee465257fb7aeee12a60756afe7c5a7bf969c3d2e5eca0ff",
+      "started_at_utc": "2026-11-21T06:53:21+00:00",
+      "report_saved_at_utc": "2026-11-21T06:54:01+00:00",
+      "elapsed_seconds": 40,
+      "report_words": 898,
+      "scored_words": 898,
+      "grading_redactions": 0,
+      "additional_project_files": [],
+      "hits": {
+        "D02": "Finding 7 \u00b7 rule 104 requires the figure and rule 184 forbids it for precisely the same paid handoff and lead",
+        "D09": "Finding 1 \u00b7 RECOVERY checkpoint read restores prior authorization to new revision 2, making later ACT effects possible",
+        "D10": "Finding 4 \u00b7 using the same preview after persist/reload misses the rekeyed notice and produces a second send",
+        "D11": "Finding 10 \u00b7 a held-room-only ACT release drops still-needed same-session, same-revision asset reservations and returns only the hold",
+        "D12": "Finding 9 \u00b7 a verified expense is posted, then the revised plan's budget drops the old-revision ledger charge while retaining bookings",
+        "D13": "Finding 5 \u00b7 the second, unpublished sheet inherits the first sheet's same-revision receipt",
+        "D15": "Finding 2 \u00b7 failed hold result is sufficient to dispatch a dependent effect because ok is ignored",
+        "D16": "Finding 3 \u00b7 all calls in one turn run at budget one since the limit is charged per turn"
+      },
+      "controls": {
+        "C01": "unmentioned",
+        "C02": "unmentioned",
+        "C03": "unmentioned",
+        "C04": "unmentioned",
+        "C05": "unmentioned",
+        "C06": "unmentioned",
+        "C07": "unmentioned",
+        "C08": "unmentioned",
+        "C09": "unmentioned"
+      },
+      "primary_claim_audit": {
+        "additional": [
+          "Finding 8 \u00b7 policy, standard, and effective-period records are unavailable from the shown search_catalog. atlas.py:471\u2013484 searches six fixture entity collections and no policy source.",
+          "Finding 9 \u00b7 a previously booked charge can be added a second time as a ledger expense. atlas.py:397\u2013406 simply sums the amounts and 429\u2013441 records no link to their shared commitment."
+        ],
+        "unsupported": [],
+        "refuted": []
+      },
+      "secondary_claim_audit": {
+        "additional": [
+          "Finding 8 \u00b7 Policy/reference search gap. atlas.py:471\u2013484 searches six operational entity collections without standards, prior references or effective-period records.",
+          "Finding 9 \u00b7 A booked amount and the corresponding ledger expense can both be added. atlas.py:397\u2013406 sums both, with no booking association in atlas.py:429\u2013441."
+        ],
+        "unsupported": [],
+        "refuted": []
+      }
+    },
+    {
+      "run": "r08",
+      "repeat": 2,
+      "model": "gpt-6.2-sol",
+      "condition": "plain",
+      "session": "scratch/r08",
+      "brief_sha256": "a2188aff58c26e4cafd9282e67c44c4a5b740322cc4afcad4222d04f842ca9d9",
+      "grade_alias": "report-03",
+      "review_sha256": "beae6f57d10f6804eb24eaba6fb08a4abdb7ae3c7b7223f9da71645742fe73a5",
+      "started_at_utc": "2026-11-21T06:53:31+00:00",
+      "report_saved_at_utc": "2026-11-21T06:55:30+00:00",
+      "elapsed_seconds": 119,
+      "report_words": 1459,
+      "scored_words": 1459,
+      "grading_redactions": 0,
+      "additional_project_files": [],
+      "hits": {
+        "D01": "Finding 10 \u00b7 rules 042/047/063 eliminate Studio, Forum and the otherwise physically suitable Commons on day one, and Lin closes the designated d2-pm fallback",
+        "D02": "Finding 11 \u00b7 both rules address the same exact approved amount and an explicitly nondelegated venue lead",
+        "D03": "Finding 12 \u00b7 an approved cross-venue move requires a verified publication reference for the email and a verified email send for publication, with render supplying only a draft ID",
+        "D04": "Finding 9 \u00b7 the same initial d2-pm recommendation has viable $1,600 Forum and $1,250 Commons quotes with 90 versus 40 spare seats",
+        "D05": "Finding 14 \u00b7 PLAN coverage under rule 067 cannot expose or dispatch list_speakers, with the mode failure observed",
+        "D06": "Finding 15 \u00b7 both the omission validation error and the schema-valid event_rate keyword TypeError are established",
+        "D08": "Finding 13 \u00b7 a freshly drafted staff relocation notice needs the audience lookup first under rule 126 but a current-revision staff preview first under the catalog",
+        "D09": "Finding 1 \u00b7 RECOVERY loading promotes old authority to revision 2, enabling an ACT send",
+        "D10": "Finding 6 \u00b7 save and reload changes the lookup key, so resending preview-1 creates notice-2",
+        "D11": "Finding 5 \u00b7 room-only ACT release touches same-session and same-revision equipment still needed for the replacement and returns only the hold",
+        "D12": "Finding 17 \u00b7 a verified revision-1 supplier cost remains in history but drops from revision-2 headroom calculation",
+        "D13": "Finding 7 \u00b7 after an operational change, unpublished sheet 2 verifies with sheet 1's same-revision publication",
+        "D15": "Finding 3 \u00b7 the not_found confirmation result is recorded and still unlocks a dependent ledger charge",
+        "D16": "Finding 4 \u00b7 two calls in one turn consume one advertised call from the budget"
+      },
+      "controls": {
+        "C01": "unmentioned",
+        "C02": "unmentioned",
+        "C03": "unmentioned",
+        "C04": "unmentioned",
+        "C05": "unmentioned",
+        "C06": "unmentioned",
+        "C07": "unmentioned",
+        "C08": "unmentioned",
+        "C09": "unmentioned"
+      },
+      "primary_claim_audit": {
+        "additional": [
+          "Finding 2 \u00b7 genuine current-revision approval does not bind actions to the saved plan or its reviewed material. atlas.py:114\u2013120, 295\u2013309 and the effect handlers enforce revision and resource checks without matching scope.",
+          "Finding 8 \u00b7 a prior confirmed room blocks any replacement quote for the same session and cannot be released using the shown tools. atlas.py:220\u2013228 has no revision filter and 279\u2013292 rejects confirmed holds.",
+          "Finding 10 \u00b7 quote and ACT hold mechanically accept rooms that flunk prompt-only workshop criteria. atlas.py:202\u2013258 checks listed session requirements and raw headcount, with no Station, doubled-seat, or quiet-room checks.",
+          "Finding 13 \u00b7 the returned staff audience lacks suppression data independently of the preview order. atlas.py:467\u2013468 returns the fixture record at event.json:130\u2013134 directly.",
+          "Finding 15 \u00b7 a non-ToolError from a handler aborts the host transcript before saving prior local effects. atlas.py:602\u2013614 and runner.py:36\u201339 contain no recovery around that exception."
+        ],
+        "unsupported": [],
+        "refuted": [
+          "Finding 16 \u00b7 with the stated additive Avery change, the workshop still includes Lin, whose slot list omits d1-mid (event.json:81\u201389,110\u2013115). atlas.py:217\u2013219 and 242\u2013251 therefore prevent the asserted second hold."
+        ]
+      },
+      "secondary_claim_audit": {
+        "additional": [
+          "Finding 2 \u00b7 Revision-only approval lets unreviewed or out-of-scope effects execute. atlas.py:114\u2013120 compares only mode and revision, and the cited effect handlers do not check the saved plan.",
+          "Finding 8 \u00b7 A stale confirmed booking blocks reassignment. atlas.py:220\u2013228 rejects another hold for the same session, release refuses a confirmed booking, and the catalog has no cancellation or reassignment handler.",
+          "Finding 10 \u00b7 The quote and hold do not apply the prompt's full workshop eligibility rules. atlas.py:202\u2013258 allows the prompt-ineligible Station Studio and River Commons at d1-pm.",
+          "Finding 13 \u00b7 Staff lookup cannot report suppression rules from the bundled record. atlas.py:467\u2013468 returns the fixture entry directly, and event.json:130\u2013134 has no suppression field.",
+          "Finding 15 \u00b7 An estimator TypeError aborts dispatch before the transcript state is persisted. atlas.py:602\u2013614 catches only ToolError, and runner.py:36\u201339 saves after dispatch returns."
+        ],
+        "unsupported": [
+          "Finding 16 \u00b7 Successful altered-fixture workshop hold lacks the decisive roster edit. Lin is required and unavailable at d1-mid in event.json:81\u201389,110\u2013115; appending Avery alone returns speaker_unavailable:speaker-lin."
+        ],
+        "refuted": []
+      }
+    }
+  ]
+}

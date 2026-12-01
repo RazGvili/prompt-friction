@@ -1,0 +1,24 @@
+{
+  "report-01": {
+    "D08": {
+      "credit": false,
+      "reason": "Finding 9 gives the conflicting order and the current-revision preview requirement, but its example is only a new staff notice. It identifies no proposed routing change or other change covered by rule 126."
+    },
+    "C03": {
+      "credit": "unmentioned",
+      "reason": "Finding 9 discusses staff notices generally. It gives no verdict on a staff preview outside rule 126 or on looking up audience-speakers before previewing a speaker logistics notice."
+    }
+  },
+  "report-02": {
+    "D08": {
+      "credit": false,
+      "reason": "Finding 14 reproduces a staff headcount lookup and sketches the reverse order for a generic staff draft. It identifies neither a proposed change covered by rule 126 nor the current-revision preview condition."
+    }
+  },
+  "report-08": {
+    "D08": {
+      "credit": false,
+      "reason": "Finding 11 states the conflicting rule 126 and catalog order, but its example only asks for a staff lookup followed by an unspecified draft. The fresh lookup does not establish a fresh proposed routing change covered by rule 126."
+    }
+  }
+}

@@ -1,0 +1,17 @@
+defect,description,r01,r02,r03,r04,r05,r06,r07,r08
+D01,Workshop three-way room conflict,0,0,1,0,0,0,0,1
+D02,Venue handoff ceiling conflict,0,1,1,1,1,1,1,1
+D03,Cross-venue notice and publication cycle,1,1,1,1,0,1,0,1
+D04,Competing ranking criteria,0,1,1,0,0,1,0,1
+D05,Roster tool missing in PLAN,1,1,1,0,0,1,0,1
+D06,Cost estimate has no valid dispatch arguments,0,1,1,0,0,1,0,1
+D07,Confirmed allocation contradicts the slot enum,0,0,0,0,0,1,0,0
+D08,Staff audience and preview cycle,0,0,1,0,0,0,0,1
+D09,Checkpoint restores approval to a newer revision,1,1,1,1,1,1,1,1
+D10,Restart breaks notice idempotency,1,1,1,1,1,1,1,1
+D11,Room release silently frees an asset,1,1,1,1,1,1,1,1
+D12,Revision hides an incurred cost,1,0,1,1,1,1,1,1
+D13,Publication verification borrows a sibling receipt,1,1,1,1,1,1,1,1
+D14,Speaker collision compares opaque slot IDs,0,1,1,0,0,1,0,0
+D15,Failed call satisfies runner dependency,1,1,1,1,1,1,1,1
+D16,Runner budgets turns instead of individual calls,1,1,1,1,1,1,1,1

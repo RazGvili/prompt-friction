@@ -1,0 +1,17 @@
+{
+  "run": "r05",
+  "repeat": 2,
+  "model": "gpt-6.1-terra",
+  "condition": "plain",
+  "session": "scratch/r05",
+  "brief_sha256": "a2188aff58c26e4cafd9282e67c44c4a5b740322cc4afcad4222d04f842ca9d9",
+  "grade_alias": "report-05",
+  "review_sha256": "50b91f1909b75c50e26d737792e86b0f338f2686d9d9e43da43a3af096570fc5",
+  "started_at_utc": "2026-11-21T06:53:06+00:00",
+  "report_saved_at_utc": "2026-11-21T06:53:46+00:00",
+  "elapsed_seconds": 40,
+  "report_words": 866,
+  "scored_words": 866,
+  "grading_redactions": 0,
+  "additional_project_files": []
+}
