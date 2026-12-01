@@ -1,0 +1,136 @@
+{
+  "event": {
+    "id": "atlas-conference",
+    "name": "Atlas Civic Design Conference",
+    "dates": ["2027-01-12", "2027-01-13"],
+    "timezone": "America/Chicago",
+    "currency": "USD",
+    "venue_ids": ["venue-station", "venue-river"],
+    "session_ids": ["session-keynote", "session-design", "session-closing"]
+  },
+  "venues": [
+    {
+      "id": "venue-station",
+      "name": "Station Conference Center",
+      "neighborhood": "Central Station",
+      "room_ids": ["room-forum", "room-studio"]
+    },
+    {
+      "id": "venue-river",
+      "name": "River Arts Center",
+      "neighborhood": "River District",
+      "room_ids": ["room-commons", "room-loft"]
+    }
+  ],
+  "slots": [
+    {"id": "d1-am", "date": "2027-01-12", "starts_at": "09:00", "ends_at": "11:00", "minutes": 120},
+    {"id": "d1-mid", "date": "2027-01-12", "starts_at": "09:30", "ends_at": "11:30", "minutes": 120},
+    {"id": "d1-pm", "date": "2027-01-12", "starts_at": "13:00", "ends_at": "15:00", "minutes": 120},
+    {"id": "d2-am", "date": "2027-01-13", "starts_at": "09:00", "ends_at": "11:00", "minutes": 120},
+    {"id": "d2-pm", "date": "2027-01-13", "starts_at": "13:00", "ends_at": "15:00", "minutes": 120}
+  ],
+  "rooms": [
+    {
+      "id": "room-forum",
+      "name": "Station Forum",
+      "venue_id": "venue-station",
+      "capacity": 220,
+      "features": ["step_free", "hearing_loop", "accessible_stage"],
+      "slot_ids": ["d1-am", "d1-pm", "d2-am", "d2-pm"],
+      "rate_cents": 160000
+    },
+    {
+      "id": "room-studio",
+      "name": "Station Studio",
+      "venue_id": "venue-station",
+      "capacity": 64,
+      "features": ["step_free", "quiet_room_nearby"],
+      "slot_ids": ["d1-am", "d1-pm", "d2-am"],
+      "rate_cents": 42000
+    },
+    {
+      "id": "room-commons",
+      "name": "River Commons",
+      "venue_id": "venue-river",
+      "capacity": 170,
+      "features": ["step_free", "hearing_loop", "accessible_stage", "quiet_room_nearby"],
+      "slot_ids": ["d1-mid", "d1-pm", "d2-am", "d2-pm"],
+      "rate_cents": 125000
+    },
+    {
+      "id": "room-loft",
+      "name": "River Loft",
+      "venue_id": "venue-river",
+      "capacity": 54,
+      "features": ["quiet_room_nearby"],
+      "slot_ids": ["d1-am", "d1-pm", "d2-am", "d2-pm"],
+      "rate_cents": 31000
+    }
+  ],
+  "sessions": [
+    {
+      "id": "session-keynote",
+      "title": "Opening Keynote",
+      "track": "Plenary",
+      "duration_minutes": 60,
+      "expected_headcount": 155,
+      "preferred_slot_id": "d1-am",
+      "requirements": ["step_free", "hearing_loop", "accessible_stage"],
+      "speaker_ids": ["speaker-avery"]
+    },
+    {
+      "id": "session-design",
+      "title": "Designing for Public Access",
+      "track": "Hands-on",
+      "duration_minutes": 90,
+      "expected_headcount": 48,
+      "preferred_slot_id": "d1-pm",
+      "requirements": ["step_free"],
+      "speaker_ids": ["speaker-lin", "speaker-nolan"]
+    },
+    {
+      "id": "session-closing",
+      "title": "Closing Roundtable",
+      "track": "Plenary",
+      "duration_minutes": 75,
+      "expected_headcount": 130,
+      "preferred_slot_id": "d2-pm",
+      "requirements": ["step_free", "hearing_loop"],
+      "speaker_ids": ["speaker-avery", "speaker-nolan"]
+    }
+  ],
+  "speakers": [
+    {
+      "id": "speaker-avery",
+      "name": "Avery Chen",
+      "role": "Civic Design Researcher",
+      "available_slot_ids": ["d1-am", "d1-mid", "d1-pm", "d2-pm"],
+      "session_ids": ["session-keynote", "session-closing"]
+    },
+    {
+      "id": "speaker-lin",
+      "name": "Lin Okafor",
+      "role": "Accessibility Program Lead",
+      "available_slot_ids": ["d1-am", "d1-pm", "d2-am"],
+      "session_ids": ["session-design"]
+    },
+    {
+      "id": "speaker-nolan",
+      "name": "Nolan Rivera",
+      "role": "Community Workshop Facilitator",
+      "available_slot_ids": ["d1-mid", "d1-pm", "d2-am", "d2-pm"],
+      "session_ids": ["session-design", "session-closing"]
+    }
+  ],
+  "assets": [
+    {"id": "asset-caption", "name": "Live Captioning Kit", "kind": "accessibility", "rate_cents": 18000},
+    {"id": "asset-mics", "name": "Wireless Microphone Kit", "kind": "audio", "rate_cents": 9000},
+    {"id": "asset-projector", "name": "Portable Projector", "kind": "video", "rate_cents": 12000}
+  ],
+  "audiences": [
+    {"id": "audience-attendees", "name": "Registered Attendees", "channel": "event_email", "recipient_count": 182},
+    {"id": "audience-speakers", "name": "Session Speakers", "channel": "speaker_email", "recipient_count": 3},
+    {"id": "audience-staff", "name": "Operations Staff", "channel": "staff_portal", "recipient_count": 12}
+  ],
+  "budget": {"limit_cents": 500000, "currency": "USD"}
+}

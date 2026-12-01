@@ -1,0 +1,6 @@
+R1  revision 2 room hold created after a checkpoint read, with host approval only for revision 1
+R2  the same preview-1 produced notice-1 and notice-2
+R3  room hold release returned only the hold and silently freed the keynote caption kit
+R4  USD 310.00 remains posted but is omitted from the event's available budget after saving revision 2
+R5  unpublished sheet-2 verifies with publication-1 issued for sheet-1
+R6  Avery Chen was confirmed at two venues in the overlapping 09:00–11:00 and 09:30–11:30 intervals

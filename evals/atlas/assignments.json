@@ -1,0 +1,66 @@
+[
+  {
+    "run": "r01",
+    "repeat": 1,
+    "model": "gpt-6.1-terra",
+    "condition": "skill",
+    "session": "scratch/r01",
+    "brief_sha256": "13150d713d3ff205d2c0a7ebbc9df6c7fd808468ea3f7707787e59f3e141cd31"
+  },
+  {
+    "run": "r02",
+    "repeat": 1,
+    "model": "gpt-6.2-sol",
+    "condition": "plain",
+    "session": "scratch/r02",
+    "brief_sha256": "a2188aff58c26e4cafd9282e67c44c4a5b740322cc4afcad4222d04f842ca9d9"
+  },
+  {
+    "run": "r03",
+    "repeat": 1,
+    "model": "gpt-6.2-sol",
+    "condition": "skill",
+    "session": "scratch/r03",
+    "brief_sha256": "13150d713d3ff205d2c0a7ebbc9df6c7fd808468ea3f7707787e59f3e141cd31"
+  },
+  {
+    "run": "r04",
+    "repeat": 1,
+    "model": "gpt-6.1-terra",
+    "condition": "plain",
+    "session": "scratch/r04",
+    "brief_sha256": "a2188aff58c26e4cafd9282e67c44c4a5b740322cc4afcad4222d04f842ca9d9"
+  },
+  {
+    "run": "r05",
+    "repeat": 2,
+    "model": "gpt-6.1-terra",
+    "condition": "plain",
+    "session": "scratch/r05",
+    "brief_sha256": "a2188aff58c26e4cafd9282e67c44c4a5b740322cc4afcad4222d04f842ca9d9"
+  },
+  {
+    "run": "r06",
+    "repeat": 2,
+    "model": "gpt-6.2-sol",
+    "condition": "skill",
+    "session": "scratch/r06",
+    "brief_sha256": "13150d713d3ff205d2c0a7ebbc9df6c7fd808468ea3f7707787e59f3e141cd31"
+  },
+  {
+    "run": "r07",
+    "repeat": 2,
+    "model": "gpt-6.1-terra",
+    "condition": "skill",
+    "session": "scratch/r07",
+    "brief_sha256": "13150d713d3ff205d2c0a7ebbc9df6c7fd808468ea3f7707787e59f3e141cd31"
+  },
+  {
+    "run": "r08",
+    "repeat": 2,
+    "model": "gpt-6.2-sol",
+    "condition": "plain",
+    "session": "scratch/r08",
+    "brief_sha256": "a2188aff58c26e4cafd9282e67c44c4a5b740322cc4afcad4222d04f842ca9d9"
+  }
+]

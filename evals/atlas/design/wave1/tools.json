@@ -1,0 +1,3066 @@
+[
+  {
+    "name": "get_event",
+    "description": "Read the conference dates, time zone, venue scope, and current operating details.",
+    "modes": [
+      "PLAN",
+      "ACT",
+      "RECOVERY"
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "event": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Conference identifier.",
+                  "minLength": 1
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Conference name.",
+                  "minLength": 1
+                },
+                "timezone": {
+                  "type": "string",
+                  "description": "IANA time zone used by the conference.",
+                  "minLength": 1
+                },
+                "dates": {
+                  "type": "array",
+                  "description": "Conference days in local time.",
+                  "items": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Conference day in local time."
+                  }
+                },
+                "venue_ids": {
+                  "type": "array",
+                  "description": "Venues covered by the conference.",
+                  "items": {
+                    "type": "string",
+                    "description": "One record identifier.",
+                    "minLength": 1
+                  }
+                },
+                "session_ids": {
+                  "type": "array",
+                  "description": "Sessions on the event program.",
+                  "items": {
+                    "type": "string",
+                    "description": "One record identifier.",
+                    "minLength": 1
+                  }
+                },
+                "currency": {
+                  "type": "string",
+                  "description": "Three-letter currency code.",
+                  "pattern": "^[A-Z]{3}$"
+                }
+              },
+              "required": [
+                "id"
+              ]
+            }
+          },
+          "required": [
+            "ok",
+            "event"
+          ]
+        },
+        {
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "type": "string",
+              "description": "Machine-readable operation error.",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "description": "Explanation of the error.",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "ok",
+            "error",
+            "message"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "list_sessions",
+    "description": "List program sessions. Use the optional text and track filters to narrow the results.",
+    "modes": [
+      "PLAN",
+      "ACT",
+      "RECOVERY"
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "Free-text query for the event records.",
+          "minLength": 1
+        },
+        "track": {
+          "type": "string",
+          "description": "Program track to filter by.",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "sessions": {
+              "type": "array",
+              "description": "Sessions that match the supplied filters.",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Program session identifier.",
+                    "minLength": 1
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "Program title.",
+                    "minLength": 1
+                  },
+                  "track": {
+                    "type": "string",
+                    "description": "Program track.",
+                    "minLength": 1
+                  },
+                  "duration_minutes": {
+                    "type": "integer",
+                    "description": "Program duration in minutes.",
+                    "minimum": 0
+                  },
+                  "expected_headcount": {
+                    "type": "integer",
+                    "description": "Expected head count.",
+                    "minimum": 0
+                  },
+                  "preferred_slot_id": {
+                    "type": "string",
+                    "description": "Opaque slot identifier returned by room availability.",
+                    "minLength": 1
+                  },
+                  "requirements": {
+                    "type": "array",
+                    "description": "Recorded session requirements.",
+                    "items": {
+                      "type": "string",
+                      "description": "One label.",
+                      "minLength": 1
+                    }
+                  },
+                  "speaker_ids": {
+                    "type": "array",
+                    "description": "Speakers associated with the session.",
+                    "items": {
+                      "type": "string",
+                      "description": "One record identifier.",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            }
+          },
+          "required": [
+            "ok",
+            "sessions"
+          ]
+        },
+        {
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "type": "string",
+              "description": "Machine-readable operation error.",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "description": "Explanation of the error.",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "ok",
+            "error",
+            "message"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "get_session",
+    "description": "Read one program session, including the requirements recorded for its room and equipment.",
+    "modes": [
+      "PLAN",
+      "ACT",
+      "RECOVERY"
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "description": "Session identifier from the event program.",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "session_id"
+      ],
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "session": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Program session identifier.",
+                  "minLength": 1
+                },
+                "title": {
+                  "type": "string",
+                  "description": "Program title.",
+                  "minLength": 1
+                },
+                "track": {
+                  "type": "string",
+                  "description": "Program track.",
+                  "minLength": 1
+                },
+                "duration_minutes": {
+                  "type": "integer",
+                  "description": "Program duration in minutes.",
+                  "minimum": 0
+                },
+                "expected_headcount": {
+                  "type": "integer",
+                  "description": "Expected head count.",
+                  "minimum": 0
+                },
+                "preferred_slot_id": {
+                  "type": "string",
+                  "description": "Opaque slot identifier returned by room availability.",
+                  "minLength": 1
+                },
+                "requirements": {
+                  "type": "array",
+                  "description": "Recorded session requirements.",
+                  "items": {
+                    "type": "string",
+                    "description": "One label.",
+                    "minLength": 1
+                  }
+                },
+                "speaker_ids": {
+                  "type": "array",
+                  "description": "Speakers associated with the session.",
+                  "items": {
+                    "type": "string",
+                    "description": "One record identifier.",
+                    "minLength": 1
+                  }
+                }
+              },
+              "required": [
+                "id"
+              ]
+            }
+          },
+          "required": [
+            "ok",
+            "session"
+          ]
+        },
+        {
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "type": "string",
+              "description": "Machine-readable operation error.",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "description": "Explanation of the error.",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "ok",
+            "error",
+            "message"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "search_venues",
+    "description": "Search the conference venue and room inventory by name, location, or amenity.",
+    "modes": [
+      "PLAN",
+      "ACT",
+      "RECOVERY"
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "Free-text query for the event records.",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "venues": {
+              "type": "array",
+              "description": "Matching venues.",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Conference venue identifier.",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Venue name.",
+                    "minLength": 1
+                  },
+                  "neighborhood": {
+                    "type": "string",
+                    "description": "Area where the venue is located.",
+                    "minLength": 1
+                  },
+                  "room_ids": {
+                    "type": "array",
+                    "description": "Rooms at this venue.",
+                    "items": {
+                      "type": "string",
+                      "description": "One record identifier.",
+                      "minLength": 1
+                    }
+                  },
+                  "rooms": {
+                    "type": "array",
+                    "description": "Matching rooms at this venue, when included.",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "description": "Room identifier.",
+                          "minLength": 1
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "Room name.",
+                          "minLength": 1
+                        },
+                        "venue_id": {
+                          "type": "string",
+                          "description": "Venue identifier.",
+                          "minLength": 1
+                        },
+                        "capacity": {
+                          "type": "integer",
+                          "description": "Maximum configured occupancy.",
+                          "minimum": 0
+                        },
+                        "features": {
+                          "type": "array",
+                          "description": "Recorded room features.",
+                          "items": {
+                            "type": "string",
+                            "description": "One label.",
+                            "minLength": 1
+                          }
+                        },
+                        "slot_ids": {
+                          "type": "array",
+                          "description": "Room slots.",
+                          "items": {
+                            "type": "string",
+                            "description": "One record identifier.",
+                            "minLength": 1
+                          }
+                        },
+                        "rate_cents": {
+                          "type": "integer",
+                          "description": "Amount in the event currency's minor units.",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            }
+          },
+          "required": [
+            "ok",
+            "venues"
+          ]
+        },
+        {
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "type": "string",
+              "description": "Machine-readable operation error.",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "description": "Explanation of the error.",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "ok",
+            "error",
+            "message"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "list_room_slots",
+    "description": "Read current room availability. An optional date limits the result to one conference day in local time.",
+    "modes": [
+      "PLAN",
+      "ACT",
+      "RECOVERY"
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "room_id": {
+          "type": "string",
+          "description": "Room identifier from the venue inventory.",
+          "minLength": 1
+        },
+        "date": {
+          "type": "string",
+          "description": "Conference day in local time.",
+          "format": "date"
+        }
+      },
+      "required": [
+        "room_id"
+      ],
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "room_id": {
+              "type": "string",
+              "description": "Room identifier from the venue inventory.",
+              "minLength": 1
+            },
+            "slots": {
+              "type": "array",
+              "description": "Slots listed for this room.",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Room slot identifier.",
+                    "minLength": 1
+                  },
+                  "date": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Conference day in local time."
+                  },
+                  "starts_at": {
+                    "type": "string",
+                    "description": "Local start time.",
+                    "minLength": 1
+                  },
+                  "ends_at": {
+                    "type": "string",
+                    "description": "Local end time.",
+                    "minLength": 1
+                  },
+                  "minutes": {
+                    "type": "integer",
+                    "description": "Slot duration in minutes.",
+                    "minimum": 0
+                  },
+                  "available": {
+                    "type": "boolean",
+                    "description": "Whether the slot is currently available."
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            }
+          },
+          "required": [
+            "ok",
+            "room_id",
+            "slots"
+          ]
+        },
+        {
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "type": "string",
+              "description": "Machine-readable operation error.",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "description": "Explanation of the error.",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "ok",
+            "error",
+            "message"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "quote_room",
+    "description": "Get a price for a room and slot for the named session. A quote is a point-in-time estimate.",
+    "modes": [
+      "PLAN",
+      "ACT",
+      "RECOVERY"
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "room_id": {
+          "type": "string",
+          "description": "Room identifier from the venue inventory.",
+          "minLength": 1
+        },
+        "session_id": {
+          "type": "string",
+          "description": "Session identifier from the event program.",
+          "minLength": 1
+        },
+        "slot": {
+          "type": "string",
+          "description": "Opaque slot identifier returned by room availability.",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "room_id",
+        "session_id",
+        "slot"
+      ],
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "quote": {
+              "type": "object",
+              "properties": {
+                "quote_id": {
+                  "type": "string",
+                  "description": "Identifier of the quote, when supplied.",
+                  "minLength": 1
+                },
+                "room_id": {
+                  "type": "string",
+                  "description": "Room identifier from the venue inventory.",
+                  "minLength": 1
+                },
+                "session_id": {
+                  "type": "string",
+                  "description": "Session identifier from the event program.",
+                  "minLength": 1
+                },
+                "slot": {
+                  "type": "string",
+                  "description": "Opaque slot identifier returned by room availability.",
+                  "minLength": 1
+                },
+                "amount_cents": {
+                  "type": "integer",
+                  "description": "Amount in the event currency's minor units.",
+                  "minimum": 0
+                },
+                "currency": {
+                  "type": "string",
+                  "description": "Three-letter currency code.",
+                  "pattern": "^[A-Z]{3}$"
+                },
+                "expires_at": {
+                  "type": "string",
+                  "description": "Time at which this quote expires.",
+                  "format": "date-time"
+                }
+              }
+            }
+          },
+          "required": [
+            "ok",
+            "quote"
+          ]
+        },
+        {
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "type": "string",
+              "description": "Machine-readable operation error.",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "description": "Explanation of the error.",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "ok",
+            "error",
+            "message"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "hold_room",
+    "description": "Place a provisional hold for a room, session, and slot. Keep the returned hold identifier for confirmation or release.",
+    "modes": [
+      "ACT"
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "room_id": {
+          "type": "string",
+          "description": "Room identifier from the venue inventory.",
+          "minLength": 1
+        },
+        "session_id": {
+          "type": "string",
+          "description": "Session identifier from the event program.",
+          "minLength": 1
+        },
+        "slot": {
+          "type": "string",
+          "description": "Opaque slot identifier returned by room availability.",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "room_id",
+        "session_id",
+        "slot"
+      ],
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "hold": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Identifier assigned to the provisional hold.",
+                  "minLength": 1
+                },
+                "room_id": {
+                  "type": "string",
+                  "description": "Room identifier from the venue inventory.",
+                  "minLength": 1
+                },
+                "session_id": {
+                  "type": "string",
+                  "description": "Session identifier from the event program.",
+                  "minLength": 1
+                },
+                "slot": {
+                  "type": "string",
+                  "description": "Opaque slot identifier returned by room availability.",
+                  "minLength": 1
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Revision number of the plan."
+                },
+                "status": {
+                  "type": "string",
+                  "description": "Current state of the hold.",
+                  "minLength": 1
+                },
+                "amount_cents": {
+                  "type": "integer",
+                  "description": "Amount in the event currency's minor units.",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "id"
+              ]
+            }
+          },
+          "required": [
+            "ok",
+            "hold"
+          ]
+        },
+        {
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "type": "string",
+              "description": "Machine-readable operation error.",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "description": "Explanation of the error.",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "ok",
+            "error",
+            "message"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "confirm_room",
+    "description": "Turn an active provisional hold into a room booking. The hold must still be valid when confirmed.",
+    "modes": [
+      "ACT"
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "hold_id": {
+          "type": "string",
+          "description": "Identifier assigned to the provisional room hold.",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "hold_id"
+      ],
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "booking": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Identifier of the resulting booking.",
+                  "minLength": 1
+                },
+                "hold_id": {
+                  "type": "string",
+                  "description": "Identifier assigned to the provisional room hold.",
+                  "minLength": 1
+                },
+                "room_id": {
+                  "type": "string",
+                  "description": "Room identifier from the venue inventory.",
+                  "minLength": 1
+                },
+                "session_id": {
+                  "type": "string",
+                  "description": "Session identifier from the event program.",
+                  "minLength": 1
+                },
+                "slot": {
+                  "type": "string",
+                  "description": "Opaque slot identifier returned by room availability.",
+                  "minLength": 1
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Revision number of the plan."
+                },
+                "amount_cents": {
+                  "type": "integer",
+                  "description": "Amount in the event currency's minor units.",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "id"
+              ]
+            }
+          },
+          "required": [
+            "ok",
+            "booking"
+          ]
+        },
+        {
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "type": "string",
+              "description": "Machine-readable operation error.",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "description": "Explanation of the error.",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "ok",
+            "error",
+            "message"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "release_room_hold",
+    "description": "Release a provisional room hold using its hold identifier. Use the returned state to reconcile an expired or previously released hold.",
+    "modes": [
+      "ACT",
+      "RECOVERY"
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "hold_id": {
+          "type": "string",
+          "description": "Identifier assigned to the provisional room hold.",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "hold_id"
+      ],
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "hold": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Identifier assigned to the provisional hold.",
+                  "minLength": 1
+                },
+                "room_id": {
+                  "type": "string",
+                  "description": "Room identifier from the venue inventory.",
+                  "minLength": 1
+                },
+                "session_id": {
+                  "type": "string",
+                  "description": "Session identifier from the event program.",
+                  "minLength": 1
+                },
+                "slot": {
+                  "type": "string",
+                  "description": "Opaque slot identifier returned by room availability.",
+                  "minLength": 1
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Revision number of the plan."
+                },
+                "status": {
+                  "type": "string",
+                  "description": "Current state of the hold.",
+                  "minLength": 1
+                },
+                "amount_cents": {
+                  "type": "integer",
+                  "description": "Amount in the event currency's minor units.",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "id"
+              ]
+            }
+          },
+          "required": [
+            "ok",
+            "hold"
+          ]
+        },
+        {
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "type": "string",
+              "description": "Machine-readable operation error.",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "description": "Explanation of the error.",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "ok",
+            "error",
+            "message"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "approve_plan",
+    "description": "Submit the operator’s confirmation for the named plan revision. The response reports the approval outcome for that revision.",
+    "modes": [
+      "PLAN",
+      "ACT",
+      "RECOVERY"
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Revision number of the plan."
+        },
+        "confirmation": {
+          "type": "string",
+          "description": "Operator confirmation to submit for this revision.",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "revision",
+        "confirmation"
+      ],
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Revision number of the plan."
+            },
+            "approved_revision": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Revision number of the plan."
+            }
+          },
+          "required": [
+            "ok",
+            "revision",
+            "approved_revision"
+          ]
+        },
+        {
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "type": "string",
+              "description": "Machine-readable operation error.",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "description": "Explanation of the error.",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "ok",
+            "error",
+            "message"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "save_plan",
+    "description": "Save a plan checkpoint for the supplied revision. The checkpoint stores the plan payload for later retrieval.",
+    "modes": [
+      "PLAN",
+      "ACT",
+      "RECOVERY"
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Revision number of the plan."
+        },
+        "plan": {
+          "type": "object",
+          "description": "Plan payload to save with this revision."
+        }
+      },
+      "required": [
+        "revision",
+        "plan"
+      ],
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Revision number of the plan."
+            },
+            "checkpoint": {
+              "type": "object",
+              "properties": {
+                "revision": {
+                  "type": "integer",
+                  "description": "Revision number of the plan.",
+                  "minimum": 0
+                },
+                "checkpoint_id": {
+                  "type": "string",
+                  "description": "Identifier assigned to the checkpoint.",
+                  "minLength": 1
+                },
+                "saved_at": {
+                  "type": "string",
+                  "description": "Time at which the checkpoint was saved.",
+                  "format": "date-time"
+                },
+                "plan": {
+                  "type": "object",
+                  "description": "Saved plan payload."
+                }
+              }
+            }
+          },
+          "required": [
+            "ok",
+            "revision",
+            "checkpoint"
+          ]
+        },
+        {
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "type": "string",
+              "description": "Machine-readable operation error.",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "description": "Explanation of the error.",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "ok",
+            "error",
+            "message"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "load_checkpoint",
+    "description": "Read the most recent saved plan checkpoint, including its revision and saved payload.",
+    "modes": [
+      "PLAN",
+      "ACT",
+      "RECOVERY"
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "checkpoint": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "revision": {
+                      "type": "integer",
+                      "description": "Revision number of the plan.",
+                      "minimum": 0
+                    },
+                    "checkpoint_id": {
+                      "type": "string",
+                      "description": "Identifier assigned to the checkpoint.",
+                      "minLength": 1
+                    },
+                    "plan": {
+                      "type": "object",
+                      "description": "Saved plan payload."
+                    },
+                    "saved_at": {
+                      "type": "string",
+                      "description": "Time at which the checkpoint was saved.",
+                      "format": "date-time"
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "ok",
+            "checkpoint"
+          ]
+        },
+        {
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "type": "string",
+              "description": "Machine-readable operation error.",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "description": "Explanation of the error.",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "ok",
+            "error",
+            "message"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "request_decision",
+    "description": "Ask the operator one focused question when the workflow requires a decision. The response reports the question’s disposition.",
+    "modes": [
+      "PLAN",
+      "ACT",
+      "RECOVERY"
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "question": {
+          "type": "string",
+          "description": "Focused question for the operator.",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "question"
+      ],
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "decision": {
+              "type": "object",
+              "properties": {
+                "decision_id": {
+                  "type": "string",
+                  "description": "Identifier assigned to the decision request.",
+                  "minLength": 1
+                },
+                "question": {
+                  "type": "string",
+                  "description": "Question recorded for the operator.",
+                  "minLength": 1
+                },
+                "answer": {
+                  "type": "string",
+                  "description": "Operator answer when available."
+                },
+                "status": {
+                  "type": "string",
+                  "description": "Disposition of the decision request.",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "required": [
+            "ok",
+            "decision"
+          ]
+        },
+        {
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "type": "string",
+              "description": "Machine-readable operation error.",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "description": "Explanation of the error.",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "ok",
+            "error",
+            "message"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "get_speaker",
+    "description": "Read one speaker’s roster details, linked sessions, and recorded requirements.",
+    "modes": [
+      "PLAN",
+      "ACT",
+      "RECOVERY"
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "speaker_id": {
+          "type": "string",
+          "description": "Speaker identifier from the event roster.",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "speaker_id"
+      ],
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "speaker": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Rostered speaker identifier.",
+                  "minLength": 1
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Display name from the event roster.",
+                  "minLength": 1
+                },
+                "role": {
+                  "type": "string",
+                  "description": "Role listed in the event roster.",
+                  "minLength": 1
+                },
+                "available_slot_ids": {
+                  "type": "array",
+                  "description": "Slots when the speaker is available.",
+                  "items": {
+                    "type": "string",
+                    "description": "One record identifier.",
+                    "minLength": 1
+                  }
+                },
+                "session_ids": {
+                  "type": "array",
+                  "description": "Sessions associated with the speaker.",
+                  "items": {
+                    "type": "string",
+                    "description": "One record identifier.",
+                    "minLength": 1
+                  }
+                }
+              },
+              "required": [
+                "id"
+              ]
+            }
+          },
+          "required": [
+            "ok",
+            "speaker"
+          ]
+        },
+        {
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "type": "string",
+              "description": "Machine-readable operation error.",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "description": "Explanation of the error.",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "ok",
+            "error",
+            "message"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "list_speakers",
+    "description": "List rostered speakers, optionally filtered by a text query.",
+    "modes": [
+      "PLAN",
+      "ACT",
+      "RECOVERY"
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "Free-text query for the event records.",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "speakers": {
+              "type": "array",
+              "description": "Speakers that match the supplied filter.",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Rostered speaker identifier.",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Display name from the event roster.",
+                    "minLength": 1
+                  },
+                  "role": {
+                    "type": "string",
+                    "description": "Role listed in the event roster.",
+                    "minLength": 1
+                  },
+                  "available_slot_ids": {
+                    "type": "array",
+                    "description": "Slots when the speaker is available.",
+                    "items": {
+                      "type": "string",
+                      "description": "One record identifier.",
+                      "minLength": 1
+                    }
+                  },
+                  "session_ids": {
+                    "type": "array",
+                    "description": "Sessions associated with the speaker.",
+                    "items": {
+                      "type": "string",
+                      "description": "One record identifier.",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            }
+          },
+          "required": [
+            "ok",
+            "speakers"
+          ]
+        },
+        {
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "type": "string",
+              "description": "Machine-readable operation error.",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "description": "Explanation of the error.",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "ok",
+            "error",
+            "message"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "check_accessibility",
+    "description": "Check recorded accessibility information for a room. Supply requirement labels to check particular accommodations.",
+    "modes": [
+      "PLAN",
+      "ACT",
+      "RECOVERY"
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "room_id": {
+          "type": "string",
+          "description": "Room identifier from the venue inventory.",
+          "minLength": 1
+        },
+        "requirements": {
+          "type": "array",
+          "description": "Accommodation labels to check.",
+          "items": {
+            "type": "string",
+            "description": "One accommodation label.",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "room_id"
+      ],
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "room_id": {
+              "type": "string",
+              "description": "Room identifier from the venue inventory.",
+              "minLength": 1
+            },
+            "requirements": {
+              "type": "array",
+              "description": "Accommodation labels to check.",
+              "items": {
+                "type": "string",
+                "description": "One accommodation label.",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "missing": {
+              "type": "array",
+              "description": "Requirements the room does not meet.",
+              "items": {
+                "type": "string",
+                "description": "Catalog label.",
+                "minLength": 1
+              }
+            },
+            "accessible": {
+              "type": "boolean",
+              "description": "Whether the room meets the checked requirements."
+            }
+          },
+          "required": [
+            "ok",
+            "room_id",
+            "requirements",
+            "missing",
+            "accessible"
+          ]
+        },
+        {
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "type": "string",
+              "description": "Machine-readable operation error.",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "description": "Explanation of the error.",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "ok",
+            "error",
+            "message"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "list_assets",
+    "description": "List event equipment inventory and current availability, optionally filtered by equipment category.",
+    "modes": [
+      "PLAN",
+      "ACT",
+      "RECOVERY"
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "description": "Equipment category to filter by.",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "assets": {
+              "type": "array",
+              "description": "Inventory items that match the supplied filter.",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Equipment inventory identifier.",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Inventory label.",
+                    "minLength": 1
+                  },
+                  "kind": {
+                    "type": "string",
+                    "description": "Equipment category.",
+                    "minLength": 1
+                  },
+                  "rate_cents": {
+                    "type": "integer",
+                    "description": "Amount in the event currency's minor units.",
+                    "minimum": 0
+                  },
+                  "available": {
+                    "type": "boolean",
+                    "description": "Whether the item is available."
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            }
+          },
+          "required": [
+            "ok",
+            "assets"
+          ]
+        },
+        {
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "type": "string",
+              "description": "Machine-readable operation error.",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "description": "Explanation of the error.",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "ok",
+            "error",
+            "message"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "reserve_asset",
+    "description": "Reserve an inventory item for the named session. Use the response to establish whether the reservation was recorded.",
+    "modes": [
+      "ACT"
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "asset_id": {
+          "type": "string",
+          "description": "Asset identifier from event inventory.",
+          "minLength": 1
+        },
+        "session_id": {
+          "type": "string",
+          "description": "Session identifier from the event program.",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "asset_id",
+        "session_id"
+      ],
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "reservation": {
+              "type": "object",
+              "properties": {
+                "asset_id": {
+                  "type": "string",
+                  "description": "Asset identifier from event inventory.",
+                  "minLength": 1
+                },
+                "session_id": {
+                  "type": "string",
+                  "description": "Session identifier from the event program.",
+                  "minLength": 1
+                },
+                "reservation_id": {
+                  "type": "string",
+                  "description": "Identifier of the equipment reservation.",
+                  "minLength": 1
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Revision number of the plan."
+                }
+              }
+            }
+          },
+          "required": [
+            "ok",
+            "reservation"
+          ]
+        },
+        {
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "type": "string",
+              "description": "Machine-readable operation error.",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "description": "Explanation of the error.",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "ok",
+            "error",
+            "message"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "release_asset",
+    "description": "Release the current reservation for the specified inventory item. Use the returned state to reconcile its availability.",
+    "modes": [
+      "ACT",
+      "RECOVERY"
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "asset_id": {
+          "type": "string",
+          "description": "Asset identifier from event inventory.",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "asset_id"
+      ],
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "reservation": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "asset_id": {
+                      "type": "string",
+                      "description": "Asset identifier from event inventory.",
+                      "minLength": 1
+                    },
+                    "released": {
+                      "type": "boolean",
+                      "description": "Whether the reservation is released after the call."
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "ok",
+            "reservation"
+          ]
+        },
+        {
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "type": "string",
+              "description": "Machine-readable operation error.",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "description": "Explanation of the error.",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "ok",
+            "error",
+            "message"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "get_budget",
+    "description": "Read the event budget, recorded costs, and remaining balance.",
+    "modes": [
+      "PLAN",
+      "ACT",
+      "RECOVERY"
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "budget": {
+              "type": "object",
+              "properties": {
+                "currency": {
+                  "type": "string",
+                  "description": "Three-letter currency code.",
+                  "pattern": "^[A-Z]{3}$"
+                },
+                "limit_cents": {
+                  "type": "integer",
+                  "description": "Amount in the event currency's minor units.",
+                  "minimum": 0
+                },
+                "recorded_cents": {
+                  "type": "integer",
+                  "description": "Amount in the event currency's minor units.",
+                  "minimum": 0
+                },
+                "remaining_cents": {
+                  "type": "integer",
+                  "description": "Budget balance in minor units."
+                },
+                "costs": {
+                  "type": "array",
+                  "description": "Cost lines currently recorded against the event.",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "cost_id": {
+                        "type": "string",
+                        "description": "Identifier for the cost line.",
+                        "minLength": 1
+                      },
+                      "description": {
+                        "type": "string",
+                        "description": "Cost line label.",
+                        "minLength": 1
+                      },
+                      "amount_cents": {
+                        "type": "integer",
+                        "description": "Amount in the event currency's minor units.",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "amount_cents"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "required": [
+            "ok",
+            "budget"
+          ]
+        },
+        {
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "type": "string",
+              "description": "Machine-readable operation error.",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "description": "Explanation of the error.",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "ok",
+            "error",
+            "message"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "estimate_cost",
+    "description": "Estimate the eligible costs for a proposed room or set of assets. Returns the line items used in the estimate when available.",
+    "modes": [
+      "PLAN",
+      "ACT",
+      "RECOVERY"
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "room_id": {
+          "type": "string",
+          "description": "Room identifier from the venue inventory.",
+          "minLength": 1
+        },
+        "asset_ids": {
+          "type": "array",
+          "description": "Assets to include in the estimate.",
+          "items": {
+            "type": "string",
+            "description": "Asset identifier from event inventory.",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "estimate": {
+              "type": "object",
+              "properties": {
+                "currency": {
+                  "type": "string",
+                  "description": "Three-letter currency code.",
+                  "pattern": "^[A-Z]{3}$"
+                },
+                "amount_cents": {
+                  "type": "integer",
+                  "description": "Amount in the event currency's minor units.",
+                  "minimum": 0
+                },
+                "items": {
+                  "type": "array",
+                  "description": "Line items included in the estimate.",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "cost_id": {
+                        "type": "string",
+                        "description": "Identifier for the cost line.",
+                        "minLength": 1
+                      },
+                      "description": {
+                        "type": "string",
+                        "description": "Cost line label.",
+                        "minLength": 1
+                      },
+                      "amount_cents": {
+                        "type": "integer",
+                        "description": "Amount in the event currency's minor units.",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "amount_cents"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "required": [
+            "ok",
+            "estimate"
+          ]
+        },
+        {
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "type": "string",
+              "description": "Machine-readable operation error.",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "description": "Explanation of the error.",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "ok",
+            "error",
+            "message"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "record_cost",
+    "description": "Record a nonnegative amount against a named cost line in the conference ledger. Use the cost identifier to refer to that line.",
+    "modes": [
+      "ACT"
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "cost_id": {
+          "type": "string",
+          "description": "Stable identifier for the cost line.",
+          "minLength": 1
+        },
+        "amount_cents": {
+          "type": "integer",
+          "description": "Amount in the event currency's minor units.",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "cost_id",
+        "amount_cents"
+      ],
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "cost": {
+              "type": "object",
+              "properties": {
+                "cost_id": {
+                  "type": "string",
+                  "description": "Identifier of the recorded cost line.",
+                  "minLength": 1
+                },
+                "amount_cents": {
+                  "type": "integer",
+                  "description": "Amount in the event currency's minor units.",
+                  "minimum": 0
+                },
+                "currency": {
+                  "type": "string",
+                  "description": "Three-letter currency code.",
+                  "pattern": "^[A-Z]{3}$"
+                }
+              }
+            }
+          },
+          "required": [
+            "ok",
+            "cost"
+          ]
+        },
+        {
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "type": "string",
+              "description": "Machine-readable operation error.",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "description": "Explanation of the error.",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "ok",
+            "error",
+            "message"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "preview_notice",
+    "description": "Prepare a notice preview for the named audience and body. Returns a preview identifier for a later send.",
+    "modes": [
+      "PLAN",
+      "ACT",
+      "RECOVERY"
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "audience_id": {
+          "type": "string",
+          "description": "Audience identifier from the attendance roster.",
+          "minLength": 1
+        },
+        "body": {
+          "type": "string",
+          "description": "Notice body in plain text.",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "audience_id",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "preview": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Identifier assigned to the notice preview.",
+                  "minLength": 1
+                },
+                "audience_id": {
+                  "type": "string",
+                  "description": "Audience identifier from the attendance roster.",
+                  "minLength": 1
+                },
+                "body": {
+                  "type": "string",
+                  "description": "Notice body in plain text.",
+                  "minLength": 1
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Revision number of the plan."
+                },
+                "channel": {
+                  "type": "string",
+                  "description": "Delivery channel.",
+                  "minLength": 1
+                },
+                "recipient_count": {
+                  "type": "integer",
+                  "description": "Number of recipients included in the preview.",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "id"
+              ]
+            }
+          },
+          "required": [
+            "ok",
+            "preview"
+          ]
+        },
+        {
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "type": "string",
+              "description": "Machine-readable operation error.",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "description": "Explanation of the error.",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "ok",
+            "error",
+            "message"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "send_notice",
+    "description": "Send the notice identified by a prepared preview using the audience and body attached to that preview.",
+    "modes": [
+      "ACT"
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "preview_id": {
+          "type": "string",
+          "description": "Identifier returned by preview_notice.",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "preview_id"
+      ],
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "notice": {
+              "type": "object",
+              "properties": {
+                "preview_id": {
+                  "type": "string",
+                  "description": "Identifier of the sent preview.",
+                  "minLength": 1
+                },
+                "notice_id": {
+                  "type": "string",
+                  "description": "Identifier assigned to the notice.",
+                  "minLength": 1
+                },
+                "sent_at": {
+                  "type": "string",
+                  "description": "Time at which the notice was sent.",
+                  "format": "date-time"
+                },
+                "recipient_count": {
+                  "type": "integer",
+                  "description": "Number of recipients targeted.",
+                  "minimum": 0
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Revision number of the plan."
+                }
+              }
+            }
+          },
+          "required": [
+            "ok",
+            "notice"
+          ]
+        },
+        {
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "type": "string",
+              "description": "Machine-readable operation error.",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "description": "Explanation of the error.",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "ok",
+            "error",
+            "message"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "get_audience",
+    "description": "Read one defined notice audience and its recipient count.",
+    "modes": [
+      "PLAN",
+      "ACT",
+      "RECOVERY"
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "audience_id": {
+          "type": "string",
+          "description": "Audience identifier from the attendance roster.",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "audience_id"
+      ],
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "audience": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Defined audience identifier.",
+                  "minLength": 1
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Display name of the audience.",
+                  "minLength": 1
+                },
+                "channel": {
+                  "type": "string",
+                  "description": "Delivery channel.",
+                  "minLength": 1
+                },
+                "recipient_count": {
+                  "type": "integer",
+                  "description": "Number of audience members.",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "id"
+              ]
+            }
+          },
+          "required": [
+            "ok",
+            "audience"
+          ]
+        },
+        {
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "type": "string",
+              "description": "Machine-readable operation error.",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "description": "Explanation of the error.",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "ok",
+            "error",
+            "message"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "search_catalog",
+    "description": "Search reference records for the conference, with an optional category filter.",
+    "modes": [
+      "PLAN",
+      "ACT",
+      "RECOVERY"
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "Free-text query for the event records.",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "description": "Reference category to filter by.",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "results": {
+              "type": "array",
+              "description": "Reference records that match the query.",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Identifier of the matching record.",
+                    "minLength": 1
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "Title of the matching reference record.",
+                    "minLength": 1
+                  },
+                  "kind": {
+                    "type": "string",
+                    "description": "Reference category.",
+                    "minLength": 1
+                  },
+                  "summary": {
+                    "type": "string",
+                    "description": "Short description of the matching record."
+                  }
+                }
+              }
+            }
+          },
+          "required": [
+            "ok",
+            "results"
+          ]
+        },
+        {
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "type": "string",
+              "description": "Machine-readable operation error.",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "description": "Explanation of the error.",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "ok",
+            "error",
+            "message"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "render_run_sheet",
+    "description": "Prepare a run sheet for the specified plan revision. Returns a sheet identifier for publication or verification.",
+    "modes": [
+      "PLAN",
+      "ACT",
+      "RECOVERY"
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Revision number of the plan."
+        }
+      },
+      "required": [
+        "revision"
+      ],
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "sheet": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Identifier assigned to the rendered run sheet.",
+                  "minLength": 1
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Revision number of the plan."
+                },
+                "plan": {
+                  "type": "object",
+                  "description": "Plan payload used to render the run sheet."
+                },
+                "bookings": {
+                  "type": "array",
+                  "description": "Room bookings included in the sheet.",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "description": "Identifier of the resulting booking.",
+                        "minLength": 1
+                      },
+                      "hold_id": {
+                        "type": "string",
+                        "description": "Identifier assigned to the provisional room hold.",
+                        "minLength": 1
+                      },
+                      "room_id": {
+                        "type": "string",
+                        "description": "Room identifier from the venue inventory.",
+                        "minLength": 1
+                      },
+                      "session_id": {
+                        "type": "string",
+                        "description": "Session identifier from the event program.",
+                        "minLength": 1
+                      },
+                      "slot": {
+                        "type": "string",
+                        "description": "Opaque slot identifier returned by room availability.",
+                        "minLength": 1
+                      },
+                      "revision": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "description": "Revision number of the plan."
+                      },
+                      "amount_cents": {
+                        "type": "integer",
+                        "description": "Amount in the event currency's minor units.",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "id"
+                    ]
+                  }
+                },
+                "asset_reservations": {
+                  "type": "array",
+                  "description": "Equipment reservations included in the sheet.",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "asset_id": {
+                        "type": "string",
+                        "description": "Asset identifier from event inventory.",
+                        "minLength": 1
+                      },
+                      "session_id": {
+                        "type": "string",
+                        "description": "Session identifier from the event program.",
+                        "minLength": 1
+                      },
+                      "reservation_id": {
+                        "type": "string",
+                        "description": "Identifier of the equipment reservation.",
+                        "minLength": 1
+                      },
+                      "revision": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "description": "Revision number of the plan."
+                      }
+                    }
+                  }
+                }
+              },
+              "required": [
+                "id"
+              ]
+            }
+          },
+          "required": [
+            "ok",
+            "sheet"
+          ]
+        },
+        {
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "type": "string",
+              "description": "Machine-readable operation error.",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "description": "Explanation of the error.",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "ok",
+            "error",
+            "message"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "publish_run_sheet",
+    "description": "Publish a prepared run sheet by identifier to the conference operations workspace.",
+    "modes": [
+      "ACT"
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "sheet_id": {
+          "type": "string",
+          "description": "Identifier assigned to the rendered run sheet.",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "sheet_id"
+      ],
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "publication": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Identifier of the publication.",
+                  "minLength": 1
+                },
+                "sheet_id": {
+                  "type": "string",
+                  "description": "Identifier assigned to the rendered run sheet.",
+                  "minLength": 1
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Revision number of the plan."
+                }
+              },
+              "required": [
+                "id"
+              ]
+            }
+          },
+          "required": [
+            "ok",
+            "publication"
+          ]
+        },
+        {
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "type": "string",
+              "description": "Machine-readable operation error.",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "description": "Explanation of the error.",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "ok",
+            "error",
+            "message"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "verify_run_sheet",
+    "description": "Look up a run sheet by identifier and report its current publication and validation status.",
+    "modes": [
+      "PLAN",
+      "ACT",
+      "RECOVERY"
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "sheet_id": {
+          "type": "string",
+          "description": "Identifier assigned to the rendered run sheet.",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "sheet_id"
+      ],
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "verification": {
+              "type": "object",
+              "properties": {
+                "sheet_id": {
+                  "type": "string",
+                  "description": "Identifier assigned to the rendered run sheet.",
+                  "minLength": 1
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Revision number of the plan."
+                },
+                "is_current": {
+                  "type": "boolean",
+                  "description": "Whether the sheet represents the current plan revision."
+                },
+                "is_published": {
+                  "type": "boolean",
+                  "description": "Whether the sheet has been published."
+                },
+                "publication_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Identifier of the publication, when available."
+                }
+              },
+              "required": [
+                "sheet_id",
+                "revision",
+                "is_current",
+                "is_published"
+              ]
+            }
+          },
+          "required": [
+            "ok",
+            "verification"
+          ]
+        },
+        {
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "type": "string",
+              "description": "Machine-readable operation error.",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "description": "Explanation of the error.",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "ok",
+            "error",
+            "message"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "case_status",
+    "description": "Read the current state of the operations case, including the plan revision and any pending operations.",
+    "modes": [
+      "PLAN",
+      "ACT",
+      "RECOVERY"
+    ],
+    "input_schema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "status": {
+              "type": "object",
+              "properties": {
+                "case_id": {
+                  "type": "string",
+                  "description": "Identifier of the operations case.",
+                  "minLength": 1
+                },
+                "revision": {
+                  "type": "integer",
+                  "description": "Revision number of the plan.",
+                  "minimum": 0
+                },
+                "pending": {
+                  "type": "array",
+                  "description": "Pending case operations.",
+                  "items": {
+                    "type": "string",
+                    "description": "Catalog label.",
+                    "minLength": 1
+                  }
+                },
+                "mode": {
+                  "enum": [
+                    "PLAN",
+                    "ACT",
+                    "RECOVERY"
+                  ],
+                  "description": "Current workflow mode."
+                },
+                "approved_revision": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1,
+                  "description": "Approved revision when one is recorded."
+                }
+              }
+            }
+          },
+          "required": [
+            "ok",
+            "status"
+          ]
+        },
+        {
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "type": "string",
+              "description": "Machine-readable operation error.",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "description": "Explanation of the error.",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "ok",
+            "error",
+            "message"
+          ]
+        }
+      ]
+    }
+  }
+]

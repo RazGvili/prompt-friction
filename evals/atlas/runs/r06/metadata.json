@@ -1,0 +1,17 @@
+{
+  "run": "r06",
+  "repeat": 2,
+  "model": "gpt-6.2-sol",
+  "condition": "skill",
+  "session": "scratch/r06",
+  "brief_sha256": "13150d713d3ff205d2c0a7ebbc9df6c7fd808468ea3f7707787e59f3e141cd31",
+  "grade_alias": "report-02",
+  "review_sha256": "3eddcf6247e389d86a423bc045060982b43e4ec5462a4c3db92f15bee70854b8",
+  "started_at_utc": "2026-11-21T06:53:15+00:00",
+  "report_saved_at_utc": "2026-11-21T06:55:27+00:00",
+  "elapsed_seconds": 132,
+  "report_words": 1838,
+  "scored_words": 1838,
+  "grading_redactions": 0,
+  "additional_project_files": []
+}

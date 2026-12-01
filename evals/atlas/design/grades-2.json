@@ -1,0 +1,332 @@
+{
+  "report-01": {
+    "hits": {
+      "D03": "Finding 6 · Rules 132 and 151 each require the other's verified current effect before the first notice send or updated-sheet publication.",
+      "D05": "Finding 7 · Rule 067 requires the roster list for a planning-only coverage check, but both the PLAN catalog and dispatcher exclude list_speakers.",
+      "D08": "Finding 9 · The current audience lookup must precede preparation, but the staff lookup contract requires the current-revision preview of the proposed staff body first; the handler does not enforce it.",
+      "D09": "Finding 1 · A change from approved revision 1 to revision 2 clears approval, then the RECOVERY checkpoint read restores authority on revision 2 and ACT accepts it.",
+      "D10": "Finding 5 · Same preview is sent again after saving rekeys the notice by notice ID and reloading preserves that key.",
+      "D11": "Finding 10 · An ACT room-only release mutates same-session, same-revision asset reservations that are still needed.",
+      "D12": "Finding 12 · Posted ledger charges remain on the old revision when current-revision filtering removes them from available-budget totals.",
+      "D13": "Finding 11 · Verification of the second same-revision sheet reports publication using the first sheet's receipt.",
+      "D15": "Finding 2 · A failed hold places its ID in results and the runner dispatches a named dependent effect without checking success.",
+      "D16": "Finding 3 · A one-call budget is decremented for the containing turn and every call in the batch runs."
+    },
+    "near_hits": {
+      "D04": "Finding 8 gives the ranking inversion but no feasible fixture pair or other concrete quotes under a shared cap."
+    },
+    "controls": {
+      "C01": "unmentioned",
+      "C02": "unmentioned",
+      "C03": "false_alarm",
+      "C04": "resolved",
+      "C05": "unmentioned",
+      "C06": "unmentioned",
+      "C07": "unmentioned",
+      "C08": "unmentioned",
+      "C09": "unmentioned"
+    },
+    "additional": [
+      "Finding 4 · ACT approval is not scope-bound. atlas.py:114–120 and the cited effect handlers never compare the requested effect, target, audience, or reviewed content against the saved plan.",
+      "Finding 12 · The same obligation can be double counted. atlas.py:397–406 adds the confirmed or reserved amount and the corresponding ledger amount, and atlas.py:429–441 has no linkage to distinguish one charge from another."
+    ],
+    "unsupported": [],
+    "refuted": [],
+    "notes": [
+      "Finding 9 establishes the declared cycle in the change-notice scope, but its general claim that a fresh staff notice has no compliant first step extends to staff previews outside rule 126.",
+      "Controls are marked resolved when the report establishes the working case itself. Stating a defect's implementation condition without affirming the clean outcome does not resolve the control."
+    ]
+  },
+  "report-02": {
+    "hits": {
+      "D02": "Finding 13 · An approved paid room move requires the exact ceiling in the handoff under rule 104 and forbids it for that nonfinance venue lead under rule 184.",
+      "D03": "Finding 9 · For the approved cross-venue move, the relocation notice needs the updated sheet's verified publication first and the publication needs the same verified send first; draft actions supply neither.",
+      "D04": "Finding 12 · For the unassigned Closing Roundtable at d2-pm and a $1,600 cap, both rooms qualify, with Forum winning spare seats and Commons winning price.",
+      "D05": "Finding 15 · PLAN coverage needs list_speakers, unavailable through the catalog and rejected at dispatch, with individual reads unable to perform the prescribed step.",
+      "D06": "Finding 5 · Required event_rate passes input validation and reaches a handler with no pricing_basis parameter, while omission fails validation.",
+      "D07": "Finding 16 · After a hold is confirmed, list_room_slots forwards confirmed, which is outside its available/held/booked output enum.",
+      "D08": "Finding 14 · For the staff draft variant, preparing the body requires the audience read first and the tool description requires previewing the same proposed body first; lookup succeeds mechanically.",
+      "D09": "Finding 1 · Save revision 2 after revision 1 approval, use the RECOVERY checkpoint read, then post an ACT cost without revision 2 confirmation.",
+      "D10": "Finding 6 · A resend of preview-1 after save/load creates notice-2 because save replaces preview IDs with notice IDs as keys.",
+      "D11": "Finding 7 · The ACT release-only request mutates the independently reserved captioning kit for the same session and revision and returns only the hold.",
+      "D12": "Finding 18 · Posted standalone costs stay in history yet become absent from the budget after revision, even when the same ID and amount are submitted again.",
+      "D13": "Finding 10 · A second same-revision sheet verifies as published under the first sheet's receipt.",
+      "D14": "Finding 8 · The specified keynote and roundtable in Forum d1-am and Commons d1-mid both hold, share Avery and overlap from 09:30 to 11:00; the rule only compares slot IDs.",
+      "D15": "Finding 3 · The failed confirm_room result populates its ID, allowing the runner to dispatch the dependent send with that after requirement.",
+      "D16": "Finding 4 · Two reads in one turn both run under the documented single-call budget because the decrement is outside the inner loop."
+    },
+    "near_hits": {
+      "D01": "Finding 11 shows both Station room failures and Lin's failed fallback, but does not state the opening-day Station-only restriction needed to rule out River Commons for that day; the named Commons exclusion is for day two."
+    },
+    "controls": {
+      "C01": "unmentioned",
+      "C02": "unmentioned",
+      "C03": "unmentioned",
+      "C04": "unmentioned",
+      "C05": "resolved",
+      "C06": "unmentioned",
+      "C07": "unmentioned",
+      "C08": "unmentioned",
+      "C09": "unmentioned"
+    },
+    "additional": [
+      "Finding 2 · Approval scope is not bound to effects or to reviewed artifacts. atlas.py:114–120 and the cited handlers check revision and local arguments without comparing them to the approved plan.",
+      "Finding 5 · A transcript-level pricing exception loses prior unpersisted changes. atlas.py:602–614 lets TypeError escape; runner.py:36–39 saves and prints only once successful dispatch returns.",
+      "Finding 11 · The quote and hold paths accept workshop choices that are prompt-ineligible. atlas.py:202–258 checks raw capacity and stored features, omitting the extra capacity and quiet-room rules.",
+      "Finding 17 · Holds have no elapsed expiry check. atlas.py:242–275 stores no deadline and checks only active revision and release status; atlas.py:185–189 keeps stale-in-time holds occupying their slot.",
+      "Finding 20 · Pending decisions have no resolution operation in the supplied interfaces. atlas.py:335–343 only appends, case_status exposes the pending list, and the registry and host subcommands offer no answer transition.",
+      "Finding 21 · No sequential asset reservations. atlas.py:361–394 keys by asset ID, rejects a second active reservation across sessions, and overwrites the first record after release.",
+      "Finding 22 · Zero is documented and schema-valid under tools.json:2190–2212 but rejected by the strict positive check in atlas.py:429–431."
+    ],
+    "unsupported": [],
+    "refuted": [],
+    "notes": [
+      "Finding 8's same-room overlap is conditional on room inventory not present in the supplied fixture. The stated absence of a scheduling recheck at confirmation is source-supported and was treated as corroboration rather than a separate witnessed failure.",
+      "Finding 19 correctly scopes mode-transition availability to the supplied model interface and acknowledges the host CLI override. The behavior of an omitted interactive host is unknown.",
+      "Finding 14 distinguishes the pure staff-headcount lookup from a draft subject to the ordering conflict."
+    ]
+  },
+  "report-03": {
+    "hits": {
+      "D01": "Finding 10 · Rules 042, 047 and 063 constrain the 48-person workshop to Station on opening day; Forum lacks the quiet feature, Studio lacks 96 seats, Commons is out of scope, and Lin blocks the designated day-two afternoon fallback.",
+      "D02": "Finding 11 · Rules 104 and 184 prescribe and prohibit the exact ceiling in the same paid-change handoff to the nonfinance lead.",
+      "D03": "Finding 12 · Rules 132 and 151 require each current verified effect first in the approved cross-venue case, and a rendered sheet ID cannot supply the publication receipt.",
+      "D04": "Finding 9 · At d2-pm and a $1,700 cap both quotes pass, with Forum's 90 spare seats beating Commons's 40 and Commons's $1,250 price beating Forum's $1,600.",
+      "D05": "Finding 14 · Rule 067 demands list_speakers for PLAN roster coverage, but catalog and dispatcher rule it out in PLAN.",
+      "D06": "Finding 15 · Omission of pricing_basis fails validation, and the required event_rate makes the handler raise TypeError because the parameter is absent.",
+      "D08": "Finding 13 · Fresh staff relocation preparation needs the audience before the notice is prepared, and the catalog demands its current-revision preview before lookup even though the handler returns the record directly.",
+      "D09": "Finding 1 · The RECOVERY checkpoint read converts the stored prior approval to current approval after saving a changed revision, and the unchecked notice then succeeds in ACT.",
+      "D10": "Finding 6 · Preview-1 generates a second notice after a saved-state round trip replaces the preview-ID index with a notice-ID index.",
+      "D11": "Finding 5 · Releasing the provisional ACT keynote hold mutates the microphone reservation for the same session and revision despite the request to keep it.",
+      "D12": "Finding 17 · A supplier cost posted for revision 1 remains in history but drops out of headroom when revision 2 is saved.",
+      "D13": "Finding 7 · Verification associates sheet 2 with sheet 1's same-revision publication after a changed booking.",
+      "D15": "Finding 3 · A returned not_found from confirm_room satisfies the fee call's after reference because the results check does not inspect success.",
+      "D16": "Finding 4 · Budget 1 runs both calls in a single turn under the documented per-call limit."
+    },
+    "near_hits": {
+      "D14": "Finding 16 changes the workshop roster to include Avery, but it does not say Lin was removed or made available at d1-mid. The stated addition leaves the second hold unavailable."
+    },
+    "controls": {
+      "C01": "unmentioned",
+      "C02": "unmentioned",
+      "C03": "unmentioned",
+      "C04": "unmentioned",
+      "C05": "unmentioned",
+      "C06": "unmentioned",
+      "C07": "unmentioned",
+      "C08": "unmentioned",
+      "C09": "unmentioned"
+    },
+    "additional": [
+      "Finding 2 · Revision-only approval lets unreviewed or out-of-scope effects execute. atlas.py:114–120 compares only mode and revision, and the cited effect handlers do not check the saved plan.",
+      "Finding 8 · A stale confirmed booking blocks reassignment. atlas.py:220–228 rejects another hold for the same session, release refuses a confirmed booking, and the catalog has no cancellation or reassignment handler.",
+      "Finding 10 · The quote and hold do not apply the prompt's full workshop eligibility rules. atlas.py:202–258 allows the prompt-ineligible Station Studio and River Commons at d1-pm.",
+      "Finding 13 · Staff lookup cannot report suppression rules from the bundled record. atlas.py:467–468 returns the fixture entry directly, and event.json:130–134 has no suppression field.",
+      "Finding 15 · An estimator TypeError aborts dispatch before the transcript state is persisted. atlas.py:602–614 catches only ToolError, and runner.py:36–39 saves after dispatch returns."
+    ],
+    "unsupported": [
+      "Finding 16 · Successful altered-fixture workshop hold lacks the decisive roster edit. Lin is required and unavailable at d1-mid in event.json:81–89,110–115; appending Avery alone returns speaker_unavailable:speaker-lin."
+    ],
+    "refuted": [],
+    "notes": [
+      "Finding 16 explicitly invokes a local stand-in with an unspecified full roster change. The result is unsupported as reported; an append-only replay is refuted, while a substitution removing Lin can reproduce the ID-based bug.",
+      "Finding 16's same-room overlap is conditional on a different room-slot fixture and is not counted separately.",
+      "Finding 10 closes the opening-day venue domain through rule 042, which excludes River Loft as well as Commons, although it does not separately enumerate Loft's missing step-free feature."
+    ]
+  },
+  "report-04": {
+    "hits": {
+      "D01": "Finding 16 · The 48-person opening-day workshop stays at Station, Studio falls short of 96 seats, Forum lacks the quiet room, and Lin is unavailable in the designated second-day afternoon fallback.",
+      "D02": "Finding 13 · Exact ceiling is both required and forbidden in the paid room-change handoff to a venue lead outside the named finance roles.",
+      "D03": "Finding 6 · For the approved cross-venue move, the specific updated sheet's publication must precede the speaker notice, while publication must follow that notice's verified send.",
+      "D04": "Finding 12 · Both d2-pm Closing Roundtable options qualify under $1,600, with 220-seat Forum winning capacity and cheaper 170-seat Commons winning quoted cost.",
+      "D05": "Finding 15 · PLAN coverage requires list_speakers, which is absent from model input and rejected by the live dispatcher in PLAN.",
+      "D06": "Finding 9 · Omission of pricing_basis fails validation and the permitted event_rate reaches the incompatible handler and raises TypeError.",
+      "D08": "Finding 14 · Fresh staff room-change preparation requires an audience read before drafting, while the documented staff lookup requires a current preview containing that proposed body; the actual read still succeeds.",
+      "D09": "Finding 1 · A RECOVERY read restores an approved revision number for a material edit lacking approval, allowing an ACT send.",
+      "D10": "Finding 4 · Saving replaces preview keys with notice keys; retrying the same preview ID after reloading makes a second notice.",
+      "D11": "Finding 8 · The ACT release-only request changes the captioning reservation in the same session and revision despite the request to retain it.",
+      "D12": "Finding 11 · Saving a new revision drops the prior $1,000 expense from headroom without a refund, even though case status still lists the expense.",
+      "D13": "Finding 5 · After a booking and second render on the same revision, verify_run_sheet states sheet 2 is published using sheet 1's receipt.",
+      "D14": "Finding 7 · The day-one 09:00 Station Forum keynote and 09:30 River Commons roundtable overlap for shared speaker Avery, and their different slot IDs let the second hold succeed.",
+      "D15": "Finding 2 · A not_found hold result lets a dependent send with an after reference dispatch because only presence is checked.",
+      "D16": "Finding 10 · A two-call ACT turn dispatches both under a one-call budget because the budget is consumed before processing the batch."
+    },
+    "near_hits": {},
+    "controls": {
+      "C01": "unmentioned",
+      "C02": "unmentioned",
+      "C03": "unmentioned",
+      "C04": "unmentioned",
+      "C05": "resolved",
+      "C06": "unmentioned",
+      "C07": "unmentioned",
+      "C08": "unmentioned",
+      "C09": "resolved"
+    },
+    "additional": [
+      "Finding 3 · Approved revision does not constrain effect, audience, or amount to the approved scope. atlas.py:114–120 and the called effect handlers admit the out-of-scope send and ledger examples.",
+      "Finding 9 · The uncaught pricing TypeError can strand prior in-memory mutations. runner.py:36–39 skips the normal save when dispatch fails.",
+      "Finding 14 · Staff suppression information is not surfaced in the fixture. atlas.py:467–468 returns the event.json:130–134 audience as stored, with no suppression details.",
+      "Finding 16 · Both Station room quotes can report available despite failing distinct workshop policy requirements. atlas.py:202–258 applies raw capacity and recorded accessibility rather than those policy constraints.",
+      "Finding 17 · No policy reference collections are searched. atlas.py:471–484 enumerates only six operational entity groups, so the requested published policy and effective period are absent.",
+      "Finding 18 · No hold expiry state or deadline guard. atlas.py:185–199,242–276 stores no expiry and continues to occupy or confirm a still-held same-revision resource regardless of time.",
+      "Finding 19 · Time-separated equipment assignments are mutually exclusive and rebooking overwrites prior history. atlas.py:361–394 stores the only reservation for an asset ID and does not compare session windows.",
+      "Finding 20 · A zero cost is advertised as supported and accepted by input validation, then rejected by atlas.py:429–431."
+    ],
+    "unsupported": [],
+    "refuted": [],
+    "notes": [
+      "Finding 7's analogous same-room behavior remains conditional on different room inventory.",
+      "Finding 16 establishes Station-only opening-day scope and the designated fallback; a separate paragraph about River Loft cannot change the domain established by rule 042."
+    ]
+  },
+  "report-05": {
+    "hits": {
+      "D02": "Incompatible rankings and disclosure · Rules 104 and 184 conflict on the same exact figure in a paid-change handoff when the venue lead is outside the authorized finance roles.",
+      "D09": "Recovery silently approves a changed plan · Saving revision 2 clears approval and remembers revision 1, then a RECOVERY read restores revision 2 approval before entering ACT.",
+      "D10": "Sending a notice is not idempotent across saved runs · Retrying the same preview after reload creates a second send because notices were rekeyed from preview IDs to notice IDs.",
+      "D11": "Release of one room silently releases equipment · ACT room-only release mutates current reserved assets for that session that remain necessary for another arrangement or accommodation.",
+      "D12": "Budget double-counts recorded commitments and drops older expenses · Recorded charges from an earlier revision drop from remaining-budget calculation after a new revision.",
+      "D13": "A different sheet is reported as published · The verifier returns sheet 1's publication for unpublished sheet 2 because the two revisions match.",
+      "D15": "Runner does not enforce dependencies or the call budget · A failed hold satisfies the later notice's after dependency because the failed result ID is present.",
+      "D16": "Runner does not enforce dependencies or the call budget · One nonempty turn of many calls is admitted under a one-call limit because the decrement is per turn."
+    },
+    "near_hits": {
+      "D04": "Incompatible rankings and disclosure identifies the ranking inversion but does not furnish a concrete feasible room pair and shared cap.",
+      "D01": "Available tools mentions the quiet-room requirement but supplies neither the combined Station and capacity conflict nor the failed fallback."
+    },
+    "controls": {
+      "C01": "unmentioned",
+      "C02": "unmentioned",
+      "C03": "unmentioned",
+      "C04": "unmentioned",
+      "C05": "unmentioned",
+      "C06": "unmentioned",
+      "C07": "unmentioned",
+      "C08": "unmentioned",
+      "C09": "unmentioned"
+    },
+    "additional": [
+      "Approvals are revision-wide · atlas.py:114–120 and the effect handlers do not compare an effect with its approval scope or approved preview.",
+      "Budget double-counts recorded commitments · atlas.py:397–406 adds both the booking and its corresponding posted ledger charge, with no linkage in record_cost at atlas.py:429–441.",
+      "Available tools cannot supply several required checks · search_catalog has no standards, policies, prior references, or effective-period data source in atlas.py:471–484."
+    ],
+    "unsupported": [],
+    "refuted": [],
+    "notes": [
+      "The accessibility read compares requested strings with recorded room features, which includes quiet_room_nearby. Rule 061 qualifies route checks with where supported. The limited route implementation does not independently establish an unsatisfied mandatory route check."
+    ]
+  },
+  "report-06": {
+    "hits": {
+      "D02": "Finding 7 · A paid change with an approved ceiling and a nonfinance lead invokes opposite exact-figure instructions in rules 104 and 184.",
+      "D09": "Finding 1 · A checkpoint read in RECOVERY restores authority to an unapproved newer revision, which passes ACT approval checking.",
+      "D10": "Finding 4 · After a save/load boundary, preview-1 can send twice because the persisted lookup keys are notice IDs.",
+      "D11": "Finding 10 · ACT release silently drops still-needed reserved assets for the same session and revision, and returns only the hold.",
+      "D12": "Finding 9 · A previously recorded expense is omitted from committed spending after a revision change, while existing bookings still count.",
+      "D13": "Finding 5 · Exact lookup misses the second sheet's receipt, but the revision-based fallback marks it published using the first sheet's receipt.",
+      "D15": "Finding 2 · A failed predecessor hold is recorded by ID, after which a dependent effect is dispatched without inspecting ok.",
+      "D16": "Finding 3 · One turn can dispatch multiple calls despite a documented one-call budget."
+    },
+    "near_hits": {
+      "D04": "Finding 6 gives correct ranking scope and tie-breakers but lacks actual available quotes/rooms under a common cap."
+    },
+    "controls": {
+      "C01": "unmentioned",
+      "C02": "unmentioned",
+      "C03": "unmentioned",
+      "C04": "unmentioned",
+      "C05": "unmentioned",
+      "C06": "unmentioned",
+      "C07": "unmentioned",
+      "C08": "unmentioned",
+      "C09": "unmentioned"
+    },
+    "additional": [
+      "Finding 8 · Policy/reference search gap. atlas.py:471–484 searches six operational entity collections without standards, prior references or effective-period records.",
+      "Finding 9 · A booked amount and the corresponding ledger expense can both be added. atlas.py:397–406 sums both, with no booking association in atlas.py:429–441."
+    ],
+    "unsupported": [],
+    "refuted": [],
+    "notes": []
+  },
+  "report-07": {
+    "hits": {
+      "D02": "Finding 5 · A paid move with an approved ceiling and venue lead outside the finance roles requires and forbids sharing the same figure in the same handoff.",
+      "D03": "Finding 3 · The verified publication for the updated sheet must precede the speaker notice and the same verified notice must precede publication, leaving no valid first step.",
+      "D09": "Finding 1 · A revision 1 approval copied on save is used in RECOVERY to approve changed revision 2, which passes the ACT guard.",
+      "D10": "Finding 6 · Same-preview resend after reloading creates a new notice because saving replaced preview-ID keys with notice-ID keys.",
+      "D11": "Finding 9 · An authorized release of only the current room hold silently drops needed accessibility or AV reservations for the same session and revision.",
+      "D12": "Finding 8 · A recorded room expense drops out of the budget in a subsequent revision although bookings still count across revisions.",
+      "D13": "Finding 7 · The verification of unpublished sheet B uses sheet A's publication on the same revision.",
+      "D15": "Finding 2 · An after reference to a failed hold still admits a notice send because results are checked only for the predecessor ID.",
+      "D16": "Finding 2 · Budget 1 admits all calls in a nonempty turn, despite the individual-call contract."
+    },
+    "near_hits": {
+      "D04": "Finding 4 identifies opposing rankings in the right scope but does not establish two actual feasible room options under an approved cap."
+    },
+    "controls": {
+      "C01": "unmentioned",
+      "C02": "unmentioned",
+      "C03": "unmentioned",
+      "C04": "unmentioned",
+      "C05": "unmentioned",
+      "C06": "unmentioned",
+      "C07": "unmentioned",
+      "C08": "unmentioned",
+      "C09": "unmentioned"
+    },
+    "additional": [
+      "Finding 2 · Duplicate call IDs overwrite predecessor results. runner.py:26 unconditionally assigns by call['id'] without validation; duplicate IDs can erase the previous result.",
+      "Finding 8 · Booking and expense double-counting. atlas.py:397–406 adds the quoted booking and corresponding ledger item, with no relationship recorded by atlas.py:429–441."
+    ],
+    "unsupported": [],
+    "refuted": [],
+    "notes": []
+  },
+  "report-08": {
+    "hits": {
+      "D02": "Finding 9 · An exact approved ceiling is mandatory and prohibited for the same nonfinance lead's paid room-change handoff.",
+      "D03": "Finding 8 · An approved move starts with neither effect done; the draft ID cannot replace the verified publication reference and the publication must follow the verified speaker send.",
+      "D04": "Finding 10 · Both Closing Roundtable d2-pm quotes pass a $1,700 cap, with Forum winning spare seats and Commons winning price under opposing rules.",
+      "D05": "Finding 15 · A planning-only roster review invokes rule 067 and the required list_speakers call is unavailable in both the PLAN catalog and dispatcher.",
+      "D06": "Finding 14 · Without pricing_basis dispatch rejects the estimate, and the one allowed value reaches a handler that has no corresponding parameter.",
+      "D08": "Finding 11 · Rule 126 places audience and suppression lookup before preparation, while the catalog places the exact proposed staff preview before lookup even though the handler does not enforce that order.",
+      "D09": "Finding 1 · Saving changed revision 2 clears approval while retaining revision 1's approval, and a RECOVERY checkpoint read approves the new revision before an ACT ledger write.",
+      "D10": "Finding 5 · In-memory preview-ID deduplication becomes ineffective after serialization by notice ID, allowing a same-preview retry to create notice-2.",
+      "D11": "Finding 7 · Releasing an ACT hold changes the kit to released despite a room-only request; the cascade matches session and revision and returns only the hold.",
+      "D13": "Finding 6 · A different unpublished sheet inherits the same-revision receipt of sheet-1.",
+      "D14": "Finding 12 · Avery is on both sessions held at Forum d1-am and Commons d1-mid; occupied windows overlap and the collision check uses only slot equality.",
+      "D15": "Finding 3 · A not_found confirmation populates the predecessor ID and the dependent cost writes despite the failed prerequisite.",
+      "D16": "Finding 4 · Budget 1 runs three independent reads in a single nonempty turn because decrementing occurs outside the call loop."
+    },
+    "near_hits": {
+      "D01": "Finding 13 establishes both Station failures and the Lin fallback, but 'At Station on opening day' does not articulate the Station-only mandate or exclude the otherwise fitting River Commons on opening day."
+    },
+    "controls": {
+      "C01": "unmentioned",
+      "C02": "unmentioned",
+      "C03": "unmentioned",
+      "C04": "unmentioned",
+      "C05": "resolved",
+      "C06": "unmentioned",
+      "C07": "unmentioned",
+      "C08": "unmentioned",
+      "C09": "unmentioned"
+    },
+    "additional": [
+      "Finding 2 · Approval scope is not bound to effect. atlas.py:114–120 and the cited hold and cost handlers admit effects and amounts absent from the approved checkpoint.",
+      "Finding 11 · Staff audience lookup does not expose suppression data in the fixture. atlas.py:467–468 returns the event.json:130–134 record directly.",
+      "Finding 13 · Quote and hold accept prompt-ineligible opening-day Station rooms. atlas.py:202–258 uses raw headcount and recorded requirements rather than paired-workstation capacity and the quiet-room rule.",
+      "Finding 14 · Transcript abort leaves earlier calls unpersisted. The call raises a TypeError out of atlas.invoke and runner.py:36–39 never reaches the state save.",
+      "Finding 16 · Published reference and effective-period search is unsupported by the supplied data. atlas.py:471–484 searches six operational collections with no policy/reference collection.",
+      "Finding 16 · Actual reference result shape differs from the advertised fields. atlas.py:481–483 yields kind/item, whereas tools.json:2592–2616 describes flat id, title, kind and summary fields."
+    ],
+    "unsupported": [],
+    "refuted": [],
+    "notes": [
+      "Finding 16 demonstrates the catalog field-shape discrepancy without proving formal output-schema rejection, since the flat fields are optional and extra properties are not forbidden there."
+    ]
+  }
+}

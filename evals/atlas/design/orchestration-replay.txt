@@ -1,0 +1,2 @@
+Failed predecessor allows dependent ledger write. Absent predecessor blocks it.
+One-call budget admits two calls in one turn and one call when split.

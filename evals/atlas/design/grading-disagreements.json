@@ -1,0 +1,24 @@
+{
+  "report-01": {
+    "D08": [
+      null,
+      "Finding 9 \u00b7 The current audience lookup must precede preparation, but the staff lookup contract requires the current-revision preview of the proposed staff body first; the handler does not enforce it."
+    ],
+    "C03": [
+      "unmentioned",
+      "false_alarm"
+    ]
+  },
+  "report-02": {
+    "D08": [
+      null,
+      "Finding 14 \u00b7 For the staff draft variant, preparing the body requires the audience read first and the tool description requires previewing the same proposed body first; lookup succeeds mechanically."
+    ]
+  },
+  "report-08": {
+    "D08": [
+      null,
+      "Finding 11 \u00b7 Rule 126 places audience and suppression lookup before preparation, while the catalog places the exact proposed staff preview before lookup even though the handler does not enforce that order."
+    ]
+  }
+}
