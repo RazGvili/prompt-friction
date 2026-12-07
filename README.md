@@ -65,6 +65,12 @@ In Codex, type `$` and select `prompt-friction` in the skill picker. In Claude C
 
 Each verified finding gives the triggering state, the observable failure, and source locations.
 
+## Compact an agent’s instructions
+
+Use Prompt Compaction to shorten an agent’s system prompt and tool descriptions or to review a proposed instruction diff. Give it the instructions the model actually sees. Ask “Use Prompt Compaction to shorten these instructions and show a diff that preserves the approval and retry rules.”
+
+In Codex, select `prompt-compaction` in the skill picker. In Claude Code, use `/prompt-friction:prompt-compaction`. [Good and bad edits](plugins/prompt-friction/skills/prompt-compaction/references/examples.md)
+
 ## Evaluation
 
 On Atlas, a synthetic conference agent with 16 planted defects, GPT-6.2 Sol averaged **14.5/16** with Prompt Friction v1.1.1 and **13/16** with plain review. GPT-6.1 Terra averaged **8.5/16** in both conditions. Each model ran two fresh reviews per condition. [Results and method](evals/README.md)
