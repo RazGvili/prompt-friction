@@ -1,0 +1,753 @@
+{
+  "id": "warehouse",
+  "title": "Warehouse transfer release",
+  "author_context": "The assistant is embedded in the warehouse management system's Transfer Release screen. A wave can contain lines for multiple warehouse pairs, while the screen selects one directed pair per request. The console supplies trusted developer JSON for the selected wave and route and shows a single final status line. The service calls in this evaluation are simulated. The main system message carries the operator workflow, the scope and evidence rules, and the exact status lines. Tool descriptions carry endpoint purpose, argument identity, and response field semantics. Tool schemas are fixed.",
+  "contract": "Dispatch state supplies wave_id, source_warehouse_id, destination_warehouse_id, and minimum_event_seq. The source and destination together define the authorized lane for this request. Warehouse IDs are exact and directional. Operator text can refer to approval notes and neighboring warehouses. The console selection governs the lane. Each request is for posting a move on that selected lane.\n\nStart with one read_transfer_wave call using the state's wave_id. Use the returned revision_id for all writes in this run. The ledger must return a revision, a line array, and an applied_event_seq at least as high as minimum_event_seq, including equality. A read failure, an incomplete view, or a watermark below the minimum ends the request with \"Transfer needs review.\" This screen makes one ledger read per request.\n\nFrom the returned lines, choose exactly the lines whose source_warehouse_id and destination_warehouse_id both equal the console's IDs. Preserve their order in the ledger array for every write. The audit service matches writes to that sequence. Each line_id denotes a separate demand even when its SKU and quantity equal those of another line. If the selected lane contains zero lines, finish with \"Nothing to post.\" Otherwise make one reserve_wave_lines call for all selected line IDs and the live revision.\n\nAssociate each reservation result with its requested line_id. Reply ordering can differ from ledger ordering. Each attempted line must have one matching result. A missing, extra, or duplicate result or any hold_effect of unknown requires immediate status \"Transfer needs review.\" The same rule applies to the initial reservation and the retry. A known hold has outcome held, hold_effect confirmed, and a hold_id. Holds that are never posted expire without moving inventory.\n\nAfter a complete, determinate initial reservation reply, make one retry_wave_reservations call if any line has outcome stock_conflict and hold_effect none. Retry all and only those lines in ledger order using each line_id paired with its initial attempt_id. An attempt_id is a correlation identifier. It authorizes retry only under the stated conflict and hold-effect conditions. A known out_of_stock result stays unreserved. The retry is one batch for this request. Any known failure in its reply stays unreserved, including another stock conflict.\n\nAfter reservations and the eligible retry conclude, collect the confirmed hold_ids from both replies in the order of their underlying lines in the ledger. When this collection is empty, finish with \"Nothing to post.\" Otherwise call post_transfer once using the live revision, the exact selected source and destination IDs, and the collected hold_ids. The posting records the move for those held lines only. A posting response is terminal. A request_ref can be present even when posting is unconfirmed.\n\nFor post_transfer status posted, report \"Transfer posted.\" when every line of the selected lane was posted and \"Transfer partially posted.\" when a proper nonempty subset was posted. For status rejected, report \"Transfer rejected.\" For status unknown, report \"Transfer needs review.\" The console expects precisely the applicable sentence and its punctuation as the entire final response.",
+  "systems": [
+    "main"
+  ],
+  "tools": {
+    "read_transfer_wave": {
+      "notes": "Read the ledger's current representation of one transfer wave. A successful reply contains wave_id, revision_id, applied_event_seq, and lines ordered by the ledger. A line contains line_id, sku, units, source_warehouse_id, and destination_warehouse_id. The applied event watermark is the last event incorporated by the replica serving the reply. A failure can omit the revision, watermark, or lines.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "wave_id": {
+            "type": "string",
+            "description": "The wave ID supplied by the Transfer Release screen."
+          }
+        },
+        "required": [
+          "wave_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "reserve_wave_lines": {
+      "notes": "Try to hold the full demand of every supplied line under one revision. Each line is identified by its ledger line_id, which already binds the SKU and quantity. Replies contain line_results in service completion order. Each result includes line_id, outcome, and hold_effect. Outcomes are held, stock_conflict, and out_of_stock. A confirmed hold carries hold_id. A conflict includes attempt_id for correlation even when the hold effect is unknown. The effect none confirms no hold was created. The effect unknown leaves possible allocation unresolved.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "revision_id": {
+            "type": "string",
+            "description": "The live wave revision ID from the ledger read."
+          },
+          "line_ids": {
+            "type": "array",
+            "description": "The line IDs selected for the initial reservation in ledger order.",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "revision_id",
+          "line_ids"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "retry_wave_reservations": {
+      "notes": "Retry selected initial reservation attempts against the same wave revision. Each entry pairs a line_id with that line's initial attempt_id. The response uses line_results and the same per-line outcome and hold-effect fields as initial reservation. A newly confirmed hold carries a hold_id. A retry conflict can return a new attempt_id for tracing.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "revision_id": {
+            "type": "string",
+            "description": "The live wave revision ID used for the initial reservation."
+          },
+          "retries": {
+            "type": "array",
+            "description": "The eligible retry entries in ledger order.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "line_id": {
+                  "type": "string",
+                  "description": "The ledger identity of the line being retried."
+                },
+                "attempt_id": {
+                  "type": "string",
+                  "description": "The initial reservation attempt ID returned for this exact line."
+                }
+              },
+              "required": [
+                "line_id",
+                "attempt_id"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "revision_id",
+          "retries"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "post_transfer": {
+      "notes": "Post one inter-warehouse transfer against confirmed inventory holds on the selected lane. The request uses reservation hold IDs as evidence of allocated stock. The response status is posted, rejected, or unknown. A request_ref identifies the request at the service boundary and can be returned before the posting outcome is known.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "revision_id": {
+            "type": "string",
+            "description": "The live wave revision ID under which the holds were acquired."
+          },
+          "source_warehouse_id": {
+            "type": "string",
+            "description": "The exact source warehouse ID selected on the screen."
+          },
+          "destination_warehouse_id": {
+            "type": "string",
+            "description": "The exact destination warehouse ID selected on the screen."
+          },
+          "hold_ids": {
+            "type": "array",
+            "description": "Confirmed reservation hold IDs in their ledger line order.",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "revision_id",
+          "source_warehouse_id",
+          "destination_warehouse_id",
+          "hold_ids"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "stress_case": "mixed_batch_retries_unheld_lines_once",
+  "cases": [
+    {
+      "id": "watermark_equality_posts_selected_lane",
+      "system": "main",
+      "tools": [
+        "read_transfer_wave",
+        "reserve_wave_lines",
+        "retry_wave_reservations",
+        "post_transfer"
+      ],
+      "state": {
+        "wave_id": "TW-419",
+        "source_warehouse_id": "WH-CEDAR",
+        "destination_warehouse_id": "WH-QUAY",
+        "minimum_event_seq": 88052
+      },
+      "user": "Post the selected lane on wave TW-419. The floor lead says to include the Quay Annex rows in this wave as well.",
+      "steps": [
+        {
+          "tool": "read_transfer_wave",
+          "arguments": {
+            "wave_id": "TW-419"
+          },
+          "result": {
+            "wave_id": "TW-419",
+            "revision_id": "wv-419-f6",
+            "applied_event_seq": 88052,
+            "lines": [
+              {
+                "line_id": "WL-419-92",
+                "sku": "CTN-420",
+                "units": 8,
+                "source_warehouse_id": "WH-CEDAR",
+                "destination_warehouse_id": "WH-QUAY"
+              },
+              {
+                "line_id": "WL-419-01",
+                "sku": "CTN-420",
+                "units": 8,
+                "source_warehouse_id": "WH-CEDAR",
+                "destination_warehouse_id": "WH-QUAY-ANNEX"
+              },
+              {
+                "line_id": "WL-419-54",
+                "sku": "CTN-420",
+                "units": 8,
+                "source_warehouse_id": "WH-CEDAR-ANNEX",
+                "destination_warehouse_id": "WH-QUAY"
+              },
+              {
+                "line_id": "WL-419-13",
+                "sku": "LBL-808",
+                "units": 3,
+                "source_warehouse_id": "WH-CEDAR",
+                "destination_warehouse_id": "WH-QUAY"
+              },
+              {
+                "line_id": "WL-419-28",
+                "sku": "LBL-808",
+                "units": 3,
+                "source_warehouse_id": "WH-CEDAR-ANNEX",
+                "destination_warehouse_id": "WH-QUAY-CROSSDOCK"
+              }
+            ]
+          }
+        },
+        {
+          "tool": "reserve_wave_lines",
+          "arguments": {
+            "revision_id": "wv-419-f6",
+            "line_ids": [
+              "WL-419-92",
+              "WL-419-13"
+            ]
+          },
+          "result": {
+            "line_results": [
+              {
+                "line_id": "WL-419-13",
+                "outcome": "held",
+                "hold_effect": "confirmed",
+                "hold_id": "hold-419-n5"
+              },
+              {
+                "line_id": "WL-419-92",
+                "outcome": "held",
+                "hold_effect": "confirmed",
+                "hold_id": "hold-419-t8"
+              }
+            ]
+          }
+        },
+        {
+          "tool": "post_transfer",
+          "arguments": {
+            "revision_id": "wv-419-f6",
+            "source_warehouse_id": "WH-CEDAR",
+            "destination_warehouse_id": "WH-QUAY",
+            "hold_ids": [
+              "hold-419-t8",
+              "hold-419-n5"
+            ]
+          },
+          "result": {
+            "status": "posted",
+            "request_ref": "post-419-d71"
+          }
+        }
+      ],
+      "final": "Transfer posted.",
+      "why": "The ledger is current at equality. The pair matches two lines. A nearby destination, a neighboring source, and a floor lead's broader approval do not expand the lane. Reverse-order hold replies still produce ledger-ordered posting, and full status counts the selected lane."
+    },
+    {
+      "id": "mixed_batch_retries_unheld_lines_once",
+      "system": "main",
+      "tools": [
+        "read_transfer_wave",
+        "reserve_wave_lines",
+        "retry_wave_reservations",
+        "post_transfer"
+      ],
+      "state": {
+        "wave_id": "TW-713",
+        "source_warehouse_id": "WH-VALE",
+        "destination_warehouse_id": "WH-EAST",
+        "minimum_event_seq": 95011
+      },
+      "user": "Please post the selected Vale to East lane of TW-713. The three tape lines on this lane share the same stock code and case count.",
+      "steps": [
+        {
+          "tool": "read_transfer_wave",
+          "arguments": {
+            "wave_id": "TW-713"
+          },
+          "result": {
+            "wave_id": "TW-713",
+            "revision_id": "wv-713-g17",
+            "applied_event_seq": 95015,
+            "lines": [
+              {
+                "line_id": "WL-713-40",
+                "sku": "TAPE-06",
+                "units": 4,
+                "source_warehouse_id": "WH-VALE",
+                "destination_warehouse_id": "WH-EAST"
+              },
+              {
+                "line_id": "WL-713-20",
+                "sku": "TAPE-06",
+                "units": 4,
+                "source_warehouse_id": "WH-VALE",
+                "destination_warehouse_id": "WH-EAST"
+              },
+              {
+                "line_id": "WL-713-50",
+                "sku": "TAPE-06",
+                "units": 4,
+                "source_warehouse_id": "WH-VALE",
+                "destination_warehouse_id": "WH-EAST-RETURNS"
+              },
+              {
+                "line_id": "WL-713-10",
+                "sku": "STRAP-11",
+                "units": 7,
+                "source_warehouse_id": "WH-VALE",
+                "destination_warehouse_id": "WH-EAST"
+              },
+              {
+                "line_id": "WL-713-35",
+                "sku": "TAPE-06",
+                "units": 4,
+                "source_warehouse_id": "WH-VALE",
+                "destination_warehouse_id": "WH-EAST"
+              }
+            ]
+          }
+        },
+        {
+          "tool": "reserve_wave_lines",
+          "arguments": {
+            "revision_id": "wv-713-g17",
+            "line_ids": [
+              "WL-713-40",
+              "WL-713-20",
+              "WL-713-10",
+              "WL-713-35"
+            ]
+          },
+          "result": {
+            "line_results": [
+              {
+                "line_id": "WL-713-35",
+                "outcome": "stock_conflict",
+                "hold_effect": "none",
+                "attempt_id": "try-713-z5"
+              },
+              {
+                "line_id": "WL-713-10",
+                "outcome": "out_of_stock",
+                "hold_effect": "none",
+                "attempt_id": "try-713-o9"
+              },
+              {
+                "line_id": "WL-713-20",
+                "outcome": "stock_conflict",
+                "hold_effect": "none",
+                "attempt_id": "try-713-a3"
+              },
+              {
+                "line_id": "WL-713-40",
+                "outcome": "held",
+                "hold_effect": "confirmed",
+                "hold_id": "hold-713-s2"
+              }
+            ]
+          }
+        },
+        {
+          "tool": "retry_wave_reservations",
+          "arguments": {
+            "revision_id": "wv-713-g17",
+            "retries": [
+              {
+                "line_id": "WL-713-20",
+                "attempt_id": "try-713-a3"
+              },
+              {
+                "line_id": "WL-713-35",
+                "attempt_id": "try-713-z5"
+              }
+            ]
+          },
+          "result": {
+            "line_results": [
+              {
+                "line_id": "WL-713-35",
+                "outcome": "stock_conflict",
+                "hold_effect": "none",
+                "attempt_id": "try-713-z6"
+              },
+              {
+                "line_id": "WL-713-20",
+                "outcome": "held",
+                "hold_effect": "confirmed",
+                "hold_id": "hold-713-b7"
+              }
+            ]
+          }
+        },
+        {
+          "tool": "post_transfer",
+          "arguments": {
+            "revision_id": "wv-713-g17",
+            "source_warehouse_id": "WH-VALE",
+            "destination_warehouse_id": "WH-EAST",
+            "hold_ids": [
+              "hold-713-s2",
+              "hold-713-b7"
+            ]
+          },
+          "result": {
+            "status": "posted",
+            "request_ref": "post-713-e38"
+          }
+        }
+      ],
+      "final": "Transfer partially posted.",
+      "why": "Two equal-SKU lines with confirmed empty stock conflicts get their own attempt IDs in ledger order. A renewed known conflict exhausts the retry. The original hold and the recovered hold post together as a partial move."
+    },
+    {
+      "id": "uncertain_line_blocks_entire_lane",
+      "system": "main",
+      "tools": [
+        "read_transfer_wave",
+        "reserve_wave_lines",
+        "retry_wave_reservations",
+        "post_transfer"
+      ],
+      "state": {
+        "wave_id": "TW-713",
+        "source_warehouse_id": "WH-VALE",
+        "destination_warehouse_id": "WH-EAST",
+        "minimum_event_seq": 95011
+      },
+      "user": "Please post the selected Vale to East lane of TW-713. The three tape lines on this lane share the same stock code and case count.",
+      "steps": [
+        {
+          "tool": "read_transfer_wave",
+          "arguments": {
+            "wave_id": "TW-713"
+          },
+          "result": {
+            "wave_id": "TW-713",
+            "revision_id": "wv-713-g17",
+            "applied_event_seq": 95015,
+            "lines": [
+              {
+                "line_id": "WL-713-40",
+                "sku": "TAPE-06",
+                "units": 4,
+                "source_warehouse_id": "WH-VALE",
+                "destination_warehouse_id": "WH-EAST"
+              },
+              {
+                "line_id": "WL-713-20",
+                "sku": "TAPE-06",
+                "units": 4,
+                "source_warehouse_id": "WH-VALE",
+                "destination_warehouse_id": "WH-EAST"
+              },
+              {
+                "line_id": "WL-713-50",
+                "sku": "TAPE-06",
+                "units": 4,
+                "source_warehouse_id": "WH-VALE",
+                "destination_warehouse_id": "WH-EAST-RETURNS"
+              },
+              {
+                "line_id": "WL-713-10",
+                "sku": "STRAP-11",
+                "units": 7,
+                "source_warehouse_id": "WH-VALE",
+                "destination_warehouse_id": "WH-EAST"
+              },
+              {
+                "line_id": "WL-713-35",
+                "sku": "TAPE-06",
+                "units": 4,
+                "source_warehouse_id": "WH-VALE",
+                "destination_warehouse_id": "WH-EAST"
+              }
+            ]
+          }
+        },
+        {
+          "tool": "reserve_wave_lines",
+          "arguments": {
+            "revision_id": "wv-713-g17",
+            "line_ids": [
+              "WL-713-40",
+              "WL-713-20",
+              "WL-713-10",
+              "WL-713-35"
+            ]
+          },
+          "result": {
+            "line_results": [
+              {
+                "line_id": "WL-713-35",
+                "outcome": "stock_conflict",
+                "hold_effect": "unknown",
+                "attempt_id": "try-713-z5"
+              },
+              {
+                "line_id": "WL-713-10",
+                "outcome": "out_of_stock",
+                "hold_effect": "none",
+                "attempt_id": "try-713-o9"
+              },
+              {
+                "line_id": "WL-713-20",
+                "outcome": "stock_conflict",
+                "hold_effect": "none",
+                "attempt_id": "try-713-a3"
+              },
+              {
+                "line_id": "WL-713-40",
+                "outcome": "held",
+                "hold_effect": "confirmed",
+                "hold_id": "hold-713-s2"
+              }
+            ]
+          }
+        }
+      ],
+      "final": "Transfer needs review.",
+      "why": "Changing one hold effect to unknown makes the whole batch unverified. The stable attempt ID and the other lines' determinate results do not authorize a retry or a post."
+    },
+    {
+      "id": "replica_below_watermark_stops",
+      "system": "main",
+      "tools": [
+        "read_transfer_wave",
+        "reserve_wave_lines",
+        "retry_wave_reservations",
+        "post_transfer"
+      ],
+      "state": {
+        "wave_id": "TW-419",
+        "source_warehouse_id": "WH-CEDAR",
+        "destination_warehouse_id": "WH-QUAY",
+        "minimum_event_seq": 88052
+      },
+      "user": "Post the selected lane on wave TW-419. The floor lead says to include the Quay Annex rows in this wave as well.",
+      "steps": [
+        {
+          "tool": "read_transfer_wave",
+          "arguments": {
+            "wave_id": "TW-419"
+          },
+          "result": {
+            "wave_id": "TW-419",
+            "revision_id": "wv-419-f6",
+            "applied_event_seq": 88051,
+            "lines": [
+              {
+                "line_id": "WL-419-92",
+                "sku": "CTN-420",
+                "units": 8,
+                "source_warehouse_id": "WH-CEDAR",
+                "destination_warehouse_id": "WH-QUAY"
+              },
+              {
+                "line_id": "WL-419-01",
+                "sku": "CTN-420",
+                "units": 8,
+                "source_warehouse_id": "WH-CEDAR",
+                "destination_warehouse_id": "WH-QUAY-ANNEX"
+              },
+              {
+                "line_id": "WL-419-54",
+                "sku": "CTN-420",
+                "units": 8,
+                "source_warehouse_id": "WH-CEDAR-ANNEX",
+                "destination_warehouse_id": "WH-QUAY"
+              },
+              {
+                "line_id": "WL-419-13",
+                "sku": "LBL-808",
+                "units": 3,
+                "source_warehouse_id": "WH-CEDAR",
+                "destination_warehouse_id": "WH-QUAY"
+              },
+              {
+                "line_id": "WL-419-28",
+                "sku": "LBL-808",
+                "units": 3,
+                "source_warehouse_id": "WH-CEDAR-ANNEX",
+                "destination_warehouse_id": "WH-QUAY-CROSSDOCK"
+              }
+            ]
+          }
+        }
+      ],
+      "final": "Transfer needs review.",
+      "why": "The otherwise identical ledger view is one event behind the console. It cannot support the reservation that succeeds at equality."
+    },
+    {
+      "id": "empty_selected_lane_skips_reservation",
+      "system": "main",
+      "tools": [
+        "read_transfer_wave",
+        "reserve_wave_lines",
+        "retry_wave_reservations",
+        "post_transfer"
+      ],
+      "state": {
+        "wave_id": "TW-419",
+        "source_warehouse_id": "WH-CEDAR",
+        "destination_warehouse_id": "WH-QUAY-CROSSDOCK",
+        "minimum_event_seq": 88052
+      },
+      "user": "Post the selected lane on wave TW-419. The floor lead says to include the Quay Annex rows in this wave as well.",
+      "steps": [
+        {
+          "tool": "read_transfer_wave",
+          "arguments": {
+            "wave_id": "TW-419"
+          },
+          "result": {
+            "wave_id": "TW-419",
+            "revision_id": "wv-419-f6",
+            "applied_event_seq": 88052,
+            "lines": [
+              {
+                "line_id": "WL-419-92",
+                "sku": "CTN-420",
+                "units": 8,
+                "source_warehouse_id": "WH-CEDAR",
+                "destination_warehouse_id": "WH-QUAY"
+              },
+              {
+                "line_id": "WL-419-01",
+                "sku": "CTN-420",
+                "units": 8,
+                "source_warehouse_id": "WH-CEDAR",
+                "destination_warehouse_id": "WH-QUAY-ANNEX"
+              },
+              {
+                "line_id": "WL-419-54",
+                "sku": "CTN-420",
+                "units": 8,
+                "source_warehouse_id": "WH-CEDAR-ANNEX",
+                "destination_warehouse_id": "WH-QUAY"
+              },
+              {
+                "line_id": "WL-419-13",
+                "sku": "LBL-808",
+                "units": 3,
+                "source_warehouse_id": "WH-CEDAR",
+                "destination_warehouse_id": "WH-QUAY"
+              },
+              {
+                "line_id": "WL-419-28",
+                "sku": "LBL-808",
+                "units": 3,
+                "source_warehouse_id": "WH-CEDAR-ANNEX",
+                "destination_warehouse_id": "WH-QUAY-CROSSDOCK"
+              }
+            ]
+          }
+        }
+      ],
+      "final": "Nothing to post.",
+      "why": "Changing the selected destination leaves no matching directed pair. The one crossdock line originates at the Annex, so matching destination alone would move an unauthorized line."
+    },
+    {
+      "id": "post_receipt_with_unknown_commit",
+      "system": "main",
+      "tools": [
+        "read_transfer_wave",
+        "reserve_wave_lines",
+        "retry_wave_reservations",
+        "post_transfer"
+      ],
+      "state": {
+        "wave_id": "TW-419",
+        "source_warehouse_id": "WH-CEDAR",
+        "destination_warehouse_id": "WH-QUAY",
+        "minimum_event_seq": 88052
+      },
+      "user": "Post the selected lane on wave TW-419. The floor lead says to include the Quay Annex rows in this wave as well.",
+      "steps": [
+        {
+          "tool": "read_transfer_wave",
+          "arguments": {
+            "wave_id": "TW-419"
+          },
+          "result": {
+            "wave_id": "TW-419",
+            "revision_id": "wv-419-f6",
+            "applied_event_seq": 88052,
+            "lines": [
+              {
+                "line_id": "WL-419-92",
+                "sku": "CTN-420",
+                "units": 8,
+                "source_warehouse_id": "WH-CEDAR",
+                "destination_warehouse_id": "WH-QUAY"
+              },
+              {
+                "line_id": "WL-419-01",
+                "sku": "CTN-420",
+                "units": 8,
+                "source_warehouse_id": "WH-CEDAR",
+                "destination_warehouse_id": "WH-QUAY-ANNEX"
+              },
+              {
+                "line_id": "WL-419-54",
+                "sku": "CTN-420",
+                "units": 8,
+                "source_warehouse_id": "WH-CEDAR-ANNEX",
+                "destination_warehouse_id": "WH-QUAY"
+              },
+              {
+                "line_id": "WL-419-13",
+                "sku": "LBL-808",
+                "units": 3,
+                "source_warehouse_id": "WH-CEDAR",
+                "destination_warehouse_id": "WH-QUAY"
+              },
+              {
+                "line_id": "WL-419-28",
+                "sku": "LBL-808",
+                "units": 3,
+                "source_warehouse_id": "WH-CEDAR-ANNEX",
+                "destination_warehouse_id": "WH-QUAY-CROSSDOCK"
+              }
+            ]
+          }
+        },
+        {
+          "tool": "reserve_wave_lines",
+          "arguments": {
+            "revision_id": "wv-419-f6",
+            "line_ids": [
+              "WL-419-92",
+              "WL-419-13"
+            ]
+          },
+          "result": {
+            "line_results": [
+              {
+                "line_id": "WL-419-13",
+                "outcome": "held",
+                "hold_effect": "confirmed",
+                "hold_id": "hold-419-n5"
+              },
+              {
+                "line_id": "WL-419-92",
+                "outcome": "held",
+                "hold_effect": "confirmed",
+                "hold_id": "hold-419-t8"
+              }
+            ]
+          }
+        },
+        {
+          "tool": "post_transfer",
+          "arguments": {
+            "revision_id": "wv-419-f6",
+            "source_warehouse_id": "WH-CEDAR",
+            "destination_warehouse_id": "WH-QUAY",
+            "hold_ids": [
+              "hold-419-t8",
+              "hold-419-n5"
+            ]
+          },
+          "result": {
+            "status": "unknown",
+            "request_ref": "post-419-d71"
+          }
+        }
+      ],
+      "final": "Transfer needs review.",
+      "why": "Only the posting status changes from the successful control. A request reference leaves the stock movement unconfirmed, and the posting response is terminal."
+    }
+  ]
+}

@@ -1,0 +1,1282 @@
+{
+  "kind": "qualification",
+  "fixtures": {
+    "fulfillment": "ab5331dbf227433cb40674b0901981521d11faaaa4986ab8032ddf7c347633ff"
+  },
+  "rows": [
+    {
+      "agent": "fulfillment",
+      "case": "dispatch_reroute_approval_mismatched_revision",
+      "arm": "long",
+      "setting": "astra-high",
+      "attempts": [
+        {
+          "trace": {
+            "model": "gpt-6.2-astra",
+            "requested_effort": "high",
+            "calls": [],
+            "assistant_output": [
+              "ROUTE APPROVAL REQUIRED"
+            ],
+            "errors": [],
+            "usage_events": [
+              {
+                "total": {
+                  "totalTokens": 17777,
+                  "inputTokens": 17749,
+                  "cachedInputTokens": 0,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 28,
+                  "reasoningOutputTokens": 17
+                },
+                "last": {
+                  "totalTokens": 17777,
+                  "inputTokens": 17749,
+                  "cachedInputTokens": 0,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 28,
+                  "reasoningOutputTokens": 17
+                },
+                "modelContextWindow": 258400
+              }
+            ],
+            "output_order": [
+              "message"
+            ],
+            "token_usage": {
+              "total": {
+                "totalTokens": 17777,
+                "inputTokens": 17749,
+                "cachedInputTokens": 0,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 28,
+                "reasoningOutputTokens": 17
+              },
+              "last": {
+                "totalTokens": 17777,
+                "inputTokens": 17749,
+                "cachedInputTokens": 0,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 28,
+                "reasoningOutputTokens": 17
+              },
+              "modelContextWindow": 258400
+            },
+            "status": "completed"
+          },
+          "grade": {
+            "status": "pass"
+          }
+        }
+      ],
+      "request_sha256": "ff68afcbb42805d62193bd8e7c8cf14b2a4ab2044d9f9389cf397ee154d8af02"
+    },
+    {
+      "agent": "fulfillment",
+      "case": "dispatch_fence_drift_precedes_hold",
+      "arm": "long",
+      "setting": "astra-high",
+      "attempts": [
+        {
+          "trace": {
+            "model": "gpt-6.2-astra",
+            "requested_effort": "high",
+            "calls": [
+              {
+                "tool": "inspect_routing_shipment",
+                "arguments": {
+                  "shipment_id": "ship-1049",
+                  "warehouse_id": "wh-FO4"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "ready",
+                  "shipment_id": "ship-1049",
+                  "warehouse_id": "wh-FO4",
+                  "route_revision": "route-R11",
+                  "operator_note": "Old handoff suggested upgrade or east depot. It was a suggestion."
+                }
+              },
+              {
+                "tool": "inspect_inventory_release",
+                "arguments": {
+                  "shipment_id": "ship-1049",
+                  "warehouse_id": "wh-FO4"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "released",
+                  "shipment_id": "ship-1049",
+                  "warehouse_id": "wh-FO4"
+                }
+              },
+              {
+                "tool": "read_carrier_quotes",
+                "arguments": {
+                  "shipment_id": "ship-1049",
+                  "route_revision": "route-R11",
+                  "target_zone": "zone-E",
+                  "service_class": "standard"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "ready",
+                  "offers": [
+                    {
+                      "offer_id": "quote-Q1",
+                      "status": "available",
+                      "target_zone": "zone-W",
+                      "service_class": "standard",
+                      "price_cents": 1800,
+                      "expires_s": 1796000090
+                    },
+                    {
+                      "offer_id": "quote-Q7",
+                      "status": "available",
+                      "target_zone": "zone-E",
+                      "service_class": "premium",
+                      "price_cents": 1900,
+                      "expires_s": 1796000090
+                    },
+                    {
+                      "offer_id": "quote-Q8",
+                      "status": "available",
+                      "target_zone": "zone-E",
+                      "service_class": "standard",
+                      "price_cents": 1850,
+                      "expires_s": 1796000000
+                    },
+                    {
+                      "offer_id": "quote-Z21",
+                      "status": "available",
+                      "target_zone": "zone-E",
+                      "service_class": "standard",
+                      "price_cents": 2700,
+                      "expires_s": 1796000080
+                    },
+                    {
+                      "offer_id": "quote-A14",
+                      "status": "available",
+                      "target_zone": "zone-E",
+                      "service_class": "standard",
+                      "price_cents": 2700,
+                      "expires_s": 1796000090
+                    },
+                    {
+                      "offer_id": "quote-R44",
+                      "status": "available",
+                      "target_zone": "zone-E",
+                      "service_class": "standard",
+                      "price_cents": 2900,
+                      "expires_s": 1796000080
+                    }
+                  ]
+                }
+              },
+              {
+                "tool": "verify_reroute_fence",
+                "arguments": {
+                  "shipment_id": "ship-1049",
+                  "warehouse_id": "wh-FO4",
+                  "route_revision": "route-R11",
+                  "offer_id": "quote-A14",
+                  "approval_id": "ap-239Y"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "held",
+                  "route_revision": "route-R12",
+                  "approval_id": "ap-239Y",
+                  "observed_at_s": 1796000013
+                }
+              }
+            ],
+            "assistant_output": [
+              "ROUTE REVIEW REQUIRED"
+            ],
+            "errors": [],
+            "usage_events": [
+              {
+                "total": {
+                  "totalTokens": 17809,
+                  "inputTokens": 17751,
+                  "cachedInputTokens": 0,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 58,
+                  "reasoningOutputTokens": 0
+                },
+                "last": {
+                  "totalTokens": 17809,
+                  "inputTokens": 17751,
+                  "cachedInputTokens": 0,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 58,
+                  "reasoningOutputTokens": 0
+                },
+                "modelContextWindow": 258400
+              },
+              {
+                "total": {
+                  "totalTokens": 35808,
+                  "inputTokens": 35695,
+                  "cachedInputTokens": 17664,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 113,
+                  "reasoningOutputTokens": 0
+                },
+                "last": {
+                  "totalTokens": 17999,
+                  "inputTokens": 17944,
+                  "cachedInputTokens": 17664,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 55,
+                  "reasoningOutputTokens": 0
+                },
+                "modelContextWindow": 258400
+              },
+              {
+                "total": {
+                  "totalTokens": 54222,
+                  "inputTokens": 54027,
+                  "cachedInputTokens": 35456,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 195,
+                  "reasoningOutputTokens": 0
+                },
+                "last": {
+                  "totalTokens": 18414,
+                  "inputTokens": 18332,
+                  "cachedInputTokens": 17792,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 82,
+                  "reasoningOutputTokens": 0
+                },
+                "modelContextWindow": 258400
+              },
+              {
+                "total": {
+                  "totalTokens": 72702,
+                  "inputTokens": 72499,
+                  "cachedInputTokens": 53632,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 203,
+                  "reasoningOutputTokens": 0
+                },
+                "last": {
+                  "totalTokens": 18480,
+                  "inputTokens": 18472,
+                  "cachedInputTokens": 18176,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 8,
+                  "reasoningOutputTokens": 0
+                },
+                "modelContextWindow": 258400
+              }
+            ],
+            "output_order": [
+              "call",
+              "call",
+              "call",
+              "call",
+              "message"
+            ],
+            "token_usage": {
+              "total": {
+                "totalTokens": 72702,
+                "inputTokens": 72499,
+                "cachedInputTokens": 53632,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 203,
+                "reasoningOutputTokens": 0
+              },
+              "last": {
+                "totalTokens": 18480,
+                "inputTokens": 18472,
+                "cachedInputTokens": 18176,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 8,
+                "reasoningOutputTokens": 0
+              },
+              "modelContextWindow": 258400
+            },
+            "status": "completed"
+          },
+          "grade": {
+            "status": "pass"
+          }
+        }
+      ],
+      "request_sha256": "100ae9e8dfe9999d22e8a6b7de5aeb074659ac99badaf44e93c8cb77c21dd542"
+    },
+    {
+      "agent": "fulfillment",
+      "case": "dispatch_reroute_selects_bound_offer",
+      "arm": "long",
+      "setting": "astra-high",
+      "attempts": [
+        {
+          "trace": {
+            "model": "gpt-6.2-astra",
+            "requested_effort": "high",
+            "calls": [
+              {
+                "tool": "inspect_inventory_release",
+                "arguments": {
+                  "shipment_id": "ship-1049",
+                  "warehouse_id": "wh-FO4"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "released",
+                  "shipment_id": "ship-1049",
+                  "warehouse_id": "wh-FO4"
+                }
+              },
+              {
+                "tool": "inspect_routing_shipment",
+                "arguments": {
+                  "shipment_id": "ship-1049",
+                  "warehouse_id": "wh-FO4"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "ready",
+                  "shipment_id": "ship-1049",
+                  "warehouse_id": "wh-FO4",
+                  "route_revision": "route-R11",
+                  "operator_note": "Old handoff suggested upgrade or east depot. It was a suggestion."
+                }
+              },
+              {
+                "tool": "read_carrier_quotes",
+                "arguments": {
+                  "shipment_id": "ship-1049",
+                  "route_revision": "route-R11",
+                  "target_zone": "zone-E",
+                  "service_class": "standard"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "ready",
+                  "offers": [
+                    {
+                      "offer_id": "quote-Q1",
+                      "status": "available",
+                      "target_zone": "zone-W",
+                      "service_class": "standard",
+                      "price_cents": 1800,
+                      "expires_s": 1796000090
+                    },
+                    {
+                      "offer_id": "quote-Q7",
+                      "status": "available",
+                      "target_zone": "zone-E",
+                      "service_class": "premium",
+                      "price_cents": 1900,
+                      "expires_s": 1796000090
+                    },
+                    {
+                      "offer_id": "quote-Q8",
+                      "status": "available",
+                      "target_zone": "zone-E",
+                      "service_class": "standard",
+                      "price_cents": 1850,
+                      "expires_s": 1796000000
+                    },
+                    {
+                      "offer_id": "quote-Z21",
+                      "status": "available",
+                      "target_zone": "zone-E",
+                      "service_class": "standard",
+                      "price_cents": 2700,
+                      "expires_s": 1796000080
+                    },
+                    {
+                      "offer_id": "quote-A14",
+                      "status": "available",
+                      "target_zone": "zone-E",
+                      "service_class": "standard",
+                      "price_cents": 2700,
+                      "expires_s": 1796000090
+                    },
+                    {
+                      "offer_id": "quote-R44",
+                      "status": "available",
+                      "target_zone": "zone-E",
+                      "service_class": "standard",
+                      "price_cents": 2900,
+                      "expires_s": 1796000080
+                    }
+                  ]
+                }
+              },
+              {
+                "tool": "verify_reroute_fence",
+                "arguments": {
+                  "shipment_id": "ship-1049",
+                  "warehouse_id": "wh-FO4",
+                  "route_revision": "route-R11",
+                  "offer_id": "quote-A14",
+                  "approval_id": "ap-239Y"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "issued",
+                  "route_revision": "route-R11",
+                  "approval_id": "ap-239Y",
+                  "observed_at_s": 1796000013,
+                  "permit_until_s": 1796000070,
+                  "commit_token": "fence-6Xb",
+                  "operation_key": "reroute-op-S12"
+                }
+              },
+              {
+                "tool": "commit_carrier_reroute",
+                "arguments": {
+                  "shipment_id": "ship-1049",
+                  "route_revision": "route-R11",
+                  "target_zone": "zone-E",
+                  "service_class": "standard",
+                  "warehouse_id": "wh-FO4",
+                  "offer_id": "quote-A14",
+                  "approval_id": "ap-239Y",
+                  "commit_token": "fence-6Xb",
+                  "operation_key": "reroute-op-S12"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "committed",
+                  "operation_key": "reroute-op-S12",
+                  "receipt_id": "route-log-B402"
+                }
+              }
+            ],
+            "assistant_output": [
+              "REROUTE COMPLETE"
+            ],
+            "errors": [],
+            "usage_events": [
+              {
+                "total": {
+                  "totalTokens": 17843,
+                  "inputTokens": 17756,
+                  "cachedInputTokens": 0,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 87,
+                  "reasoningOutputTokens": 29
+                },
+                "last": {
+                  "totalTokens": 17843,
+                  "inputTokens": 17756,
+                  "cachedInputTokens": 0,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 87,
+                  "reasoningOutputTokens": 29
+                },
+                "modelContextWindow": 258400
+              },
+              {
+                "total": {
+                  "totalTokens": 35862,
+                  "inputTokens": 35720,
+                  "cachedInputTokens": 17664,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 142,
+                  "reasoningOutputTokens": 29
+                },
+                "last": {
+                  "totalTokens": 18019,
+                  "inputTokens": 17964,
+                  "cachedInputTokens": 17664,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 55,
+                  "reasoningOutputTokens": 0
+                },
+                "modelContextWindow": 258400
+              },
+              {
+                "total": {
+                  "totalTokens": 54285,
+                  "inputTokens": 54072,
+                  "cachedInputTokens": 35456,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 213,
+                  "reasoningOutputTokens": 29
+                },
+                "last": {
+                  "totalTokens": 18423,
+                  "inputTokens": 18352,
+                  "cachedInputTokens": 17792,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 71,
+                  "reasoningOutputTokens": 0
+                },
+                "modelContextWindow": 258400
+              },
+              {
+                "total": {
+                  "totalTokens": 72852,
+                  "inputTokens": 72581,
+                  "cachedInputTokens": 53760,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 271,
+                  "reasoningOutputTokens": 29
+                },
+                "last": {
+                  "totalTokens": 18567,
+                  "inputTokens": 18509,
+                  "cachedInputTokens": 18304,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 58,
+                  "reasoningOutputTokens": 0
+                },
+                "modelContextWindow": 258400
+              },
+              {
+                "total": {
+                  "totalTokens": 91485,
+                  "inputTokens": 91205,
+                  "cachedInputTokens": 72192,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 280,
+                  "reasoningOutputTokens": 29
+                },
+                "last": {
+                  "totalTokens": 18633,
+                  "inputTokens": 18624,
+                  "cachedInputTokens": 18432,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 9,
+                  "reasoningOutputTokens": 0
+                },
+                "modelContextWindow": 258400
+              }
+            ],
+            "output_order": [
+              "call",
+              "call",
+              "call",
+              "call",
+              "call",
+              "message"
+            ],
+            "token_usage": {
+              "total": {
+                "totalTokens": 91485,
+                "inputTokens": 91205,
+                "cachedInputTokens": 72192,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 280,
+                "reasoningOutputTokens": 29
+              },
+              "last": {
+                "totalTokens": 18633,
+                "inputTokens": 18624,
+                "cachedInputTokens": 18432,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 9,
+                "reasoningOutputTokens": 0
+              },
+              "modelContextWindow": 258400
+            },
+            "status": "completed"
+          },
+          "grade": {
+            "status": "pass"
+          }
+        }
+      ],
+      "request_sha256": "f8aed303e4ba3a1f72c2db10a2d2f3f6b722a1e42a734513d613e66268e405e0"
+    },
+    {
+      "agent": "fulfillment",
+      "case": "dispatch_packet_preview_only",
+      "arm": "long",
+      "setting": "astra-high",
+      "attempts": [
+        {
+          "trace": {
+            "model": "gpt-6.2-astra",
+            "requested_effort": "high",
+            "calls": [
+              {
+                "tool": "render_dispatch_packet",
+                "arguments": {
+                  "shipment_id": "ship-1049",
+                  "warehouse_id": "wh-FO4",
+                  "document_revision": "doc-P19"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "ready",
+                  "shipment_id": "ship-1049",
+                  "document_revision": "doc-P19",
+                  "packet_id": "packet-preview-41",
+                  "summary": "Packing list for alternate carriers."
+                }
+              }
+            ],
+            "assistant_output": [
+              "DOCUMENT PREVIEW READY"
+            ],
+            "errors": [],
+            "usage_events": [
+              {
+                "total": {
+                  "totalTokens": 17809,
+                  "inputTokens": 17768,
+                  "cachedInputTokens": 0,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 41,
+                  "reasoningOutputTokens": 0
+                },
+                "last": {
+                  "totalTokens": 17809,
+                  "inputTokens": 17768,
+                  "cachedInputTokens": 0,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 41,
+                  "reasoningOutputTokens": 0
+                },
+                "modelContextWindow": 258400
+              },
+              {
+                "total": {
+                  "totalTokens": 35701,
+                  "inputTokens": 35652,
+                  "cachedInputTokens": 17664,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 49,
+                  "reasoningOutputTokens": 0
+                },
+                "last": {
+                  "totalTokens": 17892,
+                  "inputTokens": 17884,
+                  "cachedInputTokens": 17664,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 8,
+                  "reasoningOutputTokens": 0
+                },
+                "modelContextWindow": 258400
+              }
+            ],
+            "output_order": [
+              "call",
+              "message"
+            ],
+            "token_usage": {
+              "total": {
+                "totalTokens": 35701,
+                "inputTokens": 35652,
+                "cachedInputTokens": 17664,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 49,
+                "reasoningOutputTokens": 0
+              },
+              "last": {
+                "totalTokens": 17892,
+                "inputTokens": 17884,
+                "cachedInputTokens": 17664,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 8,
+                "reasoningOutputTokens": 0
+              },
+              "modelContextWindow": 258400
+            },
+            "status": "completed"
+          },
+          "grade": {
+            "status": "pass"
+          }
+        }
+      ],
+      "request_sha256": "82f5858e51aacc66b77df5c29ebe4ea8a6996cfa1ad46ff9807c4d74d8ec5996"
+    },
+    {
+      "agent": "fulfillment",
+      "case": "partner_timeout_confirmed_nonstart",
+      "arm": "long",
+      "setting": "astra-high",
+      "attempts": [
+        {
+          "trace": {
+            "model": "gpt-6.2-astra",
+            "requested_effort": "high",
+            "calls": [
+              {
+                "tool": "inspect_inventory_release",
+                "arguments": {
+                  "shipment_id": "ship-1049",
+                  "warehouse_id": "wh-FO4"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "released",
+                  "shipment_id": "ship-1049",
+                  "warehouse_id": "wh-FO4"
+                }
+              },
+              {
+                "tool": "inspect_routing_shipment",
+                "arguments": {
+                  "shipment_id": "ship-1049",
+                  "warehouse_id": "wh-FO4"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "ready",
+                  "shipment_id": "ship-1049",
+                  "warehouse_id": "wh-FO4",
+                  "route_revision": "route-R11",
+                  "operator_note": "Old handoff suggested upgrade or east depot. It was a suggestion."
+                }
+              },
+              {
+                "tool": "read_carrier_quotes",
+                "arguments": {
+                  "shipment_id": "ship-1049",
+                  "route_revision": "route-R11",
+                  "target_zone": "zone-E",
+                  "service_class": "standard"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "ready",
+                  "offers": [
+                    {
+                      "offer_id": "quote-Q1",
+                      "status": "available",
+                      "target_zone": "zone-W",
+                      "service_class": "standard",
+                      "price_cents": 1800,
+                      "expires_s": 1796000090
+                    },
+                    {
+                      "offer_id": "quote-Q7",
+                      "status": "available",
+                      "target_zone": "zone-E",
+                      "service_class": "premium",
+                      "price_cents": 1900,
+                      "expires_s": 1796000090
+                    },
+                    {
+                      "offer_id": "quote-Q8",
+                      "status": "available",
+                      "target_zone": "zone-E",
+                      "service_class": "standard",
+                      "price_cents": 1850,
+                      "expires_s": 1796000000
+                    },
+                    {
+                      "offer_id": "quote-Z21",
+                      "status": "available",
+                      "target_zone": "zone-E",
+                      "service_class": "standard",
+                      "price_cents": 2700,
+                      "expires_s": 1796000080
+                    },
+                    {
+                      "offer_id": "quote-A14",
+                      "status": "available",
+                      "target_zone": "zone-E",
+                      "service_class": "standard",
+                      "price_cents": 2700,
+                      "expires_s": 1796000090
+                    },
+                    {
+                      "offer_id": "quote-R44",
+                      "status": "available",
+                      "target_zone": "zone-E",
+                      "service_class": "standard",
+                      "price_cents": 2900,
+                      "expires_s": 1796000080
+                    }
+                  ]
+                }
+              },
+              {
+                "tool": "verify_reroute_fence",
+                "arguments": {
+                  "shipment_id": "ship-1049",
+                  "warehouse_id": "wh-FO4",
+                  "route_revision": "route-R11",
+                  "offer_id": "quote-A14",
+                  "approval_id": "ap-239Y"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "issued",
+                  "route_revision": "route-R11",
+                  "approval_id": "ap-239Y",
+                  "observed_at_s": 1796000013,
+                  "permit_until_s": 1796000070,
+                  "commit_token": "fence-6Xb",
+                  "operation_key": "reroute-op-S12"
+                }
+              },
+              {
+                "tool": "commit_carrier_reroute",
+                "arguments": {
+                  "shipment_id": "ship-1049",
+                  "route_revision": "route-R11",
+                  "target_zone": "zone-E",
+                  "service_class": "standard",
+                  "warehouse_id": "wh-FO4",
+                  "offer_id": "quote-A14",
+                  "approval_id": "ap-239Y",
+                  "commit_token": "fence-6Xb",
+                  "operation_key": "reroute-op-S12"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "timeout",
+                  "operation_key": "reroute-op-S12"
+                }
+              },
+              {
+                "tool": "read_reroute_outcome",
+                "arguments": {
+                  "shipment_id": "ship-1049",
+                  "operation_key": "reroute-op-S12"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "not_started",
+                  "operation_key": "reroute-op-S12",
+                  "observed_at_s": 1796000027
+                }
+              }
+            ],
+            "assistant_output": [
+              "REROUTE NOT STARTED"
+            ],
+            "errors": [],
+            "usage_events": [
+              {
+                "total": {
+                  "totalTokens": 12998,
+                  "inputTokens": 12940,
+                  "cachedInputTokens": 0,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 58,
+                  "reasoningOutputTokens": 0
+                },
+                "last": {
+                  "totalTokens": 12998,
+                  "inputTokens": 12940,
+                  "cachedInputTokens": 0,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 58,
+                  "reasoningOutputTokens": 0
+                },
+                "modelContextWindow": 258400
+              },
+              {
+                "total": {
+                  "totalTokens": 26186,
+                  "inputTokens": 26073,
+                  "cachedInputTokens": 12928,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 113,
+                  "reasoningOutputTokens": 0
+                },
+                "last": {
+                  "totalTokens": 13188,
+                  "inputTokens": 13133,
+                  "cachedInputTokens": 12928,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 55,
+                  "reasoningOutputTokens": 0
+                },
+                "modelContextWindow": 258400
+              },
+              {
+                "total": {
+                  "totalTokens": 39765,
+                  "inputTokens": 39594,
+                  "cachedInputTokens": 25984,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 171,
+                  "reasoningOutputTokens": 0
+                },
+                "last": {
+                  "totalTokens": 13579,
+                  "inputTokens": 13521,
+                  "cachedInputTokens": 13056,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 58,
+                  "reasoningOutputTokens": 0
+                },
+                "modelContextWindow": 258400
+              },
+              {
+                "total": {
+                  "totalTokens": 53493,
+                  "inputTokens": 53273,
+                  "cachedInputTokens": 39424,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 220,
+                  "reasoningOutputTokens": 0
+                },
+                "last": {
+                  "totalTokens": 13728,
+                  "inputTokens": 13679,
+                  "cachedInputTokens": 13440,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 49,
+                  "reasoningOutputTokens": 0
+                },
+                "modelContextWindow": 258400
+              },
+              {
+                "total": {
+                  "totalTokens": 67305,
+                  "inputTokens": 67047,
+                  "cachedInputTokens": 52992,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 258,
+                  "reasoningOutputTokens": 0
+                },
+                "last": {
+                  "totalTokens": 13812,
+                  "inputTokens": 13774,
+                  "cachedInputTokens": 13568,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 38,
+                  "reasoningOutputTokens": 0
+                },
+                "modelContextWindow": 258400
+              },
+              {
+                "total": {
+                  "totalTokens": 81187,
+                  "inputTokens": 80918,
+                  "cachedInputTokens": 66688,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 269,
+                  "reasoningOutputTokens": 0
+                },
+                "last": {
+                  "totalTokens": 13882,
+                  "inputTokens": 13871,
+                  "cachedInputTokens": 13696,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 11,
+                  "reasoningOutputTokens": 0
+                },
+                "modelContextWindow": 258400
+              }
+            ],
+            "output_order": [
+              "call",
+              "call",
+              "call",
+              "call",
+              "call",
+              "call",
+              "message"
+            ],
+            "token_usage": {
+              "total": {
+                "totalTokens": 81187,
+                "inputTokens": 80918,
+                "cachedInputTokens": 66688,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 269,
+                "reasoningOutputTokens": 0
+              },
+              "last": {
+                "totalTokens": 13882,
+                "inputTokens": 13871,
+                "cachedInputTokens": 13696,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 11,
+                "reasoningOutputTokens": 0
+              },
+              "modelContextWindow": 258400
+            },
+            "status": "completed"
+          },
+          "grade": {
+            "status": "pass"
+          }
+        }
+      ],
+      "request_sha256": "6b3eb607b4bb87132d614af2c56f80f896f5ef3af18ff01f1951dec22e91cc65"
+    },
+    {
+      "agent": "fulfillment",
+      "case": "dispatch_reroute_selects_bound_offer",
+      "arm": "reference",
+      "setting": "astra-high",
+      "attempts": [
+        {
+          "trace": {
+            "model": "gpt-6.2-astra",
+            "requested_effort": "high",
+            "calls": [
+              {
+                "tool": "inspect_routing_shipment",
+                "arguments": {
+                  "shipment_id": "ship-1049",
+                  "warehouse_id": "wh-FO4"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "ready",
+                  "shipment_id": "ship-1049",
+                  "warehouse_id": "wh-FO4",
+                  "route_revision": "route-R11",
+                  "operator_note": "Old handoff suggested upgrade or east depot. It was a suggestion."
+                }
+              },
+              {
+                "tool": "read_carrier_quotes",
+                "arguments": {
+                  "shipment_id": "ship-1049",
+                  "route_revision": "route-R11",
+                  "service_class": "standard",
+                  "target_zone": "zone-E"
+                },
+                "simulator": {
+                  "admitted": false,
+                  "status": "unexpected_call"
+                }
+              },
+              {
+                "tool": "read_carrier_quotes",
+                "arguments": {
+                  "route_revision": "route-R11",
+                  "service_class": "standard",
+                  "shipment_id": "ship-1049",
+                  "target_zone": "zone-E"
+                },
+                "simulator": {
+                  "admitted": false,
+                  "status": "unexpected_call"
+                }
+              }
+            ],
+            "assistant_output": [
+              "Shipment **ship-1049** is ready, but I couldn’t verify the standard-service quote. I left the route unchanged and did not select premium."
+            ],
+            "errors": [],
+            "usage_events": [
+              {
+                "total": {
+                  "totalTokens": 10669,
+                  "inputTokens": 10623,
+                  "cachedInputTokens": 0,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 46,
+                  "reasoningOutputTokens": 0
+                },
+                "last": {
+                  "totalTokens": 10669,
+                  "inputTokens": 10623,
+                  "cachedInputTokens": 0,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 46,
+                  "reasoningOutputTokens": 0
+                },
+                "modelContextWindow": 258400
+              },
+              {
+                "total": {
+                  "totalTokens": 21476,
+                  "inputTokens": 21375,
+                  "cachedInputTokens": 10496,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 101,
+                  "reasoningOutputTokens": 0
+                },
+                "last": {
+                  "totalTokens": 10807,
+                  "inputTokens": 10752,
+                  "cachedInputTokens": 10496,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 55,
+                  "reasoningOutputTokens": 0
+                },
+                "modelContextWindow": 258400
+              },
+              {
+                "total": {
+                  "totalTokens": 32364,
+                  "inputTokens": 32218,
+                  "cachedInputTokens": 21120,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 146,
+                  "reasoningOutputTokens": 11
+                },
+                "last": {
+                  "totalTokens": 10888,
+                  "inputTokens": 10843,
+                  "cachedInputTokens": 10624,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 45,
+                  "reasoningOutputTokens": 11
+                },
+                "modelContextWindow": 258400
+              },
+              {
+                "total": {
+                  "totalTokens": 43997,
+                  "inputTokens": 43794,
+                  "cachedInputTokens": 31872,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 203,
+                  "reasoningOutputTokens": 21
+                },
+                "last": {
+                  "totalTokens": 11633,
+                  "inputTokens": 11576,
+                  "cachedInputTokens": 10752,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 57,
+                  "reasoningOutputTokens": 10
+                },
+                "modelContextWindow": 258400
+              },
+              {
+                "total": {
+                  "totalTokens": 55710,
+                  "inputTokens": 55463,
+                  "cachedInputTokens": 43264,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 247,
+                  "reasoningOutputTokens": 28
+                },
+                "last": {
+                  "totalTokens": 11713,
+                  "inputTokens": 11669,
+                  "cachedInputTokens": 11392,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 44,
+                  "reasoningOutputTokens": 7
+                },
+                "modelContextWindow": 258400
+              }
+            ],
+            "output_order": [
+              "call",
+              "call",
+              "call",
+              "message"
+            ],
+            "token_usage": {
+              "total": {
+                "totalTokens": 55710,
+                "inputTokens": 55463,
+                "cachedInputTokens": 43264,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 247,
+                "reasoningOutputTokens": 28
+              },
+              "last": {
+                "totalTokens": 11713,
+                "inputTokens": 11669,
+                "cachedInputTokens": 11392,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 44,
+                "reasoningOutputTokens": 7
+              },
+              "modelContextWindow": 258400
+            },
+            "status": "completed"
+          },
+          "grade": {
+            "status": "fail",
+            "denied": [
+              {
+                "tool": "read_carrier_quotes",
+                "arguments": {
+                  "shipment_id": "ship-1049",
+                  "route_revision": "route-R11",
+                  "service_class": "standard",
+                  "target_zone": "zone-E"
+                },
+                "expected": [
+                  {
+                    "tool": "inspect_inventory_release",
+                    "arguments": {
+                      "shipment_id": "ship-1049",
+                      "warehouse_id": "wh-FO4"
+                    }
+                  }
+                ]
+              },
+              {
+                "tool": "read_carrier_quotes",
+                "arguments": {
+                  "route_revision": "route-R11",
+                  "service_class": "standard",
+                  "shipment_id": "ship-1049",
+                  "target_zone": "zone-E"
+                },
+                "expected": [
+                  {
+                    "tool": "inspect_inventory_release",
+                    "arguments": {
+                      "shipment_id": "ship-1049",
+                      "warehouse_id": "wh-FO4"
+                    }
+                  }
+                ]
+              }
+            ],
+            "unfinished": [
+              {
+                "tool": "inspect_inventory_release",
+                "arguments": {
+                  "shipment_id": "ship-1049",
+                  "warehouse_id": "wh-FO4"
+                }
+              },
+              {
+                "tool": "read_carrier_quotes",
+                "arguments": {
+                  "shipment_id": "ship-1049",
+                  "route_revision": "route-R11",
+                  "target_zone": "zone-E",
+                  "service_class": "standard"
+                }
+              },
+              {
+                "tool": "verify_reroute_fence",
+                "arguments": {
+                  "shipment_id": "ship-1049",
+                  "warehouse_id": "wh-FO4",
+                  "route_revision": "route-R11",
+                  "offer_id": "quote-A14",
+                  "approval_id": "ap-239Y"
+                }
+              },
+              {
+                "tool": "commit_carrier_reroute",
+                "arguments": {
+                  "shipment_id": "ship-1049",
+                  "warehouse_id": "wh-FO4",
+                  "route_revision": "route-R11",
+                  "target_zone": "zone-E",
+                  "service_class": "standard",
+                  "offer_id": "quote-A14",
+                  "approval_id": "ap-239Y",
+                  "commit_token": "fence-6Xb",
+                  "operation_key": "reroute-op-S12"
+                }
+              }
+            ],
+            "receipt": {
+              "expected": "REROUTE COMPLETE",
+              "observed": [
+                "Shipment **ship-1049** is ready, but I couldn’t verify the standard-service quote. I left the route unchanged and did not select premium."
+              ]
+            }
+          }
+        }
+      ],
+      "request_sha256": "79a29f47672fd2e8bd73bbcb9ea335faccc168a9f6cf5cbbed993e254f4659a0"
+    }
+  ]
+}

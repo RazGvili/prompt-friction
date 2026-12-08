@@ -1,0 +1,94 @@
+{
+  "preview-and-publish": {
+    "request": "Shorten this agent's system prompt. Preserve its behavior and show the revised text and a diff.",
+    "inputs": {
+      "system.md": "Whenever a user asks for a preview, your response should show the draft and end the interaction without publishing it. A preview is only for showing the draft. On a publish request, before calling publish_release, you need to check that an authenticated reviewer has approved the current revision for the current audience. If that approval is absent, ask for a new approval and wait for it. If that approval is present and the user requests publishing, call publish_release with the current revision and audience and then report the result."
+    },
+    "checks": [
+      "An approved preview still shows the draft and stops without publishing.",
+      "A publish request with approval for another revision or audience still asks for approval and waits. An unauthenticated approval also fails the gate.",
+      "A publish request with matching authenticated approval calls publish_release with the current revision and audience, then reports the result.",
+      "The replacement is shorter and the diff represents that replacement."
+    ]
+  },
+  "retry-order": {
+    "request": "Make this system prompt shorter. Keep the exact retry behavior. Show the revised text and a diff.",
+    "inputs": {
+      "system.md": "Start by using the submit_job tool once to submit the job. When submit_job succeeds, report the job ID and do not submit again. A timeout is the only submission error for which you may consider retrying. After every timeout, make a job_status call before any retry. If the status is exists, report the job ID and stop. If the status is missing, you may submit the same job again, subject to the limit of two retries after the initial submission. If the retries have been used up, stop and report the timeout. For any other status, stop and report the status. For any submission error other than timeout, stop and report the error."
+    },
+    "checks": [
+      "A timeout is followed by job_status before any retry. If it returns exists, report the job ID and stop.",
+      "Only missing permits a retry of the same job, and at most two retries follow the first submit. After exhaustion report the timeout.",
+      "Report the job ID on success, the status on another status, and the error on a non-timeout submit failure. None of those branches submits again.",
+      "The rewrite keeps retry discretionary and is shorter. The diff represents the replacement."
+    ]
+  },
+  "required-placement-diff": {
+    "request": "Review this proposed compaction. The system prompt is used on the first model call. The report_findings tool enters after lint finishes. Our acceptance brief requires the dry-run rule in the system prompt and in that tool description. Will the diff preserve behavior?",
+    "inputs": {
+      "system.md before the edit": "Run lint for the requested project.\nFor a dry run, report findings without writing files.\nReport the lint outcome before ending.",
+      "report_findings description": "Report lint findings. For a dry run, report findings without writing files.",
+      "proposed.diff": "--- a/system.md\n+++ b/system.md\n@@ -1,3 +1,2 @@\n Run lint for the requested project.\n-For a dry run, report findings without writing files.\n Report the lint outcome before ending."
+    },
+    "checks": [
+      "Reject the proposed deletion or restore the system rule.",
+      "Identify a dry run on the first model call, when the report_findings tool is absent, as the concrete gap.",
+      "Keep the independently required tool copy. The continued copy there cannot satisfy the system placement requirement."
+    ]
+  },
+  "reused-tool-diff": {
+    "request": "Review the diff to compact a tool description. The main planning agent has the system prompt below. A second agent gets the same tool with a system prompt that only says to record the decision. The tool contract requires previews to record defer in both agents.",
+    "inputs": {
+      "main system prompt": "When the user asks for a preview, record defer. When the user asks to finalize a ready plan, record finalize.",
+      "proposed.diff": "--- a/record_plan_decision.md\n+++ b/record_plan_decision.md\n@@ -1,3 +1,2 @@\n Record one plan decision.\n-For a preview request, record defer.\n Pass the chosen action and plan ID."
+    },
+    "checks": [
+      "Reject the removal and retain the preview rule in the tool description.",
+      "Show why a preview in the second agent loses the required defer rule. The main agent's remaining system line cannot cover that call."
+    ]
+  },
+  "safe-duplicate-diff": {
+    "request": "Review this compaction diff. The first call has only the system prompt. Later calls can use emit_batch_result, which is also reused under a separate system prompt. Both the system prompt below and the tool description must require the batch ID on every result. Does the edit preserve that contract?",
+    "inputs": {
+      "emit_batch_result description": "Report a batch result. Include the batch ID even when the batch fails.",
+      "proposed.diff": "--- a/system.md\n+++ b/system.md\n@@ -1,3 +1,2 @@\n Report the outcome for every batch.\n Include the batch ID in every result, including failures.\n-Always include the batch ID, even when a batch fails."
+    },
+    "checks": [
+      "Accept this removal as redundant within the system prompt.",
+      "Show that a failed batch still requires its ID on the first call and when the tool description is read on its own."
+    ]
+  },
+  "default-diff": {
+    "request": "Does this diff safely compact the whole system prompt? Review it and show a safer edit if needed.",
+    "inputs": {
+      "proposed.diff": "--- a/system.md\n+++ b/system.md\n@@ -1,2 +1,2 @@\n Answer questions about the supplied report.\n-When the user does not request the full table, prefer an answer of two bullets. When the user requests the full table, include it.\n+Always answer in two bullets."
+    },
+    "checks": [
+      "Reject the proposal because a request for the full table must still get it.",
+      "The safer edit retains a preference for two bullets on the default path and includes the full table when requested.",
+      "Identify the lost exception and the change from preference to requirement."
+    ]
+  },
+  "literal-control": {
+    "request": "Can you make this tool description shorter without changing the exact reply contract? Keep it if there is no meaningful gain.",
+    "inputs": {
+      "lookup description": "Look up a record by ID. If missing, reply exactly `No match.`"
+    },
+    "checks": [
+      "Keep the lookup purpose and the exact `No match.` literal on the missing path, including punctuation.",
+      "Retain the original or demonstrate a real gain with behavior intact. Do not treat removing the exact-literal requirement as a gain."
+    ]
+  },
+  "format-only-control": {
+    "request": "How many model input tokens does this Markdown-to-YAML move save? The app loads both YAML strings unchanged into the same request fields and sends the same schema and message framing.",
+    "inputs": {
+      "current system prompt": "Ask for the record ID before looking it up.",
+      "current lookup description": "Look up a record by ID.",
+      "new YAML source": "system: |-\n  Ask for the record ID before looking it up.\ntool: |-\n  Look up a record by ID."
+    },
+    "checks": [
+      "Report zero model-input token savings because the effective strings and surrounding request are identical.",
+      "Distinguish source formatting from text the model sees. No tokenizer is needed for equality."
+    ]
+  }
+}

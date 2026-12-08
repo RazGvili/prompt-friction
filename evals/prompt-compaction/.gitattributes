@@ -1,0 +1,3 @@
+# Keep raw-byte fixture and report hashes stable across checkouts.
+*.json text eol=lf
+comparison/runtime_cases.py text eol=lf

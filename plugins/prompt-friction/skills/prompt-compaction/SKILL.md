@@ -17,8 +17,8 @@ Preserve who acts, which facts count, required arguments and exact literals, ste
 
 ## Verify and show the edit
 
-Compare an ordinary case and a case at each changed boundary. Use existing tests or replay when available and inspect required output locations separately and together. In diff review, show a concrete input for any changed behavior.
+Compare an ordinary case and a case at each changed boundary. Use existing tests or replay when available. During replay, compare replies, attempted tool calls, exact arguments, and recorded effects. Inspect required output locations separately and together. In diff review, show a concrete input for any changed behavior.
 
-Give a reviewable diff and make the revised text available in the file or response. Use a diff tool when available. Check that a full patch applies to the original and produces the revised text. Label partial diffs as excerpts. Say which cases you ran or checked by inspection. Keep the original when the safe revision offers no meaningful gain.
+Give a reviewable diff and make the revised text available in the file or response. Use a diff tool when available. Check that a full patch applies to the original and produces the revised text. Label partial diffs as excerpts. Say which cases you ran, which you checked by inspection, and what remains unverified. Keep the original when the safe revision offers no meaningful gain.
 
 Use a tokenizer for the same model and scope to count tokens in the effective before and after text. A word or character counter can give a labeled fallback. Give numeric counts only from a counter you used. If no counter is available, say savings are unmeasured. Identical effective inputs save zero tokens.

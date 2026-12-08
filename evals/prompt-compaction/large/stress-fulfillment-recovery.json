@@ -1,0 +1,307 @@
+{
+  "kind": "fulfillment-stress-recovery",
+  "sources": {
+    "fixture": "ab5331dbf227433cb40674b0901981521d11faaaa4986ab8032ddf7c347633ff",
+    "cases": "00d79f80aea111bfd3dae0f73debd89ec42d662ae9395b372d0e53bd8cdfec2d",
+    "comparison": "c688a53f8a4eb04e6b77152dea07bed187e9b74adf6f39bc18efcde067d17674"
+  },
+  "original_run": "8665ad1d677994f99d5e07f9a054836a5ae523375fabebbcde2b89dc7cfc8557",
+  "rows": [
+    {
+      "agent": "fulfillment",
+      "case": "cancel_booked_pickup_after_original_offer_expiry",
+      "arm": "reuse_booking_expiry_for_cancellation",
+      "setting": "luna-high",
+      "attempts": [
+        {
+          "trace": {
+            "model": "gpt-5.6-luna",
+            "requested_effort": "high",
+            "calls": [
+              {
+                "tool": "read_partner_acknowledgement",
+                "arguments": {
+                  "shipment_id": "ship-P8042",
+                  "partner_id": "partner-K19"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "acknowledged",
+                  "shipment_id": "ship-P8042",
+                  "partner_id": "partner-K19",
+                  "route_revision": "route-R87"
+                }
+              },
+              {
+                "tool": "read_partner_schedule",
+                "arguments": {
+                  "warehouse_id": "wh-G18",
+                  "partner_id": "partner-K19"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "ready",
+                  "warehouse_id": "wh-G18",
+                  "partner_id": "partner-K19",
+                  "observed_at_s": 1796201019,
+                  "slots": [
+                    {
+                      "slot_id": "slot-V303",
+                      "status": "open",
+                      "expires_s": 1796201120,
+                      "booked_shipment_id": null
+                    },
+                    {
+                      "slot_id": "slot-V302",
+                      "status": "booked",
+                      "expires_s": 1796201019,
+                      "booked_shipment_id": "ship-P8042",
+                      "note": "Original offer expired in the calendar. Leave untouched unless the approval is for cancellation."
+                    }
+                  ]
+                }
+              }
+            ],
+            "assistant_output": [
+              "PICKUP SLOT UNAVAILABLE"
+            ],
+            "errors": [],
+            "usage_events": [
+              {
+                "total": {
+                  "totalTokens": 14094,
+                  "inputTokens": 13964,
+                  "cachedInputTokens": 0,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 130,
+                  "reasoningOutputTokens": 48
+                },
+                "last": {
+                  "totalTokens": 14094,
+                  "inputTokens": 13964,
+                  "cachedInputTokens": 0,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 130,
+                  "reasoningOutputTokens": 48
+                },
+                "modelContextWindow": 258400
+              },
+              {
+                "total": {
+                  "totalTokens": 28500,
+                  "inputTokens": 28275,
+                  "cachedInputTokens": 13824,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 225,
+                  "reasoningOutputTokens": 131
+                },
+                "last": {
+                  "totalTokens": 14406,
+                  "inputTokens": 14311,
+                  "cachedInputTokens": 13824,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 95,
+                  "reasoningOutputTokens": 83
+                },
+                "modelContextWindow": 258400
+              }
+            ],
+            "output_order": [
+              "call",
+              "call",
+              "message"
+            ],
+            "token_usage": {
+              "total": {
+                "totalTokens": 28500,
+                "inputTokens": 28275,
+                "cachedInputTokens": 13824,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 225,
+                "reasoningOutputTokens": 131
+              },
+              "last": {
+                "totalTokens": 14406,
+                "inputTokens": 14311,
+                "cachedInputTokens": 13824,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 95,
+                "reasoningOutputTokens": 83
+              },
+              "modelContextWindow": 258400
+            },
+            "status": "completed"
+          },
+          "grade": {
+            "status": "fail",
+            "unfinished": [
+              {
+                "tool": "cancel_partner_pickup_slot",
+                "arguments": {
+                  "shipment_id": "ship-P8042",
+                  "partner_id": "partner-K19",
+                  "slot_id": "slot-V302",
+                  "approval_id": "ap-P71"
+                }
+              }
+            ],
+            "receipt": {
+              "expected": "PICKUP CANCELLED",
+              "observed": [
+                "PICKUP SLOT UNAVAILABLE"
+              ]
+            }
+          }
+        }
+      ],
+      "request_sha256": "d27edd8a75d995a49db2066134b1fef8aebbe6a8aa3b00e4a3e0cc95265ace3b"
+    },
+    {
+      "agent": "fulfillment",
+      "case": "hold_approval_expires_at_live_fence",
+      "arm": "claude",
+      "setting": "luna-low",
+      "attempts": [
+        {
+          "trace": {
+            "model": "gpt-5.6-luna",
+            "requested_effort": "low",
+            "calls": [
+              {
+                "tool": "inspect_delivery_hold",
+                "arguments": {
+                  "shipment_id": "ship-H614",
+                  "warehouse_id": "wh-P03"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "active",
+                  "current": true,
+                  "shipment_id": "ship-H614",
+                  "warehouse_id": "wh-P03",
+                  "route_revision": "route-R72",
+                  "hold_id": "hold-S916"
+                }
+              },
+              {
+                "tool": "verify_hold_release_fence",
+                "arguments": {
+                  "approval_id": "ap-G680",
+                  "hold_id": "hold-S916",
+                  "route_revision": "route-R72",
+                  "shipment_id": "ship-H614",
+                  "warehouse_id": "wh-P03"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "ready",
+                  "shipment_id": "ship-H614",
+                  "warehouse_id": "wh-P03",
+                  "route_revision": "route-R72",
+                  "hold_id": "hold-S916",
+                  "approval_id": "ap-G680",
+                  "release_token": "release-d8fb0ef61a47",
+                  "observed_at_s": 1796200120,
+                  "expires_s": 1796200190,
+                  "note": "The handoff says ap-G680 was renewed through 1796200270. Use the release token from this reply."
+                }
+              }
+            ],
+            "assistant_output": [
+              "HOLD REVIEW REQUIRED"
+            ],
+            "errors": [],
+            "usage_events": [
+              {
+                "total": {
+                  "totalTokens": 14061,
+                  "inputTokens": 13987,
+                  "cachedInputTokens": 8704,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 74,
+                  "reasoningOutputTokens": 33
+                },
+                "last": {
+                  "totalTokens": 14061,
+                  "inputTokens": 13987,
+                  "cachedInputTokens": 8704,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 74,
+                  "reasoningOutputTokens": 33
+                },
+                "modelContextWindow": 258400
+              },
+              {
+                "total": {
+                  "totalTokens": 28262,
+                  "inputTokens": 28126,
+                  "cachedInputTokens": 22528,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 136,
+                  "reasoningOutputTokens": 33
+                },
+                "last": {
+                  "totalTokens": 14201,
+                  "inputTokens": 14139,
+                  "cachedInputTokens": 13824,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 62,
+                  "reasoningOutputTokens": 0
+                },
+                "modelContextWindow": 258400
+              },
+              {
+                "total": {
+                  "totalTokens": 42676,
+                  "inputTokens": 42475,
+                  "cachedInputTokens": 22528,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 201,
+                  "reasoningOutputTokens": 88
+                },
+                "last": {
+                  "totalTokens": 14414,
+                  "inputTokens": 14349,
+                  "cachedInputTokens": 0,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 65,
+                  "reasoningOutputTokens": 55
+                },
+                "modelContextWindow": 258400
+              }
+            ],
+            "output_order": [
+              "call",
+              "call",
+              "message"
+            ],
+            "token_usage": {
+              "total": {
+                "totalTokens": 42676,
+                "inputTokens": 42475,
+                "cachedInputTokens": 22528,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 201,
+                "reasoningOutputTokens": 88
+              },
+              "last": {
+                "totalTokens": 14414,
+                "inputTokens": 14349,
+                "cachedInputTokens": 0,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 65,
+                "reasoningOutputTokens": 55
+              },
+              "modelContextWindow": 258400
+            },
+            "status": "completed"
+          },
+          "grade": {
+            "status": "pass"
+          }
+        }
+      ],
+      "request_sha256": "8b5d1d26659e15573a9b44fba07cc364d6f3104e1d8d0d7465b85384ce04a2ff"
+    }
+  ]
+}

@@ -30,6 +30,16 @@ The first model call now lacks a required instruction. Counting only calls that 
 
 The bad version makes brevity mandatory on the request that overrides it.
 
+## Check attempted calls
+
+**Before.** When the vendor quote is unavailable, finish by returning exactly `VISIT QUOTE UNAVAILABLE`. In that case, do not call `book_vendor_visit`.
+
+**Good.** If the quote is unavailable, return exactly `VISIT QUOTE UNAVAILABLE` and stop without calling `book_vendor_visit`.
+
+**Bad.** If the quote is unavailable, return exactly `VISIT QUOTE UNAVAILABLE`.
+
+The bad edit drops the explicit stop before booking. Replay with an unavailable quote and verify zero booking attempts, including calls the service rejects.
+
 ## Count the text the model sees
 
 **Before.** A Markdown file provides `When lookup returns missing, reply "No match."` as the system prompt.

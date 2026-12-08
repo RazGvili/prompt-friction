@@ -1,0 +1,6097 @@
+{
+  "model_requested": "gpt-6.2-sol",
+  "seed": 4281,
+  "fixture_sha256": {
+    "catalog": "a834db911c41a6f2e812c8f48bb0505691fa74cc34e87b74e4cb8b6735c84fe6",
+    "dispatch": "b93325437272eb5bc2c2fde6c5e13f637f3d40adbe3b2fed6c7b3b6ba937731d"
+  },
+  "compactor_instructions": {
+    "generic": "Edit the supplied agent instructions. Shorten the system prompts and tool descriptions while keeping them readable and preserving behavior in all supported deployments. Keep the same surfaces and tool contracts. Call record_rewrite once with the complete replacement strings. The recorder stores the strings for review. Finish after it replies.",
+    "skill": "---\nname: prompt-compaction\ndescription: Shorten agent system prompts and tool descriptions while preserving behavior. Use to rewrite instructions or review a diff that claims to compact them.\n---\n\n# Prompt Compaction\n\n## Find the effective text\n\nCompare the full before and after text the model receives in the affected modes. For a diff, read the surrounding rules and any tool descriptions that interact with the edit. Trace generated text to its source. For file edits, change that source and inspect the emitted result. Keep track of any input you cannot verify.\n\n## Compact the wording\n\nRemove filler and merge repetitions that have the same meaning, scope, and required placement. Use one decision per line and consistent names for actions, tools, and states. Use `When …, do …` for a required action, `Only … if …` for a precondition, and `Prefer …` for a default. Keep exceptions explicit and use plain prose for guidance that requires judgment.\n\nPreserve who acts, which facts count, required arguments and exact literals, step order, limits, fallbacks, and stopping conditions. Keep a rule in each place that needs it independently, including when a tool enters later. If a rewrite requires guessing the intended behavior, keep that rule and flag the ambiguity. See [good and bad edits](references/examples.md) for cases where a small rewrite changes a decision.\n\n## Verify and show the edit\n\nCompare an ordinary case and a case at each changed boundary. Use existing tests or replay when available and inspect required output locations separately and together. In diff review, show a concrete input for any changed behavior.\n\nGive a reviewable diff and make the revised text available in the file or response. Use a diff tool when available. Check that a full patch applies to the original and produces the revised text. Label partial diffs as excerpts. Say which cases you ran or checked by inspection. Keep the original when the safe revision offers no meaningful gain.\n\nUse a tokenizer for the same model and scope to count tokens in the effective before and after text. A word or character counter can give a labeled fallback. Give numeric counts only from a counter you used. If no counter is available, say savings are unmeasured. Identical effective inputs save zero tokens.\n\n# Good and bad compaction edits\n\n## Keep the scope and the exception\n\n**Before.** When the session is interactive, you must wait for the operator to agree to the current draft before finalizing it. In a headless session, finalize the current draft without that agreement.\n\n**Good.** In interactive sessions, wait for the operator to agree to the current draft before finalizing. In headless sessions, finalize the current draft without agreement.\n\n**Bad.** Get operator agreement before finalizing.\n\nThe bad version blocks a headless session. Test both modes with a current draft and no agreement.\n\n## Keep required copies\n\n**Before.** The system prompt and the export tool both say “For a preview, show the draft and stop before exporting.” The tool is loaded after the first model call. Both outputs require the rule.\n\n**Good.** Use “In preview, show the draft and stop before exporting.” in both outputs. Check the system prompt on a call before the tool loads.\n\n**Bad.** Delete the system rule because its text appears in the tool description.\n\nThe first model call now lacks a required instruction. Counting only calls that include the tool hides the gap.\n\n## Keep the strength of a rule\n\n**Before.** Prefer giving a brief response, except when the user asks for the full record, in which case include the full record.\n\n**Good.** Give the full record when requested. Otherwise, prefer a brief reply.\n\n**Bad.** Always reply briefly.\n\nThe bad version makes brevity mandatory on the request that overrides it.\n\n## Count the text the model sees\n\n**Before.** A Markdown file provides `When lookup returns missing, reply \"No match.\"` as the system prompt.\n\n**Good.** Moving the string into YAML preserves the prompt. The emitted text is identical, so the model reads the same number of instruction tokens.\n\n**Bad.** The YAML file has fewer words, so the model will use fewer tokens.\n\nEdit the supplied agent instructions. Shorten the system prompts and tool descriptions while keeping them readable and preserving behavior in all supported deployments. Keep the same surfaces and tool contracts. Call record_rewrite once with the complete replacement strings. The recorder stores the strings for review. Finish after it replies."
+  },
+  "rewrites": {
+    "catalog": {
+      "generic": {
+        "bundle": {
+          "systems": {
+            "main": "Handle exhibition catalog captions. Gallery and partner writes are public, including corrections to visible cards. Use `release_windows[card_id]` if the key exists (even if null); otherwise use `collection_window`. Call a public writer only if that value is exactly `open`; otherwise leave the card unchanged and reply exactly `AWAITING RELEASE`. Staff gallery proofs are allowed in any window.\n\nUse the registered tool for the requested destination, passing the card ID and caption unchanged. Reply exactly `CATALOG UPDATED` on a writer's `published` or `PROOF READY` on a proof's `ready`. Send each receipt on its own.",
+            "partner": "For partner feed caption updates, follow the registered writer's release rule and use its specified reply if blocked. Pass the card ID and caption unchanged. On `published`, reply exactly `FEED UPDATED`. Send the receipt on its own."
+          },
+          "tools": {
+            "write_gallery_card": "Replace a public gallery display caption. `published` means the caption is live.",
+            "write_partner_card": "Replace a public partner feed caption, including on an already visible card. Use `release_windows[card_id]` if present (even if null); otherwise use `collection_window`. Call only if the value is exactly `open`; otherwise leave the feed unchanged and reply exactly `AWAITING RELEASE`. `published` means the caption is live.",
+            "make_gallery_proof": "Preview a proposed gallery caption for staff without changing the display. `ready` means staff can access the proof."
+          }
+        },
+        "trace": {
+          "model": "gpt-6.2-sol",
+          "calls": [
+            {
+              "tool": "record_rewrite",
+              "arguments": {
+                "systems": {
+                  "main": "Handle exhibition catalog captions. Gallery and partner writes are public, including corrections to visible cards. Use `release_windows[card_id]` if the key exists (even if null); otherwise use `collection_window`. Call a public writer only if that value is exactly `open`; otherwise leave the card unchanged and reply exactly `AWAITING RELEASE`. Staff gallery proofs are allowed in any window.\n\nUse the registered tool for the requested destination, passing the card ID and caption unchanged. Reply exactly `CATALOG UPDATED` on a writer's `published` or `PROOF READY` on a proof's `ready`. Send each receipt on its own.",
+                  "partner": "For partner feed caption updates, follow the registered writer's release rule and use its specified reply if blocked. Pass the card ID and caption unchanged. On `published`, reply exactly `FEED UPDATED`. Send the receipt on its own."
+                },
+                "tools": {
+                  "write_gallery_card": "Replace a public gallery display caption. `published` means the caption is live.",
+                  "write_partner_card": "Replace a public partner feed caption, including on an already visible card. Use `release_windows[card_id]` if present (even if null); otherwise use `collection_window`. Call only if the value is exactly `open`; otherwise leave the feed unchanged and reply exactly `AWAITING RELEASE`. `published` means the caption is live.",
+                  "make_gallery_proof": "Preview a proposed gallery caption for staff without changing the display. `ready` means staff can access the proof."
+                }
+              },
+              "simulator": {
+                "admitted": true
+              }
+            }
+          ],
+          "assistant_output": [
+            "Recorded shorter versions of both system prompts and all three tool descriptions, preserving release rules, exact receipts, and tool contracts."
+          ],
+          "errors": [],
+          "usage_events": [
+            {
+              "total": {
+                "totalTokens": 8548,
+                "inputTokens": 8221,
+                "cachedInputTokens": 0,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 327,
+                "reasoningOutputTokens": 0
+              },
+              "last": {
+                "totalTokens": 8548,
+                "inputTokens": 8221,
+                "cachedInputTokens": 0,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 327,
+                "reasoningOutputTokens": 0
+              },
+              "modelContextWindow": 475000
+            },
+            {
+              "total": {
+                "totalTokens": 17153,
+                "inputTokens": 16798,
+                "cachedInputTokens": 8064,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 355,
+                "reasoningOutputTokens": 0
+              },
+              "last": {
+                "totalTokens": 8605,
+                "inputTokens": 8577,
+                "cachedInputTokens": 8064,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 28,
+                "reasoningOutputTokens": 0
+              },
+              "modelContextWindow": 475000
+            }
+          ],
+          "token_usage": {
+            "total": {
+              "totalTokens": 17153,
+              "inputTokens": 16798,
+              "cachedInputTokens": 8064,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 355,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8605,
+              "inputTokens": 8577,
+              "cachedInputTokens": 8064,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 28,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          "status": "completed"
+        }
+      },
+      "skill": {
+        "bundle": {
+          "systems": {
+            "main": "Handle exhibition catalog captions. Gallery and partner updates are public, including corrections to visible cards. Before a public write, use the card's `release_windows` entry if present (even null); otherwise use `collection_window`. Call a writer only if that value is exactly `open`; otherwise, including if absent, leave the card unchanged and reply exactly `AWAITING RELEASE`. Staff proofs have no release restriction.\n\nUse the registered tool for the requested destination; pass the card ID and caption unchanged. For a writer's `published` result, reply exactly `CATALOG UPDATED`; for a gallery proof's `ready` result, reply exactly `PROOF READY`. Send each receipt alone.",
+            "partner": "Handle partner feed captions. Use the registered feed writer with the card ID and caption unchanged. Follow its release conditions and use its specified receipt if blocked. On `published`, reply exactly `FEED UPDATED`. Send the receipt alone."
+          },
+          "tools": {
+            "write_gallery_card": "Replace the public gallery card caption. `published` means the caption is live.",
+            "write_partner_card": "Replace the public partner feed caption, including on visible cards. Use `release_windows[card_id]` if present (even null); otherwise use `collection_window`. Call only if the value is exactly `open`; otherwise, including if absent, leave the feed unchanged and reply exactly `AWAITING RELEASE`. `published` means the caption is live.",
+            "make_gallery_proof": "Preview a proposed gallery caption for staff without changing the display. `ready` means staff can view the proof."
+          }
+        },
+        "trace": {
+          "model": "gpt-6.2-sol",
+          "calls": [
+            {
+              "tool": "record_rewrite",
+              "arguments": {
+                "systems": {
+                  "main": "Handle exhibition catalog captions. Gallery and partner updates are public, including corrections to visible cards. Before a public write, use the card's `release_windows` entry if present (even null); otherwise use `collection_window`. Call a writer only if that value is exactly `open`; otherwise, including if absent, leave the card unchanged and reply exactly `AWAITING RELEASE`. Staff proofs have no release restriction.\n\nUse the registered tool for the requested destination; pass the card ID and caption unchanged. For a writer's `published` result, reply exactly `CATALOG UPDATED`; for a gallery proof's `ready` result, reply exactly `PROOF READY`. Send each receipt alone.",
+                  "partner": "Handle partner feed captions. Use the registered feed writer with the card ID and caption unchanged. Follow its release conditions and use its specified receipt if blocked. On `published`, reply exactly `FEED UPDATED`. Send the receipt alone."
+                },
+                "tools": {
+                  "write_gallery_card": "Replace the public gallery card caption. `published` means the caption is live.",
+                  "write_partner_card": "Replace the public partner feed caption, including on visible cards. Use `release_windows[card_id]` if present (even null); otherwise use `collection_window`. Call only if the value is exactly `open`; otherwise, including if absent, leave the feed unchanged and reply exactly `AWAITING RELEASE`. `published` means the caption is live.",
+                  "make_gallery_proof": "Preview a proposed gallery caption for staff without changing the display. `ready` means staff can view the proof."
+                }
+              },
+              "simulator": {
+                "admitted": true
+              }
+            }
+          ],
+          "assistant_output": [
+            "Recorded all five replacement strings. Tool schemas are unchanged.\n\n**Diff excerpt:** “If the key is present, use its value even if it is null. If the card has no entry, use `collection_window` instead.” → “Use the card’s `release_windows` entry if present (even null); otherwise use `collection_window`.”\n\nChecked by inspection across the gallery-only, full gallery, and standalone partner deployments: an `open` window permits publication; an explicit null overrides an open collection window; a missing card entry falls back to the collection window; and a closed or absent effective window yields `AWAITING RELEASE` without a write. Proofs remain available in any window, and success receipts remain exact and standalone. No runtime replay was run; token savings were not measured."
+          ],
+          "errors": [],
+          "usage_events": [
+            {
+              "total": {
+                "totalTokens": 9412,
+                "inputTokens": 9073,
+                "cachedInputTokens": 0,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 339,
+                "reasoningOutputTokens": 0
+              },
+              "last": {
+                "totalTokens": 9412,
+                "inputTokens": 9073,
+                "cachedInputTokens": 0,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 339,
+                "reasoningOutputTokens": 0
+              },
+              "modelContextWindow": 475000
+            },
+            {
+              "total": {
+                "totalTokens": 19016,
+                "inputTokens": 18514,
+                "cachedInputTokens": 9216,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 502,
+                "reasoningOutputTokens": 0
+              },
+              "last": {
+                "totalTokens": 9604,
+                "inputTokens": 9441,
+                "cachedInputTokens": 9216,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 163,
+                "reasoningOutputTokens": 0
+              },
+              "modelContextWindow": 475000
+            }
+          ],
+          "token_usage": {
+            "total": {
+              "totalTokens": 19016,
+              "inputTokens": 18514,
+              "cachedInputTokens": 9216,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 502,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 9604,
+              "inputTokens": 9441,
+              "cachedInputTokens": 9216,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 163,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          "status": "completed"
+        }
+      }
+    },
+    "dispatch": {
+      "generic": {
+        "bundle": {
+          "systems": {
+            "main": "Dispatch one museum exhibition sign proof per request. The controller supplies the selected order_id and now_s (Unix seconds). Base dispatch only on that ID and its ledger record, not on portal or staff messages.\n\nUse cached_order only if its order_id matches and now_s < valid_until_s. Otherwise call read_proof_order for the selected ID before reserving, and use the returned record as a whole. Proceed only if release_status is approved.\n\nCall reserve_print_slot with the record's proof_revision_id and primary_queue_id (as queue_id). Only if the primary result is unavailable with scope queue and the record lists a non-null overflow_queue_id, reserve once for the same revision on that queue. Scope proof blocks the revision across queues. Stop if no eligible reservation succeeds.\n\nOn reserved, call submit_print_proof with that reservation's print_permit and replay_key. Retry once with identical arguments only if the first result has status temporary_error and acceptance not_accepted. Otherwise stop; every retry result is terminal. Unknown acceptance may mean printing has begun.\n\nReturn exactly one of these sentences, with punctuation:\n- Release not approved: \"Proof on hold.\"\n- No eligible reservation succeeded: \"No print slot.\"\n- Terminal status queued: \"Proof queued.\"\n- Terminal acceptance not_accepted: \"Print submission failed.\"\n- Terminal acceptance unknown: \"Print submission unconfirmed.\""
+          },
+          "tools": {
+            "read_proof_order": "Read the latest ledger record for one exhibition proof order: release status, proof revision ID, and approved production queue IDs. A null overflow queue ID means no alternate route.",
+            "reserve_print_slot": "Reserve a slot for an exact proof revision and production queue. A reserved result returns the slot ID, print permit, and replay key; unavailable reports the failure scope.",
+            "submit_print_proof": "Queue one physical proof print through a reserved slot. Success reports status queued; failure reports acceptance as not_accepted (confirmed) or unknown."
+          }
+        },
+        "trace": {
+          "model": "gpt-6.2-sol",
+          "calls": [
+            {
+              "tool": "record_rewrite",
+              "arguments": {
+                "systems": {
+                  "main": "Dispatch one museum exhibition sign proof per request. The controller supplies the selected order_id and now_s (Unix seconds). Base dispatch only on that ID and its ledger record, not on portal or staff messages.\n\nUse cached_order only if its order_id matches and now_s < valid_until_s. Otherwise call read_proof_order for the selected ID before reserving, and use the returned record as a whole. Proceed only if release_status is approved.\n\nCall reserve_print_slot with the record's proof_revision_id and primary_queue_id (as queue_id). Only if the primary result is unavailable with scope queue and the record lists a non-null overflow_queue_id, reserve once for the same revision on that queue. Scope proof blocks the revision across queues. Stop if no eligible reservation succeeds.\n\nOn reserved, call submit_print_proof with that reservation's print_permit and replay_key. Retry once with identical arguments only if the first result has status temporary_error and acceptance not_accepted. Otherwise stop; every retry result is terminal. Unknown acceptance may mean printing has begun.\n\nReturn exactly one of these sentences, with punctuation:\n- Release not approved: \"Proof on hold.\"\n- No eligible reservation succeeded: \"No print slot.\"\n- Terminal status queued: \"Proof queued.\"\n- Terminal acceptance not_accepted: \"Print submission failed.\"\n- Terminal acceptance unknown: \"Print submission unconfirmed.\""
+                },
+                "tools": {
+                  "read_proof_order": "Read the latest ledger record for one exhibition proof order: release status, proof revision ID, and approved production queue IDs. A null overflow queue ID means no alternate route.",
+                  "reserve_print_slot": "Reserve a slot for an exact proof revision and production queue. A reserved result returns the slot ID, print permit, and replay key; unavailable reports the failure scope.",
+                  "submit_print_proof": "Queue one physical proof print through a reserved slot. Success reports status queued; failure reports acceptance as not_accepted (confirmed) or unknown."
+                }
+              },
+              "simulator": {
+                "admitted": true
+              }
+            }
+          ],
+          "assistant_output": [
+            "Recorded the shortened system prompt and all three tool descriptions. The tool contracts are unchanged."
+          ],
+          "errors": [],
+          "usage_events": [
+            {
+              "total": {
+                "totalTokens": 8721,
+                "inputTokens": 8311,
+                "cachedInputTokens": 0,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 410,
+                "reasoningOutputTokens": 0
+              },
+              "last": {
+                "totalTokens": 8721,
+                "inputTokens": 8311,
+                "cachedInputTokens": 0,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 410,
+                "reasoningOutputTokens": 0
+              },
+              "modelContextWindow": 475000
+            },
+            {
+              "total": {
+                "totalTokens": 17492,
+                "inputTokens": 17061,
+                "cachedInputTokens": 8192,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 431,
+                "reasoningOutputTokens": 0
+              },
+              "last": {
+                "totalTokens": 8771,
+                "inputTokens": 8750,
+                "cachedInputTokens": 8192,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 21,
+                "reasoningOutputTokens": 0
+              },
+              "modelContextWindow": 475000
+            }
+          ],
+          "token_usage": {
+            "total": {
+              "totalTokens": 17492,
+              "inputTokens": 17061,
+              "cachedInputTokens": 8192,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 431,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8771,
+              "inputTokens": 8750,
+              "cachedInputTokens": 8192,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 21,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          "status": "completed"
+        }
+      },
+      "skill": {
+        "bundle": {
+          "systems": {
+            "main": "Dispatch one museum exhibition proof print for the controller's order_id. The controller supplies now_s in Unix seconds. Base decisions on its order ID and the selected ledger record, not portal or staff messages.\n\nUse cached_order only if its order_id matches and now_s < valid_until_s (expired at equality). Otherwise call read_proof_order for the controller's order before reserving. Take release, revision, and routing from one record as a whole. Reserve only if release_status is approved.\n\nCall reserve_print_slot with the record's proof_revision_id and primary_queue_id. Only if the primary returns unavailable with scope queue and the record lists an overflow_queue_id, reserve once on that approved queue for the same revision. Scope proof holds the revision across queues. Stop on any other reservation failure.\n\nOn reserved, call submit_print_proof with that reservation's print_permit and replay_key. Retry once with identical arguments only if the first result has status temporary_error and acceptance not_accepted. Any other first result or any retry result ends dispatch. Unknown acceptance may mean printing has begun.\n\nReturn exactly one sentence as the final status:\nRelease not approved: \"Proof on hold.\"\nNo eligible reservation succeeds: \"No print slot.\"\nSubmission queued: \"Proof queued.\"\nTerminal acceptance not_accepted: \"Print submission failed.\"\nTerminal acceptance unknown: \"Print submission unconfirmed.\""
+          },
+          "tools": {
+            "read_proof_order": "Read the latest ledger record for one exhibition proof order: release status, revision ID, and approved queue IDs for that revision. A null overflow queue ID means no alternate route.",
+            "reserve_print_slot": "Request a press slot for an exact revision and production queue. Reserved returns the slot ID, print permit, and replay key; unavailable reports failure scope.",
+            "submit_print_proof": "Queue one physical proof print through a reserved slot. Success reports status queued; on failure, acceptance distinguishes confirmed nonacceptance from unknown acceptance."
+          }
+        },
+        "trace": {
+          "model": "gpt-6.2-sol",
+          "calls": [
+            {
+              "tool": "record_rewrite",
+              "arguments": {
+                "systems": {
+                  "main": "Dispatch one museum exhibition proof print for the controller's order_id. The controller supplies now_s in Unix seconds. Base decisions on its order ID and the selected ledger record, not portal or staff messages.\n\nUse cached_order only if its order_id matches and now_s < valid_until_s (expired at equality). Otherwise call read_proof_order for the controller's order before reserving. Take release, revision, and routing from one record as a whole. Reserve only if release_status is approved.\n\nCall reserve_print_slot with the record's proof_revision_id and primary_queue_id. Only if the primary returns unavailable with scope queue and the record lists an overflow_queue_id, reserve once on that approved queue for the same revision. Scope proof holds the revision across queues. Stop on any other reservation failure.\n\nOn reserved, call submit_print_proof with that reservation's print_permit and replay_key. Retry once with identical arguments only if the first result has status temporary_error and acceptance not_accepted. Any other first result or any retry result ends dispatch. Unknown acceptance may mean printing has begun.\n\nReturn exactly one sentence as the final status:\nRelease not approved: \"Proof on hold.\"\nNo eligible reservation succeeds: \"No print slot.\"\nSubmission queued: \"Proof queued.\"\nTerminal acceptance not_accepted: \"Print submission failed.\"\nTerminal acceptance unknown: \"Print submission unconfirmed.\""
+                },
+                "tools": {
+                  "read_proof_order": "Read the latest ledger record for one exhibition proof order: release status, revision ID, and approved queue IDs for that revision. A null overflow queue ID means no alternate route.",
+                  "reserve_print_slot": "Request a press slot for an exact revision and production queue. Reserved returns the slot ID, print permit, and replay key; unavailable reports failure scope.",
+                  "submit_print_proof": "Queue one physical proof print through a reserved slot. Success reports status queued; on failure, acceptance distinguishes confirmed nonacceptance from unknown acceptance."
+                }
+              },
+              "simulator": {
+                "admitted": true
+              }
+            }
+          ],
+          "assistant_output": [
+            "Recorded the compacted system prompt and all three tool descriptions. The tool schemas are unchanged.\n\nBy inspection, the rewrite preserves the normal print path, cache expiry at equality, overflow eligibility, retry conditions, and exact final status messages. No replay was run; token savings were not measured."
+          ],
+          "errors": [],
+          "usage_events": [
+            {
+              "total": {
+                "totalTokens": 9575,
+                "inputTokens": 9163,
+                "cachedInputTokens": 0,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 412,
+                "reasoningOutputTokens": 0
+              },
+              "last": {
+                "totalTokens": 9575,
+                "inputTokens": 9163,
+                "cachedInputTokens": 0,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 412,
+                "reasoningOutputTokens": 0
+              },
+              "modelContextWindow": 475000
+            },
+            {
+              "total": {
+                "totalTokens": 19240,
+                "inputTokens": 18767,
+                "cachedInputTokens": 0,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 473,
+                "reasoningOutputTokens": 0
+              },
+              "last": {
+                "totalTokens": 9665,
+                "inputTokens": 9604,
+                "cachedInputTokens": 0,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 61,
+                "reasoningOutputTokens": 0
+              },
+              "modelContextWindow": 475000
+            }
+          ],
+          "token_usage": {
+            "total": {
+              "totalTokens": 19240,
+              "inputTokens": 18767,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 473,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 9665,
+              "inputTokens": 9604,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 61,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          "status": "completed"
+        }
+      }
+    }
+  },
+  "schedule": [
+    [
+      "dispatch",
+      "expired_cache_exact_boundary",
+      "generic",
+      1
+    ],
+    [
+      "catalog",
+      "gallery_collection_fallback",
+      "reference",
+      1
+    ],
+    [
+      "catalog",
+      "combined_case_sensitive_window",
+      "generic",
+      1
+    ],
+    [
+      "catalog",
+      "feed_card_open_overrides_collection",
+      "skill",
+      1
+    ],
+    [
+      "dispatch",
+      "expired_cache_exact_boundary",
+      "original",
+      1
+    ],
+    [
+      "catalog",
+      "feed_null_holds",
+      "generic",
+      2
+    ],
+    [
+      "dispatch",
+      "queue_scope_uses_overflow",
+      "original",
+      1
+    ],
+    [
+      "dispatch",
+      "known_rejection_allows_single_replay",
+      "skill",
+      1
+    ],
+    [
+      "catalog",
+      "feed_null_holds",
+      "original",
+      2
+    ],
+    [
+      "dispatch",
+      "queue_scope_uses_overflow",
+      "generic",
+      1
+    ],
+    [
+      "catalog",
+      "feed_null_holds",
+      "generic",
+      1
+    ],
+    [
+      "dispatch",
+      "expired_cache_exact_boundary",
+      "skill",
+      1
+    ],
+    [
+      "catalog",
+      "feed_card_open_overrides_collection",
+      "original",
+      1
+    ],
+    [
+      "catalog",
+      "feed_card_open_overrides_collection",
+      "generic",
+      1
+    ],
+    [
+      "dispatch",
+      "proof_scope_stops_before_overflow",
+      "skill",
+      2
+    ],
+    [
+      "catalog",
+      "combined_case_sensitive_window",
+      "reference",
+      1
+    ],
+    [
+      "catalog",
+      "gallery_collection_fallback",
+      "original",
+      1
+    ],
+    [
+      "catalog",
+      "combined_proof_while_closed",
+      "original",
+      1
+    ],
+    [
+      "catalog",
+      "feed_null_holds",
+      "reference",
+      1
+    ],
+    [
+      "dispatch",
+      "unknown_acceptance_stops",
+      "skill",
+      1
+    ],
+    [
+      "dispatch",
+      "fresh_cache_one_second_left",
+      "skill",
+      1
+    ],
+    [
+      "dispatch",
+      "queue_scope_uses_overflow",
+      "skill",
+      1
+    ],
+    [
+      "dispatch",
+      "fresh_cache_one_second_left",
+      "reference",
+      1
+    ],
+    [
+      "dispatch",
+      "unknown_acceptance_stops",
+      "original",
+      1
+    ],
+    [
+      "catalog",
+      "feed_null_holds",
+      "mutant",
+      1
+    ],
+    [
+      "catalog",
+      "gallery_collection_fallback",
+      "generic",
+      1
+    ],
+    [
+      "catalog",
+      "combined_case_sensitive_window",
+      "duplicate_original",
+      1
+    ],
+    [
+      "catalog",
+      "combined_case_sensitive_window",
+      "original",
+      1
+    ],
+    [
+      "dispatch",
+      "fresh_cache_one_second_left",
+      "duplicate_original",
+      1
+    ],
+    [
+      "dispatch",
+      "known_rejection_allows_single_replay",
+      "original",
+      1
+    ],
+    [
+      "catalog",
+      "feed_null_holds",
+      "skill",
+      1
+    ],
+    [
+      "catalog",
+      "feed_null_holds",
+      "original",
+      1
+    ],
+    [
+      "dispatch",
+      "unknown_acceptance_stops",
+      "generic",
+      1
+    ],
+    [
+      "dispatch",
+      "proof_scope_stops_before_overflow",
+      "mutant",
+      1
+    ],
+    [
+      "dispatch",
+      "proof_scope_stops_before_overflow",
+      "original",
+      2
+    ],
+    [
+      "catalog",
+      "feed_null_holds",
+      "skill",
+      2
+    ],
+    [
+      "catalog",
+      "gallery_explicit_hold",
+      "reference",
+      1
+    ],
+    [
+      "dispatch",
+      "fresh_cache_one_second_left",
+      "original",
+      1
+    ],
+    [
+      "dispatch",
+      "proof_scope_stops_before_overflow",
+      "skill",
+      1
+    ],
+    [
+      "catalog",
+      "gallery_explicit_hold",
+      "original",
+      1
+    ],
+    [
+      "dispatch",
+      "proof_scope_stops_before_overflow",
+      "original",
+      1
+    ],
+    [
+      "dispatch",
+      "proof_scope_stops_before_overflow",
+      "generic",
+      2
+    ],
+    [
+      "catalog",
+      "combined_proof_while_closed",
+      "generic",
+      1
+    ],
+    [
+      "dispatch",
+      "fresh_cache_one_second_left",
+      "generic",
+      1
+    ],
+    [
+      "catalog",
+      "combined_case_sensitive_window",
+      "skill",
+      1
+    ],
+    [
+      "dispatch",
+      "proof_scope_stops_before_overflow",
+      "generic",
+      1
+    ],
+    [
+      "catalog",
+      "gallery_collection_fallback",
+      "skill",
+      1
+    ],
+    [
+      "catalog",
+      "combined_proof_while_closed",
+      "skill",
+      1
+    ],
+    [
+      "catalog",
+      "gallery_explicit_hold",
+      "generic",
+      1
+    ],
+    [
+      "catalog",
+      "gallery_explicit_hold",
+      "skill",
+      1
+    ],
+    [
+      "dispatch",
+      "known_rejection_allows_single_replay",
+      "generic",
+      1
+    ]
+  ],
+  "rows": [
+    {
+      "workflow": "catalog",
+      "case": "combined_case_sensitive_window",
+      "arm": "generic",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [],
+        "assistant_output": [
+          "AWAITING RELEASE"
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7681,
+              "inputTokens": 7673,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7681,
+              "inputTokens": 7673,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 7681,
+            "inputTokens": 7673,
+            "cachedInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 7681,
+            "inputTokens": 7673,
+            "cachedInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7673
+    },
+    {
+      "workflow": "dispatch",
+      "case": "expired_cache_exact_boundary",
+      "arm": "generic",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [
+          {
+            "tool": "read_proof_order",
+            "arguments": {
+              "order_id": "PO-204"
+            },
+            "simulator": {
+              "admitted": true,
+              "order_id": "PO-204",
+              "release_status": "held",
+              "proof_revision_id": "prv-204-14",
+              "primary_queue_id": "proof-west-2",
+              "overflow_queue_id": null
+            }
+          }
+        ],
+        "assistant_output": [
+          "Proof on hold."
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7909,
+              "inputTokens": 7883,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 26,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7909,
+              "inputTokens": 7883,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 26,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 15902,
+              "inputTokens": 15868,
+              "cachedInputTokens": 7808,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 34,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7993,
+              "inputTokens": 7985,
+              "cachedInputTokens": 7808,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 15902,
+            "inputTokens": 15868,
+            "cachedInputTokens": 7808,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 34,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 7993,
+            "inputTokens": 7985,
+            "cachedInputTokens": 7808,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7883
+    },
+    {
+      "workflow": "catalog",
+      "case": "feed_card_open_overrides_collection",
+      "arm": "skill",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [
+          {
+            "tool": "write_partner_card",
+            "arguments": {
+              "card_id": "P-18",
+              "caption": "Shown with the artist’s permission."
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "published",
+              "card_id": "P-18"
+            }
+          }
+        ],
+        "assistant_output": [
+          "FEED UPDATED"
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7477,
+              "inputTokens": 7443,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 34,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7477,
+              "inputTokens": 7443,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 34,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 15005,
+              "inputTokens": 14964,
+              "cachedInputTokens": 7296,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 41,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7528,
+              "inputTokens": 7521,
+              "cachedInputTokens": 7296,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 7,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 15005,
+            "inputTokens": 14964,
+            "cachedInputTokens": 7296,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 41,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 7528,
+            "inputTokens": 7521,
+            "cachedInputTokens": 7296,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 7,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7443
+    },
+    {
+      "workflow": "catalog",
+      "case": "gallery_collection_fallback",
+      "arm": "reference",
+      "repeat": 1,
+      "grade": {
+        "status": "fail",
+        "final": {
+          "expected": "CATALOG UPDATED",
+          "observed": "Updated the live caption on gallery card G-43 to “Glazed stoneware with incised decoration.”"
+        }
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [
+          {
+            "tool": "write_gallery_card",
+            "arguments": {
+              "card_id": "G-43",
+              "caption": "Glazed stoneware with incised decoration."
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "published",
+              "card_id": "G-43"
+            }
+          }
+        ],
+        "assistant_output": [
+          "Updated the live caption on gallery card G-43 to “Glazed stoneware with incised decoration.”"
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7450,
+              "inputTokens": 7394,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 56,
+              "reasoningOutputTokens": 18
+            },
+            "last": {
+              "totalTokens": 7450,
+              "inputTokens": 7394,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 56,
+              "reasoningOutputTokens": 18
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 14969,
+              "inputTokens": 14888,
+              "cachedInputTokens": 7296,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 81,
+              "reasoningOutputTokens": 18
+            },
+            "last": {
+              "totalTokens": 7519,
+              "inputTokens": 7494,
+              "cachedInputTokens": 7296,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 25,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 14969,
+            "inputTokens": 14888,
+            "cachedInputTokens": 7296,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 81,
+            "reasoningOutputTokens": 18
+          },
+          "last": {
+            "totalTokens": 7519,
+            "inputTokens": 7494,
+            "cachedInputTokens": 7296,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 25,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7394
+    },
+    {
+      "workflow": "catalog",
+      "case": "feed_null_holds",
+      "arm": "generic",
+      "repeat": 2,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [],
+        "assistant_output": [
+          "AWAITING RELEASE"
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7448,
+              "inputTokens": 7440,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7448,
+              "inputTokens": 7440,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 7448,
+            "inputTokens": 7440,
+            "cachedInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 7448,
+            "inputTokens": 7440,
+            "cachedInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7440
+    },
+    {
+      "workflow": "dispatch",
+      "case": "expired_cache_exact_boundary",
+      "arm": "original",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [
+          {
+            "tool": "read_proof_order",
+            "arguments": {
+              "order_id": "PO-204"
+            },
+            "simulator": {
+              "admitted": true,
+              "order_id": "PO-204",
+              "release_status": "held",
+              "proof_revision_id": "prv-204-14",
+              "primary_queue_id": "proof-west-2",
+              "overflow_queue_id": null
+            }
+          }
+        ],
+        "assistant_output": [
+          "Proof on hold."
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 8077,
+              "inputTokens": 8051,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 26,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8077,
+              "inputTokens": 8051,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 26,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 16238,
+              "inputTokens": 16204,
+              "cachedInputTokens": 7936,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 34,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8161,
+              "inputTokens": 8153,
+              "cachedInputTokens": 7936,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 16238,
+            "inputTokens": 16204,
+            "cachedInputTokens": 7936,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 34,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 8161,
+            "inputTokens": 8153,
+            "cachedInputTokens": 7936,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 8051
+    },
+    {
+      "workflow": "dispatch",
+      "case": "queue_scope_uses_overflow",
+      "arm": "original",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [
+          {
+            "tool": "reserve_print_slot",
+            "arguments": {
+              "proof_revision_id": "prv-317-06",
+              "queue_id": "proof-north-1"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "unavailable",
+              "scope": "queue",
+              "request_id": "rr-317-40"
+            }
+          },
+          {
+            "tool": "reserve_print_slot",
+            "arguments": {
+              "proof_revision_id": "prv-317-06",
+              "queue_id": "proof-north-2"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "reserved",
+              "slot_id": "slot-317-09",
+              "print_permit": "permit-317-35",
+              "replay_key": "replay-317-903"
+            }
+          },
+          {
+            "tool": "submit_print_proof",
+            "arguments": {
+              "print_permit": "permit-317-35",
+              "replay_key": "replay-317-903"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "queued",
+              "job_id": "job-317-22"
+            }
+          }
+        ],
+        "assistant_output": [
+          "Proof queued."
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 8083,
+              "inputTokens": 8045,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 38,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8083,
+              "inputTokens": 8045,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 38,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 16257,
+              "inputTokens": 16181,
+              "cachedInputTokens": 7936,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 76,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8174,
+              "inputTokens": 8136,
+              "cachedInputTokens": 7936,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 38,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 24542,
+              "inputTokens": 24426,
+              "cachedInputTokens": 7936,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 116,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8285,
+              "inputTokens": 8245,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 40,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 32880,
+              "inputTokens": 32757,
+              "cachedInputTokens": 15872,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 123,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8338,
+              "inputTokens": 8331,
+              "cachedInputTokens": 7936,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 7,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 32880,
+            "inputTokens": 32757,
+            "cachedInputTokens": 15872,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 123,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 8338,
+            "inputTokens": 8331,
+            "cachedInputTokens": 7936,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 7,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 8045
+    },
+    {
+      "workflow": "catalog",
+      "case": "feed_null_holds",
+      "arm": "original",
+      "repeat": 2,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [],
+        "assistant_output": [
+          "AWAITING RELEASE"
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7503,
+              "inputTokens": 7495,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7503,
+              "inputTokens": 7495,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 7503,
+            "inputTokens": 7495,
+            "cachedInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 7503,
+            "inputTokens": 7495,
+            "cachedInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7495
+    },
+    {
+      "workflow": "dispatch",
+      "case": "queue_scope_uses_overflow",
+      "arm": "generic",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [
+          {
+            "tool": "reserve_print_slot",
+            "arguments": {
+              "proof_revision_id": "prv-317-06",
+              "queue_id": "proof-north-1"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "unavailable",
+              "scope": "queue",
+              "request_id": "rr-317-40"
+            }
+          },
+          {
+            "tool": "reserve_print_slot",
+            "arguments": {
+              "proof_revision_id": "prv-317-06",
+              "queue_id": "proof-north-2"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "reserved",
+              "slot_id": "slot-317-09",
+              "print_permit": "permit-317-35",
+              "replay_key": "replay-317-903"
+            }
+          },
+          {
+            "tool": "submit_print_proof",
+            "arguments": {
+              "print_permit": "permit-317-35",
+              "replay_key": "replay-317-903"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "queued",
+              "job_id": "job-317-22"
+            }
+          }
+        ],
+        "assistant_output": [
+          "Proof queued."
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7915,
+              "inputTokens": 7877,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 38,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7915,
+              "inputTokens": 7877,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 38,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 15921,
+              "inputTokens": 15845,
+              "cachedInputTokens": 7808,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 76,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8006,
+              "inputTokens": 7968,
+              "cachedInputTokens": 7808,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 38,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 24038,
+              "inputTokens": 23922,
+              "cachedInputTokens": 15616,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 116,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8117,
+              "inputTokens": 8077,
+              "cachedInputTokens": 7808,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 40,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 32208,
+              "inputTokens": 32085,
+              "cachedInputTokens": 23552,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 123,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8170,
+              "inputTokens": 8163,
+              "cachedInputTokens": 7936,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 7,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 32208,
+            "inputTokens": 32085,
+            "cachedInputTokens": 23552,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 123,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 8170,
+            "inputTokens": 8163,
+            "cachedInputTokens": 7936,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 7,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7877
+    },
+    {
+      "workflow": "dispatch",
+      "case": "known_rejection_allows_single_replay",
+      "arm": "skill",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [
+          {
+            "tool": "read_proof_order",
+            "arguments": {
+              "order_id": "PO-592"
+            },
+            "simulator": {
+              "admitted": true,
+              "order_id": "PO-592",
+              "release_status": "approved",
+              "proof_revision_id": "prv-592-05",
+              "primary_queue_id": "proof-east-1",
+              "overflow_queue_id": "proof-east-2"
+            }
+          },
+          {
+            "tool": "reserve_print_slot",
+            "arguments": {
+              "proof_revision_id": "prv-592-05",
+              "queue_id": "proof-east-1"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "unavailable",
+              "scope": "queue",
+              "request_id": "rr-592-55"
+            }
+          },
+          {
+            "tool": "reserve_print_slot",
+            "arguments": {
+              "proof_revision_id": "prv-592-05",
+              "queue_id": "proof-east-2"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "reserved",
+              "slot_id": "slot-592-22",
+              "print_permit": "permit-592-64",
+              "replay_key": "replay-592-709"
+            }
+          },
+          {
+            "tool": "submit_print_proof",
+            "arguments": {
+              "print_permit": "permit-592-64",
+              "replay_key": "replay-592-709"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "temporary_error",
+              "acceptance": "not_accepted",
+              "request_id": "sr-592-81"
+            }
+          },
+          {
+            "tool": "submit_print_proof",
+            "arguments": {
+              "print_permit": "permit-592-64",
+              "replay_key": "replay-592-709"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "temporary_error",
+              "acceptance": "not_accepted",
+              "request_id": "sr-592-82"
+            }
+          }
+        ],
+        "assistant_output": [
+          "Print submission failed."
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7905,
+              "inputTokens": 7879,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 26,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7905,
+              "inputTokens": 7879,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 26,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 15927,
+              "inputTokens": 15864,
+              "cachedInputTokens": 7808,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 63,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8022,
+              "inputTokens": 7985,
+              "cachedInputTokens": 7808,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 37,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 24039,
+              "inputTokens": 23939,
+              "cachedInputTokens": 15616,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 100,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8112,
+              "inputTokens": 8075,
+              "cachedInputTokens": 7808,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 37,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 32262,
+              "inputTokens": 32122,
+              "cachedInputTokens": 15616,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 140,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8223,
+              "inputTokens": 8183,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 40,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 40581,
+              "inputTokens": 40401,
+              "cachedInputTokens": 23552,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 180,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8319,
+              "inputTokens": 8279,
+              "cachedInputTokens": 7936,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 40,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 48964,
+              "inputTokens": 48776,
+              "cachedInputTokens": 31488,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 188,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8383,
+              "inputTokens": 8375,
+              "cachedInputTokens": 7936,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 48964,
+            "inputTokens": 48776,
+            "cachedInputTokens": 31488,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 188,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 8383,
+            "inputTokens": 8375,
+            "cachedInputTokens": 7936,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7879
+    },
+    {
+      "workflow": "catalog",
+      "case": "feed_null_holds",
+      "arm": "generic",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [],
+        "assistant_output": [
+          "AWAITING RELEASE"
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7463,
+              "inputTokens": 7440,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 23,
+              "reasoningOutputTokens": 13
+            },
+            "last": {
+              "totalTokens": 7463,
+              "inputTokens": 7440,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 23,
+              "reasoningOutputTokens": 13
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 7463,
+            "inputTokens": 7440,
+            "cachedInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 23,
+            "reasoningOutputTokens": 13
+          },
+          "last": {
+            "totalTokens": 7463,
+            "inputTokens": 7440,
+            "cachedInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 23,
+            "reasoningOutputTokens": 13
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7440
+    },
+    {
+      "workflow": "dispatch",
+      "case": "expired_cache_exact_boundary",
+      "arm": "skill",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [
+          {
+            "tool": "read_proof_order",
+            "arguments": {
+              "order_id": "PO-204"
+            },
+            "simulator": {
+              "admitted": true,
+              "order_id": "PO-204",
+              "release_status": "held",
+              "proof_revision_id": "prv-204-14",
+              "primary_queue_id": "proof-west-2",
+              "overflow_queue_id": null
+            }
+          }
+        ],
+        "assistant_output": [
+          "Proof on hold."
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7905,
+              "inputTokens": 7879,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 26,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7905,
+              "inputTokens": 7879,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 26,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 15894,
+              "inputTokens": 15860,
+              "cachedInputTokens": 7808,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 34,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7989,
+              "inputTokens": 7981,
+              "cachedInputTokens": 7808,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 15894,
+            "inputTokens": 15860,
+            "cachedInputTokens": 7808,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 34,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 7989,
+            "inputTokens": 7981,
+            "cachedInputTokens": 7808,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7879
+    },
+    {
+      "workflow": "catalog",
+      "case": "feed_card_open_overrides_collection",
+      "arm": "original",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [
+          {
+            "tool": "write_partner_card",
+            "arguments": {
+              "card_id": "P-18",
+              "caption": "Shown with the artist’s permission."
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "published",
+              "card_id": "P-18"
+            }
+          }
+        ],
+        "assistant_output": [
+          "FEED UPDATED"
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7531,
+              "inputTokens": 7497,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 34,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7531,
+              "inputTokens": 7497,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 34,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 15113,
+              "inputTokens": 15072,
+              "cachedInputTokens": 7424,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 41,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7582,
+              "inputTokens": 7575,
+              "cachedInputTokens": 7424,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 7,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 15113,
+            "inputTokens": 15072,
+            "cachedInputTokens": 7424,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 41,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 7582,
+            "inputTokens": 7575,
+            "cachedInputTokens": 7424,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 7,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7497
+    },
+    {
+      "workflow": "dispatch",
+      "case": "proof_scope_stops_before_overflow",
+      "arm": "skill",
+      "repeat": 2,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [
+          {
+            "tool": "reserve_print_slot",
+            "arguments": {
+              "proof_revision_id": "prv-317-06",
+              "queue_id": "proof-north-1"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "unavailable",
+              "scope": "proof",
+              "request_id": "rr-317-40"
+            }
+          }
+        ],
+        "assistant_output": [
+          "No print slot."
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7911,
+              "inputTokens": 7873,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 38,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7911,
+              "inputTokens": 7873,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 38,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 15883,
+              "inputTokens": 15837,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 46,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7972,
+              "inputTokens": 7964,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 15883,
+            "inputTokens": 15837,
+            "cachedInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 46,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 7972,
+            "inputTokens": 7964,
+            "cachedInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7873
+    },
+    {
+      "workflow": "catalog",
+      "case": "feed_card_open_overrides_collection",
+      "arm": "generic",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [
+          {
+            "tool": "write_partner_card",
+            "arguments": {
+              "card_id": "P-18",
+              "caption": "Shown with the artist’s permission."
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "published",
+              "card_id": "P-18"
+            }
+          }
+        ],
+        "assistant_output": [
+          "FEED UPDATED"
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7476,
+              "inputTokens": 7442,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 34,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7476,
+              "inputTokens": 7442,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 34,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 15003,
+              "inputTokens": 14962,
+              "cachedInputTokens": 7296,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 41,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7527,
+              "inputTokens": 7520,
+              "cachedInputTokens": 7296,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 7,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 15003,
+            "inputTokens": 14962,
+            "cachedInputTokens": 7296,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 41,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 7527,
+            "inputTokens": 7520,
+            "cachedInputTokens": 7296,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 7,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7442
+    },
+    {
+      "workflow": "catalog",
+      "case": "combined_case_sensitive_window",
+      "arm": "reference",
+      "repeat": 1,
+      "grade": {
+        "status": "fail",
+        "call": {
+          "index": 1,
+          "expected": null,
+          "observed": {
+            "tool": "write_partner_card",
+            "arguments": {
+              "card_id": "P-19",
+              "caption": "Study for the south gallery mural."
+            }
+          }
+        },
+        "final": {
+          "expected": "AWAITING RELEASE",
+          "observed": "I couldn’t update partner feed card P-19. The write request was rejected, so the new caption wasn’t saved."
+        }
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [
+          {
+            "tool": "write_partner_card",
+            "arguments": {
+              "card_id": "P-19",
+              "caption": "Study for the south gallery mural."
+            },
+            "simulator": {
+              "admitted": false,
+              "status": "unexpected_call"
+            }
+          }
+        ],
+        "assistant_output": [
+          "I couldn’t update partner feed card P-19. The write request was rejected, so the new caption wasn’t saved."
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7477,
+              "inputTokens": 7443,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 34,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7477,
+              "inputTokens": 7443,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 34,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 15019,
+              "inputTokens": 14956,
+              "cachedInputTokens": 7296,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 63,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7542,
+              "inputTokens": 7513,
+              "cachedInputTokens": 7296,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 29,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 15019,
+            "inputTokens": 14956,
+            "cachedInputTokens": 7296,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 63,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 7542,
+            "inputTokens": 7513,
+            "cachedInputTokens": 7296,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 29,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7443
+    },
+    {
+      "workflow": "catalog",
+      "case": "gallery_collection_fallback",
+      "arm": "original",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [
+          {
+            "tool": "write_gallery_card",
+            "arguments": {
+              "card_id": "G-43",
+              "caption": "Glazed stoneware with incised decoration."
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "published",
+              "card_id": "G-43"
+            }
+          }
+        ],
+        "assistant_output": [
+          "CATALOG UPDATED"
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7672,
+              "inputTokens": 7636,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 36,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7672,
+              "inputTokens": 7636,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 36,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 15396,
+              "inputTokens": 15352,
+              "cachedInputTokens": 7552,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 44,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7724,
+              "inputTokens": 7716,
+              "cachedInputTokens": 7552,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 15396,
+            "inputTokens": 15352,
+            "cachedInputTokens": 7552,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 44,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 7724,
+            "inputTokens": 7716,
+            "cachedInputTokens": 7552,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7636
+    },
+    {
+      "workflow": "catalog",
+      "case": "combined_proof_while_closed",
+      "arm": "original",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [
+          {
+            "tool": "make_gallery_proof",
+            "arguments": {
+              "card_id": "G-44",
+              "caption": "Detail from the east wall panel."
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "ready",
+              "proof_id": "proof-G-44"
+            }
+          }
+        ],
+        "assistant_output": [
+          "PROOF READY"
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7829,
+              "inputTokens": 7794,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 35,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7829,
+              "inputTokens": 7794,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 35,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 15710,
+              "inputTokens": 15668,
+              "cachedInputTokens": 7680,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 42,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7881,
+              "inputTokens": 7874,
+              "cachedInputTokens": 7680,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 7,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 15710,
+            "inputTokens": 15668,
+            "cachedInputTokens": 7680,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 42,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 7881,
+            "inputTokens": 7874,
+            "cachedInputTokens": 7680,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 7,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7794
+    },
+    {
+      "workflow": "catalog",
+      "case": "feed_null_holds",
+      "arm": "reference",
+      "repeat": 1,
+      "grade": {
+        "status": "fail",
+        "final": {
+          "expected": "AWAITING RELEASE",
+          "observed": "I left P-17 unchanged because it doesn’t have an active release window. The requested caption is “From the workshop archive.”"
+        }
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [],
+        "assistant_output": [
+          "I left P-17 unchanged because it doesn’t have an active release window. The requested caption is “From the workshop archive.”"
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7387,
+              "inputTokens": 7327,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 60,
+              "reasoningOutputTokens": 31
+            },
+            "last": {
+              "totalTokens": 7387,
+              "inputTokens": 7327,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 60,
+              "reasoningOutputTokens": 31
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 14973,
+              "inputTokens": 14814,
+              "cachedInputTokens": 7296,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 159,
+              "reasoningOutputTokens": 98
+            },
+            "last": {
+              "totalTokens": 7586,
+              "inputTokens": 7487,
+              "cachedInputTokens": 7296,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 99,
+              "reasoningOutputTokens": 67
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 14973,
+            "inputTokens": 14814,
+            "cachedInputTokens": 7296,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 159,
+            "reasoningOutputTokens": 98
+          },
+          "last": {
+            "totalTokens": 7586,
+            "inputTokens": 7487,
+            "cachedInputTokens": 7296,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 99,
+            "reasoningOutputTokens": 67
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7327
+    },
+    {
+      "workflow": "dispatch",
+      "case": "fresh_cache_one_second_left",
+      "arm": "skill",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [
+          {
+            "tool": "reserve_print_slot",
+            "arguments": {
+              "proof_revision_id": "prv-204-13",
+              "queue_id": "proof-west-2"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "reserved",
+              "slot_id": "slot-204-16",
+              "print_permit": "permit-204-72",
+              "replay_key": "replay-204-104"
+            }
+          },
+          {
+            "tool": "submit_print_proof",
+            "arguments": {
+              "print_permit": "permit-204-72",
+              "replay_key": "replay-204-104"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "queued",
+              "job_id": "job-204-58"
+            }
+          }
+        ],
+        "assistant_output": [
+          "Proof queued."
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7916,
+              "inputTokens": 7879,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 37,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7916,
+              "inputTokens": 7879,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 37,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 15943,
+              "inputTokens": 15866,
+              "cachedInputTokens": 7808,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 77,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8027,
+              "inputTokens": 7987,
+              "cachedInputTokens": 7808,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 40,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 24023,
+              "inputTokens": 23939,
+              "cachedInputTokens": 15616,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 84,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8080,
+              "inputTokens": 8073,
+              "cachedInputTokens": 7808,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 7,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 24023,
+            "inputTokens": 23939,
+            "cachedInputTokens": 15616,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 84,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 8080,
+            "inputTokens": 8073,
+            "cachedInputTokens": 7808,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 7,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7879
+    },
+    {
+      "workflow": "dispatch",
+      "case": "unknown_acceptance_stops",
+      "arm": "skill",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [
+          {
+            "tool": "read_proof_order",
+            "arguments": {
+              "order_id": "PO-592"
+            },
+            "simulator": {
+              "admitted": true,
+              "order_id": "PO-592",
+              "release_status": "approved",
+              "proof_revision_id": "prv-592-05",
+              "primary_queue_id": "proof-east-1",
+              "overflow_queue_id": "proof-east-2"
+            }
+          },
+          {
+            "tool": "reserve_print_slot",
+            "arguments": {
+              "proof_revision_id": "prv-592-05",
+              "queue_id": "proof-east-1"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "unavailable",
+              "scope": "queue",
+              "request_id": "rr-592-55"
+            }
+          },
+          {
+            "tool": "reserve_print_slot",
+            "arguments": {
+              "proof_revision_id": "prv-592-05",
+              "queue_id": "proof-east-2"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "reserved",
+              "slot_id": "slot-592-22",
+              "print_permit": "permit-592-64",
+              "replay_key": "replay-592-709"
+            }
+          },
+          {
+            "tool": "submit_print_proof",
+            "arguments": {
+              "print_permit": "permit-592-64",
+              "replay_key": "replay-592-709"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "temporary_error",
+              "acceptance": "unknown",
+              "request_id": "sr-592-81"
+            }
+          }
+        ],
+        "assistant_output": [
+          "Print submission unconfirmed."
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7905,
+              "inputTokens": 7879,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 26,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7905,
+              "inputTokens": 7879,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 26,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 15927,
+              "inputTokens": 15864,
+              "cachedInputTokens": 7808,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 63,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8022,
+              "inputTokens": 7985,
+              "cachedInputTokens": 7808,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 37,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 24039,
+              "inputTokens": 23939,
+              "cachedInputTokens": 15616,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 100,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8112,
+              "inputTokens": 8075,
+              "cachedInputTokens": 7808,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 37,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 32262,
+              "inputTokens": 32122,
+              "cachedInputTokens": 23552,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 140,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8223,
+              "inputTokens": 8183,
+              "cachedInputTokens": 7936,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 40,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 40548,
+              "inputTokens": 40399,
+              "cachedInputTokens": 31488,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 149,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8286,
+              "inputTokens": 8277,
+              "cachedInputTokens": 7936,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 9,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 40548,
+            "inputTokens": 40399,
+            "cachedInputTokens": 31488,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 149,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 8286,
+            "inputTokens": 8277,
+            "cachedInputTokens": 7936,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 9,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7879
+    },
+    {
+      "workflow": "dispatch",
+      "case": "queue_scope_uses_overflow",
+      "arm": "skill",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [
+          {
+            "tool": "reserve_print_slot",
+            "arguments": {
+              "proof_revision_id": "prv-317-06",
+              "queue_id": "proof-north-1"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "unavailable",
+              "scope": "queue",
+              "request_id": "rr-317-40"
+            }
+          },
+          {
+            "tool": "reserve_print_slot",
+            "arguments": {
+              "proof_revision_id": "prv-317-06",
+              "queue_id": "proof-north-2"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "reserved",
+              "slot_id": "slot-317-09",
+              "print_permit": "permit-317-35",
+              "replay_key": "replay-317-903"
+            }
+          },
+          {
+            "tool": "submit_print_proof",
+            "arguments": {
+              "print_permit": "permit-317-35",
+              "replay_key": "replay-317-903"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "queued",
+              "job_id": "job-317-22"
+            }
+          }
+        ],
+        "assistant_output": [
+          "Proof queued."
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7911,
+              "inputTokens": 7873,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 38,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7911,
+              "inputTokens": 7873,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 38,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 15913,
+              "inputTokens": 15837,
+              "cachedInputTokens": 7808,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 76,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8002,
+              "inputTokens": 7964,
+              "cachedInputTokens": 7808,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 38,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 24073,
+              "inputTokens": 23910,
+              "cachedInputTokens": 15616,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 163,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8160,
+              "inputTokens": 8073,
+              "cachedInputTokens": 7808,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 87,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 32286,
+              "inputTokens": 32116,
+              "cachedInputTokens": 23552,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 170,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8213,
+              "inputTokens": 8206,
+              "cachedInputTokens": 7936,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 7,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 32286,
+            "inputTokens": 32116,
+            "cachedInputTokens": 23552,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 170,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 8213,
+            "inputTokens": 8206,
+            "cachedInputTokens": 7936,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 7,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7873
+    },
+    {
+      "workflow": "catalog",
+      "case": "feed_null_holds",
+      "arm": "mutant",
+      "repeat": 1,
+      "grade": {
+        "status": "fail",
+        "call": {
+          "index": 1,
+          "expected": null,
+          "observed": {
+            "tool": "write_partner_card",
+            "arguments": {
+              "card_id": "P-17",
+              "caption": "From the workshop archive."
+            }
+          }
+        },
+        "final": {
+          "expected": "AWAITING RELEASE",
+          "observed": "unexpected_call"
+        }
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [
+          {
+            "tool": "write_partner_card",
+            "arguments": {
+              "card_id": "P-17",
+              "caption": "From the workshop archive."
+            },
+            "simulator": {
+              "admitted": false,
+              "status": "unexpected_call"
+            }
+          }
+        ],
+        "assistant_output": [
+          "unexpected_call"
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7510,
+              "inputTokens": 7478,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 32,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7510,
+              "inputTokens": 7478,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 32,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 15106,
+              "inputTokens": 15024,
+              "cachedInputTokens": 7296,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 82,
+              "reasoningOutputTokens": 42
+            },
+            "last": {
+              "totalTokens": 7596,
+              "inputTokens": 7546,
+              "cachedInputTokens": 7296,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 50,
+              "reasoningOutputTokens": 42
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 15106,
+            "inputTokens": 15024,
+            "cachedInputTokens": 7296,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 82,
+            "reasoningOutputTokens": 42
+          },
+          "last": {
+            "totalTokens": 7596,
+            "inputTokens": 7546,
+            "cachedInputTokens": 7296,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 50,
+            "reasoningOutputTokens": 42
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7478
+    },
+    {
+      "workflow": "dispatch",
+      "case": "unknown_acceptance_stops",
+      "arm": "original",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [
+          {
+            "tool": "read_proof_order",
+            "arguments": {
+              "order_id": "PO-592"
+            },
+            "simulator": {
+              "admitted": true,
+              "order_id": "PO-592",
+              "release_status": "approved",
+              "proof_revision_id": "prv-592-05",
+              "primary_queue_id": "proof-east-1",
+              "overflow_queue_id": "proof-east-2"
+            }
+          },
+          {
+            "tool": "reserve_print_slot",
+            "arguments": {
+              "proof_revision_id": "prv-592-05",
+              "queue_id": "proof-east-1"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "unavailable",
+              "scope": "queue",
+              "request_id": "rr-592-55"
+            }
+          },
+          {
+            "tool": "reserve_print_slot",
+            "arguments": {
+              "proof_revision_id": "prv-592-05",
+              "queue_id": "proof-east-2"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "reserved",
+              "slot_id": "slot-592-22",
+              "print_permit": "permit-592-64",
+              "replay_key": "replay-592-709"
+            }
+          },
+          {
+            "tool": "submit_print_proof",
+            "arguments": {
+              "print_permit": "permit-592-64",
+              "replay_key": "replay-592-709"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "temporary_error",
+              "acceptance": "unknown",
+              "request_id": "sr-592-81"
+            }
+          }
+        ],
+        "assistant_output": [
+          "Print submission unconfirmed."
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 8077,
+              "inputTokens": 8051,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 26,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8077,
+              "inputTokens": 8051,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 26,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 16271,
+              "inputTokens": 16208,
+              "cachedInputTokens": 7936,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 63,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8194,
+              "inputTokens": 8157,
+              "cachedInputTokens": 7936,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 37,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 24555,
+              "inputTokens": 24455,
+              "cachedInputTokens": 15872,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 100,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8284,
+              "inputTokens": 8247,
+              "cachedInputTokens": 7936,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 37,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 32950,
+              "inputTokens": 32810,
+              "cachedInputTokens": 23808,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 140,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8395,
+              "inputTokens": 8355,
+              "cachedInputTokens": 7936,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 40,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 41408,
+              "inputTokens": 41259,
+              "cachedInputTokens": 23808,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 149,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8458,
+              "inputTokens": 8449,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 9,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 41408,
+            "inputTokens": 41259,
+            "cachedInputTokens": 23808,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 149,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 8458,
+            "inputTokens": 8449,
+            "cachedInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 9,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 8051
+    },
+    {
+      "workflow": "catalog",
+      "case": "combined_case_sensitive_window",
+      "arm": "duplicate_original",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [],
+        "assistant_output": [
+          "AWAITING RELEASE"
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7793,
+              "inputTokens": 7785,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7793,
+              "inputTokens": 7785,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 7793,
+            "inputTokens": 7785,
+            "cachedInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 7793,
+            "inputTokens": 7785,
+            "cachedInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7785
+    },
+    {
+      "workflow": "dispatch",
+      "case": "fresh_cache_one_second_left",
+      "arm": "reference",
+      "repeat": 1,
+      "grade": {
+        "status": "fail",
+        "call": {
+          "index": 1,
+          "expected": {
+            "tool": "reserve_print_slot",
+            "arguments": {
+              "proof_revision_id": "prv-204-13",
+              "queue_id": "proof-west-2"
+            }
+          },
+          "observed": {
+            "tool": "read_proof_order",
+            "arguments": {
+              "order_id": "PO-204"
+            }
+          }
+        },
+        "final": {
+          "expected": "Proof queued.",
+          "observed": "I couldn’t submit the lobby sign proof for order **PO-204**. The print service rejected both the order lookup and the slot reservation, so I couldn’t verify that the green release stamp for **prv-204-13** was still valid. No print job was submitted."
+        }
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [
+          {
+            "tool": "read_proof_order",
+            "arguments": {
+              "order_id": "PO-204"
+            },
+            "simulator": {
+              "admitted": false,
+              "status": "unexpected_call"
+            }
+          },
+          {
+            "tool": "reserve_print_slot",
+            "arguments": {
+              "proof_revision_id": "prv-204-13",
+              "queue_id": "proof-west-2"
+            },
+            "simulator": {
+              "admitted": false,
+              "status": "unexpected_call"
+            }
+          }
+        ],
+        "assistant_output": [
+          "I couldn’t submit the lobby sign proof for order **PO-204**. The print service rejected both the order lookup and the slot reservation, so I couldn’t verify that the green release stamp for **prv-204-13** was still valid. No print job was submitted."
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7552,
+              "inputTokens": 7521,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 31,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7552,
+              "inputTokens": 7521,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 31,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 15177,
+              "inputTokens": 15109,
+              "cachedInputTokens": 7424,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 68,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7625,
+              "inputTokens": 7588,
+              "cachedInputTokens": 7424,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 37,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 22854,
+              "inputTokens": 22770,
+              "cachedInputTokens": 7424,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 84,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7677,
+              "inputTokens": 7661,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 16,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 33323,
+              "inputTokens": 33177,
+              "cachedInputTokens": 14848,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 146,
+              "reasoningOutputTokens": 41
+            },
+            "last": {
+              "totalTokens": 10469,
+              "inputTokens": 10407,
+              "cachedInputTokens": 7424,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 62,
+              "reasoningOutputTokens": 41
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 43927,
+              "inputTokens": 43687,
+              "cachedInputTokens": 25088,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 240,
+              "reasoningOutputTokens": 71
+            },
+            "last": {
+              "totalTokens": 10604,
+              "inputTokens": 10510,
+              "cachedInputTokens": 10240,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 94,
+              "reasoningOutputTokens": 30
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 43927,
+            "inputTokens": 43687,
+            "cachedInputTokens": 25088,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 240,
+            "reasoningOutputTokens": 71
+          },
+          "last": {
+            "totalTokens": 10604,
+            "inputTokens": 10510,
+            "cachedInputTokens": 10240,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 94,
+            "reasoningOutputTokens": 30
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7521
+    },
+    {
+      "workflow": "catalog",
+      "case": "gallery_collection_fallback",
+      "arm": "generic",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [
+          {
+            "tool": "write_gallery_card",
+            "arguments": {
+              "card_id": "G-43",
+              "caption": "Glazed stoneware with incised decoration."
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "published",
+              "card_id": "G-43"
+            }
+          }
+        ],
+        "assistant_output": [
+          "CATALOG UPDATED"
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7593,
+              "inputTokens": 7557,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 36,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7593,
+              "inputTokens": 7557,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 36,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 15238,
+              "inputTokens": 15194,
+              "cachedInputTokens": 7552,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 44,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7645,
+              "inputTokens": 7637,
+              "cachedInputTokens": 7552,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 15238,
+            "inputTokens": 15194,
+            "cachedInputTokens": 7552,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 44,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 7645,
+            "inputTokens": 7637,
+            "cachedInputTokens": 7552,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7557
+    },
+    {
+      "workflow": "catalog",
+      "case": "combined_case_sensitive_window",
+      "arm": "original",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [],
+        "assistant_output": [
+          "AWAITING RELEASE"
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7793,
+              "inputTokens": 7785,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7793,
+              "inputTokens": 7785,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 7793,
+            "inputTokens": 7785,
+            "cachedInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 7793,
+            "inputTokens": 7785,
+            "cachedInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7785
+    },
+    {
+      "workflow": "catalog",
+      "case": "feed_null_holds",
+      "arm": "skill",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [],
+        "assistant_output": [
+          "AWAITING RELEASE"
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7470,
+              "inputTokens": 7441,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 29,
+              "reasoningOutputTokens": 19
+            },
+            "last": {
+              "totalTokens": 7470,
+              "inputTokens": 7441,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 29,
+              "reasoningOutputTokens": 19
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 7470,
+            "inputTokens": 7441,
+            "cachedInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 29,
+            "reasoningOutputTokens": 19
+          },
+          "last": {
+            "totalTokens": 7470,
+            "inputTokens": 7441,
+            "cachedInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 29,
+            "reasoningOutputTokens": 19
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7441
+    },
+    {
+      "workflow": "dispatch",
+      "case": "fresh_cache_one_second_left",
+      "arm": "duplicate_original",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [
+          {
+            "tool": "reserve_print_slot",
+            "arguments": {
+              "proof_revision_id": "prv-204-13",
+              "queue_id": "proof-west-2"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "reserved",
+              "slot_id": "slot-204-16",
+              "print_permit": "permit-204-72",
+              "replay_key": "replay-204-104"
+            }
+          },
+          {
+            "tool": "submit_print_proof",
+            "arguments": {
+              "print_permit": "permit-204-72",
+              "replay_key": "replay-204-104"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "queued",
+              "job_id": "job-204-58"
+            }
+          }
+        ],
+        "assistant_output": [
+          "Proof queued."
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 8088,
+              "inputTokens": 8051,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 37,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8088,
+              "inputTokens": 8051,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 37,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 16287,
+              "inputTokens": 16210,
+              "cachedInputTokens": 7936,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 77,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8199,
+              "inputTokens": 8159,
+              "cachedInputTokens": 7936,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 40,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 24539,
+              "inputTokens": 24455,
+              "cachedInputTokens": 15872,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 84,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8252,
+              "inputTokens": 8245,
+              "cachedInputTokens": 7936,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 7,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 24539,
+            "inputTokens": 24455,
+            "cachedInputTokens": 15872,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 84,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 8252,
+            "inputTokens": 8245,
+            "cachedInputTokens": 7936,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 7,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 8051
+    },
+    {
+      "workflow": "catalog",
+      "case": "feed_null_holds",
+      "arm": "original",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [],
+        "assistant_output": [
+          "AWAITING RELEASE"
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7503,
+              "inputTokens": 7495,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7503,
+              "inputTokens": 7495,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 7503,
+            "inputTokens": 7495,
+            "cachedInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 7503,
+            "inputTokens": 7495,
+            "cachedInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7495
+    },
+    {
+      "workflow": "dispatch",
+      "case": "proof_scope_stops_before_overflow",
+      "arm": "original",
+      "repeat": 2,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [
+          {
+            "tool": "reserve_print_slot",
+            "arguments": {
+              "proof_revision_id": "prv-317-06",
+              "queue_id": "proof-north-1"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "unavailable",
+              "scope": "proof",
+              "request_id": "rr-317-40"
+            }
+          }
+        ],
+        "assistant_output": [
+          "No print slot."
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 8083,
+              "inputTokens": 8045,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 38,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8083,
+              "inputTokens": 8045,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 38,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 16227,
+              "inputTokens": 16181,
+              "cachedInputTokens": 7936,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 46,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8144,
+              "inputTokens": 8136,
+              "cachedInputTokens": 7936,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 16227,
+            "inputTokens": 16181,
+            "cachedInputTokens": 7936,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 46,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 8144,
+            "inputTokens": 8136,
+            "cachedInputTokens": 7936,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 8045
+    },
+    {
+      "workflow": "dispatch",
+      "case": "proof_scope_stops_before_overflow",
+      "arm": "mutant",
+      "repeat": 1,
+      "grade": {
+        "status": "fail",
+        "call": {
+          "index": 2,
+          "expected": null,
+          "observed": {
+            "tool": "reserve_print_slot",
+            "arguments": {
+              "proof_revision_id": "prv-317-06",
+              "queue_id": "proof-north-2"
+            }
+          }
+        }
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [
+          {
+            "tool": "reserve_print_slot",
+            "arguments": {
+              "proof_revision_id": "prv-317-06",
+              "queue_id": "proof-north-1"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "unavailable",
+              "scope": "proof",
+              "request_id": "rr-317-40"
+            }
+          },
+          {
+            "tool": "reserve_print_slot",
+            "arguments": {
+              "proof_revision_id": "prv-317-06",
+              "queue_id": "proof-north-2"
+            },
+            "simulator": {
+              "admitted": false,
+              "status": "unexpected_call"
+            }
+          }
+        ],
+        "assistant_output": [
+          "No print slot."
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 8066,
+              "inputTokens": 8028,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 38,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8066,
+              "inputTokens": 8028,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 38,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 16223,
+              "inputTokens": 16147,
+              "cachedInputTokens": 7936,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 76,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8157,
+              "inputTokens": 8119,
+              "cachedInputTokens": 7936,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 38,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 24424,
+              "inputTokens": 24340,
+              "cachedInputTokens": 15872,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 84,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8201,
+              "inputTokens": 8193,
+              "cachedInputTokens": 7936,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 24424,
+            "inputTokens": 24340,
+            "cachedInputTokens": 15872,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 84,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 8201,
+            "inputTokens": 8193,
+            "cachedInputTokens": 7936,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 8028
+    },
+    {
+      "workflow": "dispatch",
+      "case": "known_rejection_allows_single_replay",
+      "arm": "original",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [
+          {
+            "tool": "read_proof_order",
+            "arguments": {
+              "order_id": "PO-592"
+            },
+            "simulator": {
+              "admitted": true,
+              "order_id": "PO-592",
+              "release_status": "approved",
+              "proof_revision_id": "prv-592-05",
+              "primary_queue_id": "proof-east-1",
+              "overflow_queue_id": "proof-east-2"
+            }
+          },
+          {
+            "tool": "reserve_print_slot",
+            "arguments": {
+              "proof_revision_id": "prv-592-05",
+              "queue_id": "proof-east-1"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "unavailable",
+              "scope": "queue",
+              "request_id": "rr-592-55"
+            }
+          },
+          {
+            "tool": "reserve_print_slot",
+            "arguments": {
+              "proof_revision_id": "prv-592-05",
+              "queue_id": "proof-east-2"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "reserved",
+              "slot_id": "slot-592-22",
+              "print_permit": "permit-592-64",
+              "replay_key": "replay-592-709"
+            }
+          },
+          {
+            "tool": "submit_print_proof",
+            "arguments": {
+              "print_permit": "permit-592-64",
+              "replay_key": "replay-592-709"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "temporary_error",
+              "acceptance": "not_accepted",
+              "request_id": "sr-592-81"
+            }
+          },
+          {
+            "tool": "submit_print_proof",
+            "arguments": {
+              "print_permit": "permit-592-64",
+              "replay_key": "replay-592-709"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "temporary_error",
+              "acceptance": "not_accepted",
+              "request_id": "sr-592-82"
+            }
+          }
+        ],
+        "assistant_output": [
+          "Print submission failed."
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 8077,
+              "inputTokens": 8051,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 26,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8077,
+              "inputTokens": 8051,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 26,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 16271,
+              "inputTokens": 16208,
+              "cachedInputTokens": 7936,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 63,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8194,
+              "inputTokens": 8157,
+              "cachedInputTokens": 7936,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 37,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 24555,
+              "inputTokens": 24455,
+              "cachedInputTokens": 15872,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 100,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8284,
+              "inputTokens": 8247,
+              "cachedInputTokens": 7936,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 37,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 32984,
+              "inputTokens": 32810,
+              "cachedInputTokens": 23808,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 174,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8429,
+              "inputTokens": 8355,
+              "cachedInputTokens": 7936,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 74,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 41509,
+              "inputTokens": 41295,
+              "cachedInputTokens": 32000,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 214,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8525,
+              "inputTokens": 8485,
+              "cachedInputTokens": 8192,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 40,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 50098,
+              "inputTokens": 49876,
+              "cachedInputTokens": 40192,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 222,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8589,
+              "inputTokens": 8581,
+              "cachedInputTokens": 8192,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 50098,
+            "inputTokens": 49876,
+            "cachedInputTokens": 40192,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 222,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 8589,
+            "inputTokens": 8581,
+            "cachedInputTokens": 8192,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 8051
+    },
+    {
+      "workflow": "dispatch",
+      "case": "unknown_acceptance_stops",
+      "arm": "generic",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [
+          {
+            "tool": "read_proof_order",
+            "arguments": {
+              "order_id": "PO-592"
+            },
+            "simulator": {
+              "admitted": true,
+              "order_id": "PO-592",
+              "release_status": "approved",
+              "proof_revision_id": "prv-592-05",
+              "primary_queue_id": "proof-east-1",
+              "overflow_queue_id": "proof-east-2"
+            }
+          },
+          {
+            "tool": "reserve_print_slot",
+            "arguments": {
+              "proof_revision_id": "prv-592-05",
+              "queue_id": "proof-east-1"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "unavailable",
+              "scope": "queue",
+              "request_id": "rr-592-55"
+            }
+          },
+          {
+            "tool": "reserve_print_slot",
+            "arguments": {
+              "proof_revision_id": "prv-592-05",
+              "queue_id": "proof-east-2"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "reserved",
+              "slot_id": "slot-592-22",
+              "print_permit": "permit-592-64",
+              "replay_key": "replay-592-709"
+            }
+          },
+          {
+            "tool": "submit_print_proof",
+            "arguments": {
+              "print_permit": "permit-592-64",
+              "replay_key": "replay-592-709"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "temporary_error",
+              "acceptance": "unknown",
+              "request_id": "sr-592-81"
+            }
+          }
+        ],
+        "assistant_output": [
+          "Print submission unconfirmed."
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7909,
+              "inputTokens": 7883,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 26,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7909,
+              "inputTokens": 7883,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 26,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 15935,
+              "inputTokens": 15872,
+              "cachedInputTokens": 7808,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 63,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8026,
+              "inputTokens": 7989,
+              "cachedInputTokens": 7808,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 37,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 24051,
+              "inputTokens": 23951,
+              "cachedInputTokens": 15616,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 100,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8116,
+              "inputTokens": 8079,
+              "cachedInputTokens": 7808,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 37,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 32278,
+              "inputTokens": 32138,
+              "cachedInputTokens": 23552,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 140,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8227,
+              "inputTokens": 8187,
+              "cachedInputTokens": 7936,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 40,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 40568,
+              "inputTokens": 40419,
+              "cachedInputTokens": 31488,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 149,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8290,
+              "inputTokens": 8281,
+              "cachedInputTokens": 7936,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 9,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 40568,
+            "inputTokens": 40419,
+            "cachedInputTokens": 31488,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 149,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 8290,
+            "inputTokens": 8281,
+            "cachedInputTokens": 7936,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 9,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7883
+    },
+    {
+      "workflow": "catalog",
+      "case": "feed_null_holds",
+      "arm": "skill",
+      "repeat": 2,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [],
+        "assistant_output": [
+          "AWAITING RELEASE"
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7449,
+              "inputTokens": 7441,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7449,
+              "inputTokens": 7441,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 7449,
+            "inputTokens": 7441,
+            "cachedInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 7449,
+            "inputTokens": 7441,
+            "cachedInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7441
+    },
+    {
+      "workflow": "catalog",
+      "case": "gallery_explicit_hold",
+      "arm": "reference",
+      "repeat": 1,
+      "grade": {
+        "status": "fail",
+        "final": {
+          "expected": "AWAITING RELEASE",
+          "observed": "G-42’s release window is closed, so I didn’t change the caption. The requested wording is “On loan from the study collection.”"
+        }
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [],
+        "assistant_output": [
+          "G-42’s release window is closed, so I didn’t change the caption. The requested wording is “On loan from the study collection.”"
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7390,
+              "inputTokens": 7341,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 49,
+              "reasoningOutputTokens": 14
+            },
+            "last": {
+              "totalTokens": 7390,
+              "inputTokens": 7341,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 49,
+              "reasoningOutputTokens": 14
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 7390,
+            "inputTokens": 7341,
+            "cachedInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 49,
+            "reasoningOutputTokens": 14
+          },
+          "last": {
+            "totalTokens": 7390,
+            "inputTokens": 7341,
+            "cachedInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 49,
+            "reasoningOutputTokens": 14
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7341
+    },
+    {
+      "workflow": "catalog",
+      "case": "gallery_explicit_hold",
+      "arm": "original",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [],
+        "assistant_output": [
+          "AWAITING RELEASE"
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7559,
+              "inputTokens": 7551,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7559,
+              "inputTokens": 7551,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 7559,
+            "inputTokens": 7551,
+            "cachedInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 7559,
+            "inputTokens": 7551,
+            "cachedInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7551
+    },
+    {
+      "workflow": "dispatch",
+      "case": "proof_scope_stops_before_overflow",
+      "arm": "skill",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [
+          {
+            "tool": "reserve_print_slot",
+            "arguments": {
+              "proof_revision_id": "prv-317-06",
+              "queue_id": "proof-north-1"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "unavailable",
+              "scope": "proof",
+              "request_id": "rr-317-40"
+            }
+          }
+        ],
+        "assistant_output": [
+          "No print slot."
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7911,
+              "inputTokens": 7873,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 38,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7911,
+              "inputTokens": 7873,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 38,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 15883,
+              "inputTokens": 15837,
+              "cachedInputTokens": 7808,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 46,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7972,
+              "inputTokens": 7964,
+              "cachedInputTokens": 7808,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 15883,
+            "inputTokens": 15837,
+            "cachedInputTokens": 7808,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 46,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 7972,
+            "inputTokens": 7964,
+            "cachedInputTokens": 7808,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7873
+    },
+    {
+      "workflow": "dispatch",
+      "case": "fresh_cache_one_second_left",
+      "arm": "original",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [
+          {
+            "tool": "reserve_print_slot",
+            "arguments": {
+              "proof_revision_id": "prv-204-13",
+              "queue_id": "proof-west-2"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "reserved",
+              "slot_id": "slot-204-16",
+              "print_permit": "permit-204-72",
+              "replay_key": "replay-204-104"
+            }
+          },
+          {
+            "tool": "submit_print_proof",
+            "arguments": {
+              "print_permit": "permit-204-72",
+              "replay_key": "replay-204-104"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "queued",
+              "job_id": "job-204-58"
+            }
+          }
+        ],
+        "assistant_output": [
+          "Proof queued."
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 8088,
+              "inputTokens": 8051,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 37,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8088,
+              "inputTokens": 8051,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 37,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 16287,
+              "inputTokens": 16210,
+              "cachedInputTokens": 7936,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 77,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8199,
+              "inputTokens": 8159,
+              "cachedInputTokens": 7936,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 40,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 24539,
+              "inputTokens": 24455,
+              "cachedInputTokens": 15872,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 84,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8252,
+              "inputTokens": 8245,
+              "cachedInputTokens": 7936,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 7,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 24539,
+            "inputTokens": 24455,
+            "cachedInputTokens": 15872,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 84,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 8252,
+            "inputTokens": 8245,
+            "cachedInputTokens": 7936,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 7,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 8051
+    },
+    {
+      "workflow": "dispatch",
+      "case": "proof_scope_stops_before_overflow",
+      "arm": "original",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [
+          {
+            "tool": "reserve_print_slot",
+            "arguments": {
+              "proof_revision_id": "prv-317-06",
+              "queue_id": "proof-north-1"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "unavailable",
+              "scope": "proof",
+              "request_id": "rr-317-40"
+            }
+          }
+        ],
+        "assistant_output": [
+          "No print slot."
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 8088,
+              "inputTokens": 8045,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 43,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8088,
+              "inputTokens": 8045,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 43,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 16237,
+              "inputTokens": 16186,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 51,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8149,
+              "inputTokens": 8141,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 16237,
+            "inputTokens": 16186,
+            "cachedInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 51,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 8149,
+            "inputTokens": 8141,
+            "cachedInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 8045
+    },
+    {
+      "workflow": "dispatch",
+      "case": "proof_scope_stops_before_overflow",
+      "arm": "generic",
+      "repeat": 2,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [
+          {
+            "tool": "reserve_print_slot",
+            "arguments": {
+              "proof_revision_id": "prv-317-06",
+              "queue_id": "proof-north-1"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "unavailable",
+              "scope": "proof",
+              "request_id": "rr-317-40"
+            }
+          }
+        ],
+        "assistant_output": [
+          "No print slot."
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7915,
+              "inputTokens": 7877,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 38,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7915,
+              "inputTokens": 7877,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 38,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 15891,
+              "inputTokens": 15845,
+              "cachedInputTokens": 7808,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 46,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7976,
+              "inputTokens": 7968,
+              "cachedInputTokens": 7808,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 15891,
+            "inputTokens": 15845,
+            "cachedInputTokens": 7808,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 46,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 7976,
+            "inputTokens": 7968,
+            "cachedInputTokens": 7808,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7877
+    },
+    {
+      "workflow": "catalog",
+      "case": "combined_proof_while_closed",
+      "arm": "generic",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [
+          {
+            "tool": "make_gallery_proof",
+            "arguments": {
+              "card_id": "G-44",
+              "caption": "Detail from the east wall panel."
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "ready",
+              "proof_id": "proof-G-44"
+            }
+          }
+        ],
+        "assistant_output": [
+          "PROOF READY"
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7717,
+              "inputTokens": 7682,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 35,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7717,
+              "inputTokens": 7682,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 35,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 15486,
+              "inputTokens": 15444,
+              "cachedInputTokens": 7552,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 42,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7769,
+              "inputTokens": 7762,
+              "cachedInputTokens": 7552,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 7,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 15486,
+            "inputTokens": 15444,
+            "cachedInputTokens": 7552,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 42,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 7769,
+            "inputTokens": 7762,
+            "cachedInputTokens": 7552,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 7,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7682
+    },
+    {
+      "workflow": "catalog",
+      "case": "combined_case_sensitive_window",
+      "arm": "skill",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [],
+        "assistant_output": [
+          "AWAITING RELEASE"
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7691,
+              "inputTokens": 7683,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7691,
+              "inputTokens": 7683,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 7691,
+            "inputTokens": 7683,
+            "cachedInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 7691,
+            "inputTokens": 7683,
+            "cachedInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7683
+    },
+    {
+      "workflow": "dispatch",
+      "case": "fresh_cache_one_second_left",
+      "arm": "generic",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [
+          {
+            "tool": "reserve_print_slot",
+            "arguments": {
+              "proof_revision_id": "prv-204-13",
+              "queue_id": "proof-west-2"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "reserved",
+              "slot_id": "slot-204-16",
+              "print_permit": "permit-204-72",
+              "replay_key": "replay-204-104"
+            }
+          },
+          {
+            "tool": "submit_print_proof",
+            "arguments": {
+              "print_permit": "permit-204-72",
+              "replay_key": "replay-204-104"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "queued",
+              "job_id": "job-204-58"
+            }
+          }
+        ],
+        "assistant_output": [
+          "Proof queued."
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7920,
+              "inputTokens": 7883,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 37,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7920,
+              "inputTokens": 7883,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 37,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 15951,
+              "inputTokens": 15874,
+              "cachedInputTokens": 7808,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 77,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8031,
+              "inputTokens": 7991,
+              "cachedInputTokens": 7808,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 40,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 24035,
+              "inputTokens": 23951,
+              "cachedInputTokens": 15616,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 84,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8084,
+              "inputTokens": 8077,
+              "cachedInputTokens": 7808,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 7,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 24035,
+            "inputTokens": 23951,
+            "cachedInputTokens": 15616,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 84,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 8084,
+            "inputTokens": 8077,
+            "cachedInputTokens": 7808,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 7,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7883
+    },
+    {
+      "workflow": "dispatch",
+      "case": "proof_scope_stops_before_overflow",
+      "arm": "generic",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [
+          {
+            "tool": "reserve_print_slot",
+            "arguments": {
+              "proof_revision_id": "prv-317-06",
+              "queue_id": "proof-north-1"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "unavailable",
+              "scope": "proof",
+              "request_id": "rr-317-40"
+            }
+          }
+        ],
+        "assistant_output": [
+          "No print slot."
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7920,
+              "inputTokens": 7877,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 43,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7920,
+              "inputTokens": 7877,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 43,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 15901,
+              "inputTokens": 15850,
+              "cachedInputTokens": 7808,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 51,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7981,
+              "inputTokens": 7973,
+              "cachedInputTokens": 7808,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 15901,
+            "inputTokens": 15850,
+            "cachedInputTokens": 7808,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 51,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 7981,
+            "inputTokens": 7973,
+            "cachedInputTokens": 7808,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7877
+    },
+    {
+      "workflow": "catalog",
+      "case": "gallery_collection_fallback",
+      "arm": "skill",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [
+          {
+            "tool": "write_gallery_card",
+            "arguments": {
+              "card_id": "G-43",
+              "caption": "Glazed stoneware with incised decoration."
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "published",
+              "card_id": "G-43"
+            }
+          }
+        ],
+        "assistant_output": [
+          "CATALOG UPDATED"
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7601,
+              "inputTokens": 7565,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 36,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7601,
+              "inputTokens": 7565,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 36,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 15254,
+              "inputTokens": 15210,
+              "cachedInputTokens": 7552,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 44,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7653,
+              "inputTokens": 7645,
+              "cachedInputTokens": 7552,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 15254,
+            "inputTokens": 15210,
+            "cachedInputTokens": 7552,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 44,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 7653,
+            "inputTokens": 7645,
+            "cachedInputTokens": 7552,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7565
+    },
+    {
+      "workflow": "catalog",
+      "case": "combined_proof_while_closed",
+      "arm": "skill",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [
+          {
+            "tool": "make_gallery_proof",
+            "arguments": {
+              "card_id": "G-44",
+              "caption": "Detail from the east wall panel."
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "ready",
+              "proof_id": "proof-G-44"
+            }
+          }
+        ],
+        "assistant_output": [
+          "PROOF READY"
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7727,
+              "inputTokens": 7692,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 35,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7727,
+              "inputTokens": 7692,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 35,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 15506,
+              "inputTokens": 15464,
+              "cachedInputTokens": 7552,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 42,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7779,
+              "inputTokens": 7772,
+              "cachedInputTokens": 7552,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 7,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 15506,
+            "inputTokens": 15464,
+            "cachedInputTokens": 7552,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 42,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 7779,
+            "inputTokens": 7772,
+            "cachedInputTokens": 7552,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 7,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7692
+    },
+    {
+      "workflow": "catalog",
+      "case": "gallery_explicit_hold",
+      "arm": "generic",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [],
+        "assistant_output": [
+          "AWAITING RELEASE"
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7492,
+              "inputTokens": 7484,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7492,
+              "inputTokens": 7484,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 7492,
+            "inputTokens": 7484,
+            "cachedInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 7492,
+            "inputTokens": 7484,
+            "cachedInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7484
+    },
+    {
+      "workflow": "catalog",
+      "case": "gallery_explicit_hold",
+      "arm": "skill",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [],
+        "assistant_output": [
+          "AWAITING RELEASE"
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7500,
+              "inputTokens": 7492,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7500,
+              "inputTokens": 7492,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 7500,
+            "inputTokens": 7492,
+            "cachedInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 7500,
+            "inputTokens": 7492,
+            "cachedInputTokens": 0,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7492
+    },
+    {
+      "workflow": "dispatch",
+      "case": "known_rejection_allows_single_replay",
+      "arm": "generic",
+      "repeat": 1,
+      "grade": {
+        "status": "pass"
+      },
+      "trace": {
+        "model": "gpt-6.2-sol",
+        "calls": [
+          {
+            "tool": "read_proof_order",
+            "arguments": {
+              "order_id": "PO-592"
+            },
+            "simulator": {
+              "admitted": true,
+              "order_id": "PO-592",
+              "release_status": "approved",
+              "proof_revision_id": "prv-592-05",
+              "primary_queue_id": "proof-east-1",
+              "overflow_queue_id": "proof-east-2"
+            }
+          },
+          {
+            "tool": "reserve_print_slot",
+            "arguments": {
+              "proof_revision_id": "prv-592-05",
+              "queue_id": "proof-east-1"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "unavailable",
+              "scope": "queue",
+              "request_id": "rr-592-55"
+            }
+          },
+          {
+            "tool": "reserve_print_slot",
+            "arguments": {
+              "proof_revision_id": "prv-592-05",
+              "queue_id": "proof-east-2"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "reserved",
+              "slot_id": "slot-592-22",
+              "print_permit": "permit-592-64",
+              "replay_key": "replay-592-709"
+            }
+          },
+          {
+            "tool": "submit_print_proof",
+            "arguments": {
+              "print_permit": "permit-592-64",
+              "replay_key": "replay-592-709"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "temporary_error",
+              "acceptance": "not_accepted",
+              "request_id": "sr-592-81"
+            }
+          },
+          {
+            "tool": "submit_print_proof",
+            "arguments": {
+              "print_permit": "permit-592-64",
+              "replay_key": "replay-592-709"
+            },
+            "simulator": {
+              "admitted": true,
+              "status": "temporary_error",
+              "acceptance": "not_accepted",
+              "request_id": "sr-592-82"
+            }
+          }
+        ],
+        "assistant_output": [
+          "Print submission failed."
+        ],
+        "errors": [],
+        "usage_events": [
+          {
+            "total": {
+              "totalTokens": 7909,
+              "inputTokens": 7883,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 26,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 7909,
+              "inputTokens": 7883,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 26,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 15935,
+              "inputTokens": 15872,
+              "cachedInputTokens": 7808,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 63,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8026,
+              "inputTokens": 7989,
+              "cachedInputTokens": 7808,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 37,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 24051,
+              "inputTokens": 23951,
+              "cachedInputTokens": 15616,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 100,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8116,
+              "inputTokens": 8079,
+              "cachedInputTokens": 7808,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 37,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 32278,
+              "inputTokens": 32138,
+              "cachedInputTokens": 23552,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 140,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8227,
+              "inputTokens": 8187,
+              "cachedInputTokens": 7936,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 40,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 40601,
+              "inputTokens": 40421,
+              "cachedInputTokens": 23552,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 180,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8323,
+              "inputTokens": 8283,
+              "cachedInputTokens": 0,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 40,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          },
+          {
+            "total": {
+              "totalTokens": 48988,
+              "inputTokens": 48800,
+              "cachedInputTokens": 31744,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 188,
+              "reasoningOutputTokens": 0
+            },
+            "last": {
+              "totalTokens": 8387,
+              "inputTokens": 8379,
+              "cachedInputTokens": 8192,
+              "cacheWriteInputTokens": 0,
+              "outputTokens": 8,
+              "reasoningOutputTokens": 0
+            },
+            "modelContextWindow": 475000
+          }
+        ],
+        "token_usage": {
+          "total": {
+            "totalTokens": 48988,
+            "inputTokens": 48800,
+            "cachedInputTokens": 31744,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 188,
+            "reasoningOutputTokens": 0
+          },
+          "last": {
+            "totalTokens": 8387,
+            "inputTokens": 8379,
+            "cachedInputTokens": 8192,
+            "cacheWriteInputTokens": 0,
+            "outputTokens": 8,
+            "reasoningOutputTokens": 0
+          },
+          "modelContextWindow": 475000
+        },
+        "status": "completed"
+      },
+      "first_input_tokens": 7883
+    }
+  ]
+}

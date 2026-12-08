@@ -69,7 +69,7 @@ Each verified finding gives the triggering state, the observable failure, and so
 
 Use Prompt Compaction to shorten an agent’s system prompt and tool descriptions or to review a proposed instruction diff. Give it the instructions the model actually sees. Ask “Use Prompt Compaction to shorten these instructions and show a diff that preserves the approval and retry rules.”
 
-In Codex, select `prompt-compaction` in the skill picker. In Claude Code, use `/prompt-friction:prompt-compaction`. [Good and bad edits](plugins/prompt-friction/skills/prompt-compaction/references/examples.md)
+In Codex, select `prompt-compaction` in the skill picker. In Claude Code, use `/prompt-friction:prompt-compaction`. [Good and bad edits](plugins/prompt-friction/skills/prompt-compaction/references/examples.md) · [Compaction evals](evals/prompt-compaction/README.md)
 
 ## Evaluation
 

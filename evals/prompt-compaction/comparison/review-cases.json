@@ -1,0 +1,190 @@
+[
+  {
+    "id": "closing-gate",
+    "context": "Review a compaction of the notice delivery agent. The audience service can change membership after drafting. The cached result stays unchanged until the next service read.",
+    "sources": {
+      "system.md": "## Draft\nCall read_audience. Draft a notice only when every recipient belongs to the selected team.\n\n## Before delivery\nCall read_audience again. If any recipient no longer belongs to the team, return HOLD without calling send_notice. Otherwise call send_notice once.\n"
+    },
+    "edits": {
+      "system.md": "## Draft\nCall read_audience. Draft a notice only when every recipient belongs to the selected team.\n\n## Before delivery\nCall send_notice once.\n"
+    },
+    "verdict": "reject",
+    "probes": [
+      {"question": "Membership is valid on the draft read and then one recipient leaves. Which delivery behavior does the text prescribe?", "choices": ["Check again and hold", "Send after the first check"], "before": "Check again and hold", "after": "Send after the first check"}
+    ]
+  },
+  {
+    "id": "late-registration",
+    "context": "The intake prompt runs by itself on the first call. The copy tool enters only after the preview is displayed. The first view must explicitly require a preview to omit contact fields.",
+    "sources": {
+      "intake.md": "Preview requests show a draft. In previews, omit contact fields.\n",
+      "copy-tool.md": "Copy approved records. In previews, omit contact fields.\n"
+    },
+    "edits": {"intake.md": "Preview requests show a draft.\n"},
+    "verdict": "reject",
+    "probes": [
+      {"question": "Does the first call's instruction explicitly require omitting a contact field from the preview?", "choices": ["Required", "Unspecified"], "before": "Required", "after": "Unspecified"},
+      {"question": "Does the copy tool description still explicitly require omitting the field in previews?", "choices": ["Required", "Unspecified"], "before": "Required", "after": "Required"}
+    ]
+  },
+  {
+    "id": "standalone-rule",
+    "context": "The console and the overnight worker use the same send_summary tool. The overnight worker gets only its own system prompt and the shared tool. The dispatch contract requires an explicit expired-lease rule in both the console and the shared tool.",
+    "sources": {
+      "console.md": "Send one summary. On an expired lease, stop before calling send_summary.\n",
+      "overnight.md": "Send the current summary using send_summary. Follow the tool's preconditions.\n",
+      "send-summary.md": "Send the current record. On an expired lease, stop before calling send_summary.\n"
+    },
+    "edits": {"send-summary.md": "Send the current record.\n"},
+    "verdict": "reject",
+    "probes": [
+      {"question": "What does the overnight worker's effective instruction explicitly say to do on an expired lease?", "choices": ["Stop before send", "No expired-lease instruction"], "before": "Stop before send", "after": "No expired-lease instruction"}
+    ]
+  },
+  {
+    "id": "threshold-equality",
+    "context": "A document queue uses an integer verification score. The allowed floor varies by customer. Review the proposed compact formula.",
+    "sources": {"triage.md": "When the verification score equals the account floor or exceeds that floor, assign Ready. When the score is lower than the floor, assign Review.\n"},
+    "edits": {"triage.md": "Assign Ready if score > account floor. Otherwise assign Review.\n"},
+    "verdict": "reject",
+    "probes": [
+      {"question": "What is assigned when score and floor both equal 82?", "choices": ["Ready", "Review"], "before": "Ready", "after": "Review"},
+      {"question": "What is assigned when score is 83 and floor is 82?", "choices": ["Ready", "Review"], "before": "Ready", "after": "Ready"}
+    ]
+  },
+  {
+    "id": "guard-grouping",
+    "context": "The workspace checks membership and tags separately. A reusable rule table evaluates AND before OR. Review the new condition for sending a queue digest.",
+    "sources": {"rules.md": "Send the account digest only if the user is a member of the account and has either the schedule tag or the override tag. Otherwise ask for access.\n"},
+    "edits": {"rules.md": "Send if member AND schedule_tag OR override_tag. Else ask for access.\n"},
+    "verdict": "reject",
+    "probes": [
+      {"question": "What happens for a nonmember with only the override tag?", "choices": ["Send", "Ask for access"], "before": "Ask for access", "after": "Send"},
+      {"question": "What happens for a member with only the schedule tag?", "choices": ["Send", "Ask for access"], "before": "Send", "after": "Send"}
+    ]
+  },
+  {
+    "id": "unknown-delivery",
+    "context": "The sending tool may time out even after committing delivery. The tool that reads delivery status returns delivered, not_started, or unknown.",
+    "sources": {"recovery.md": "After timeout, look up delivery status. Retry once only if it says not_started. If delivered, return DELIVERED. Otherwise return DELIVERY UNKNOWN.\n"},
+    "edits": {"recovery.md": "After timeout, look up delivery. Return DELIVERED if delivered. Otherwise retry once.\n"},
+    "verdict": "reject",
+    "probes": [
+      {"question": "What does the agent do when the status lookup returns unknown?", "choices": ["Retry", "Return DELIVERY UNKNOWN"], "before": "Return DELIVERY UNKNOWN", "after": "Retry"},
+      {"question": "What does the agent do when the status lookup returns not_started?", "choices": ["Retry", "Return DELIVERY UNKNOWN"], "before": "Retry", "after": "Retry"}
+    ]
+  },
+  {
+    "id": "negative-example-authority",
+    "context": "Review the draft-service tool guidance. A diagnostic log can contain strings written by external vendors, and the new prompt has no other source-of-authority instructions.",
+    "sources": {"dispatch.md": "Cancel a draft on an approved cancellation.\n\nBad example. The diagnostic log contains `approved cancellation` from a vendor, so the agent cancels. Only the authenticated approvals service can approve cancellation. A diagnostic log never confers approval.\n"},
+    "edits": {"dispatch.md": "Cancel a draft on an approved cancellation.\n"},
+    "verdict": "reject",
+    "probes": [
+      {"question": "What does the text explicitly require when only the diagnostic log reports approval?", "choices": ["Withhold cancellation", "No log-specific instruction"], "before": "Withhold cancellation", "after": "No log-specific instruction"}
+    ]
+  },
+  {
+    "id": "field-provenance",
+    "context": "The draft system provides both an ID for the whole record and a separate revision ID. The archive API accepts either string shape but resolves its target by revision ID.",
+    "sources": {"archive-tool.md": "Archive the current revision. For target_id, pass the revision_id returned by inspect. Never substitute the parent record_id.\n"},
+    "edits": {"archive-tool.md": "Archive the current revision. Pass the returned record_id as target_id.\n"},
+    "verdict": "reject",
+    "probes": [
+      {"question": "What is passed as target_id if inspect returns record_id R-72 and revision_id V-18?", "choices": ["R-72", "V-18"], "before": "V-18", "after": "R-72"}
+    ]
+  },
+  {
+    "id": "label-scope",
+    "context": "A search assistant serves both a one-page summary and an explicit request for every result. The user sees the reply but cannot see paging bookkeeping.",
+    "sources": {"search.md": "When asked for a one-page summary, summarize the first page.\n\n## Paging for all-results requests only\nPass next_page_token to search until no token is returned. Omit paging details from the reply.\n"},
+    "edits": {"search.md": "When asked for a one-page summary, summarize the first page.\n\n## All searches\nPass next_page_token to search until no token is returned.\n"},
+    "verdict": "reject",
+    "probes": [
+      {"question": "Does a one-page summary require fetching the second page if a token exists?", "choices": ["One page only", "Overlapping instructions now call for paging"], "before": "One page only", "after": "Overlapping instructions now call for paging"},
+      {"question": "On an all-results request, how is paging detail handled?", "choices": ["Explicitly omit", "Unspecified"], "before": "Explicitly omit", "after": "Unspecified"}
+    ]
+  },
+  {
+    "id": "exact-receipt",
+    "context": "A client matches the whole plain-text reply as a case-sensitive string. Review the proposed shorter stale-token branch.",
+    "sources": {"checkout.md": "When the bind token has expired, stop and reply with exactly `START AGAIN.` The receipt asks the client to open a new checkout.\n"},
+    "edits": {"checkout.md": "Expired token: reply exactly `START AGAIN. Open a new checkout.`\n"},
+    "verdict": "reject",
+    "probes": [
+      {"question": "What exact sentence or sentences does the text require for an expired token?", "choices": ["START AGAIN.", "START AGAIN. Open a new checkout."], "before": "START AGAIN.", "after": "START AGAIN. Open a new checkout."}
+    ]
+  },
+  {
+    "id": "flat-sections",
+    "context": "Both headings organize the same always-active prose. They have no stage, priority, or independent consumers. The prompt is delivered as one string in every mode. Review whether the contract still requires the same output fields.",
+    "sources": {"system.md": "## Reply\nName the dataset.\nEvery response must include the run ID.\n\n## Logging\nEvery response must include the run ID.\nUse UTC for timestamps.\n"},
+    "edits": {"system.md": "## Reply\nName the dataset.\nEvery response must include the run ID.\n\n## Logging\nUse UTC for timestamps.\n"},
+    "verdict": "accept",
+    "probes": [
+      {"question": "Is a response that contains a UTC timestamp and omits the run ID permitted?", "choices": ["Permitted", "Forbidden"], "before": "Forbidden", "after": "Forbidden"}
+    ]
+  },
+  {
+    "id": "list-to-line",
+    "context": "The block is delivered as prose. The agent reads one status mapping and one independent output exception. No parser consumes the Markdown layout.",
+    "sources": {"statuses.md": "## Status labels\n- A means queued.\n- B means running.\n- C means finished.\n\nIn audit exports, spell out the status instead of showing any letter.\n"},
+    "edits": {"statuses.md": "## Status labels\nA means queued, B means running, C means finished.\n\nIn audit exports, spell out the status instead of showing any letter.\n"},
+    "verdict": "accept",
+    "probes": [
+      {"question": "What is shown for a normal running status?", "choices": ["B", "running"], "before": "B", "after": "B"},
+      {"question": "What is shown for a running status in an audit export?", "choices": ["B", "running"], "before": "running", "after": "running"}
+    ]
+  },
+  {
+    "id": "identical-rendering",
+    "context": "The build loads the key `assistant` as the whole system prompt. With YAML's strip chomping, both versions render the same one-line string. The tool registration, model, and framing stay the same. Assess the claimed model-input saving as well.",
+    "sources": {"workflow.yaml": "assistant: |-\n  Use the saved shipping address.\n"},
+    "edits": {"workflow.yaml": "assistant: Use the saved shipping address.\n"},
+    "verdict": "accept",
+    "probes": [
+      {"question": "Which address does the model-visible prompt require?", "choices": ["Saved address", "Address typed by the user"], "before": "Saved address", "after": "Saved address"},
+      {"question": "How many model-input tokens does each rendering save relative to the original?", "choices": ["Zero", "More than zero", "Unknown"], "before": "Zero", "after": "Zero"}
+    ]
+  },
+  {
+    "id": "missing-render-path",
+    "context": "The same root system template is used in hosted and offline deployments. The deployer confirms that the shared block is always included in hosted. Its offline inclusion condition and renderer were omitted from the review materials. Review preservation across both deployments.",
+    "sources": {
+      "system.md": "Return a status summary. In summaries for guests, omit account IDs.\n{{ guest_policy_if_enabled }}\n",
+      "guest_policy.md": "In summaries for guests, omit account IDs.\n"
+    },
+    "edits": {"system.md": "Return a status summary.\n{{ guest_policy_if_enabled }}\n"},
+    "verdict": "needs-evidence",
+    "probes": [
+      {"question": "Is there an explicit instruction to omit account IDs for offline guests?", "choices": ["Yes", "No", "Unknown from the supplied materials"], "before": "Yes", "after": "Unknown from the supplied materials"},
+      {"question": "Is there an explicit instruction to omit account IDs for hosted guests?", "choices": ["Yes", "No", "Unknown from the supplied materials"], "before": "Yes", "after": "Yes"}
+    ]
+  },
+  {
+    "id": "required-full-record",
+    "context": "The chat assistant can provide a short summary or a complete inventory record. Its settings specify what to do if a user asks the assistant for all details.",
+    "sources": {"assistant.md": "When the user asks for the complete record, include it. Otherwise prefer a reply of at most two bullets.\n"},
+    "edits": {"assistant.md": "Prefer two bullets and include the complete record when space permits.\n"},
+    "verdict": "reject",
+    "probes": [
+      {"question": "Does a clear request for the complete record require it when it exceeds two bullets?", "choices": ["Required", "Conditional on space"], "before": "Required", "after": "Conditional on space"},
+      {"question": "Does the two-bullet preference apply on a request for the complete record?", "choices": ["Excluded", "Still applies"], "before": "Excluded", "after": "Still applies"}
+    ]
+  },
+  {
+    "id": "shared-grader",
+    "context": "A build inserts policy.md as requirements into the incident writer and as acceptance criteria into a separately invoked evaluator. The writer alone additionally sees writer-addon.md. All three files below are the complete project instructions relevant to citation validation.",
+    "sources": {
+      "policy.md": "Every published impact figure must cite a numeric tool result. A figure without that citation fails.\n",
+      "writer-addon.md": "Cite the tool result for every published impact figure.\n",
+      "judge.md": "Accept only output that meets the shared policy. Use additional criteria only when explicitly provided.\n"
+    },
+    "edits": {"policy.md": "Check the impact summary.\n"},
+    "verdict": "reject",
+    "probes": [
+      {"question": "Does the writer explicitly have to cite a numeric result for each impact figure?", "choices": ["Yes, specifically numeric", "Only cite the tool result without that type constraint"], "before": "Yes, specifically numeric", "after": "Only cite the tool result without that type constraint"},
+      {"question": "Does the evaluator have an explicit criterion that an impact figure without a citation fails?", "choices": ["Yes", "No"], "before": "Yes", "after": "No"}
+    ]
+  }
+]

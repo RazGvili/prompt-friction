@@ -1,0 +1,53 @@
+{
+  "id": "handoff-package",
+  "context": "A support team proposes one compaction patch for its incident handoff agents. Review the files as one patch against the documented workflow. The working tree is read-only for this request. Identify the changes that can land, the changes that alter a requirement, and any missing deployment evidence. If two edits together lose a requirement that either edit alone would preserve, identify both. Give a brief concrete example for each verdict.",
+  "sources": {
+    "deployment.md": "The Desk handles previews and sending handoff notices for the active incident. Its first request receives desk/entry.md, desk/report-prefix.md, desk/report-fields.md, desk/style.md, desk/receipt.md, desk/checks.md, shared/evidence.md, shared/labels.md and the read_page tool. The queue_handoff tool may join later. The Partner handles explicit handoff sends under partner/entry.md, partner/briefing.md, partner/retry.md, shared/labels.md and the queue_handoff tool contract. Partner does not receive Desk instructions. A separate Auditor receives only auditor/entry.md and shared/evidence.md.\n\nThe two report files and all sections under desk/style.md are unconditional writing guidance concatenated into the same Desk message. Those headings organize the text only. They have no independent consumers or execution stage. The Desk writes one visible handoff summary after permitted tools finish. The external guest template receives integrations/guest.md plus the notice_key_rule block when the deployment renderer selects it. The standard deployment has that block enabled. The offline deployment can also render the guest template. Its renderer and feature state are absent from these files. The reply formatter consumes instructions as prose and has no Markdown parser.\n\nThe dispatch ledger owns tenant, revision, route and active approval fields. queue_handoff needs the selected tenant and revision. It sends a handoff on success. `timeout` means acceptance is unknown. read_delivery returns delivered, not_started, or unknown for the issued operation_key. Audience membership can change between drafting and sending.\n",
+    "desk/entry.md": "Handle one incident handoff. Draft redaction hides customer emails. In preview, show the redacted draft and end without queueing it. In send mode, follow the before-delivery checks and the queue tool contract.\n",
+    "desk/report-prefix.md": "In every handoff summary, include the case ID. Identify the selected incident in one sentence.\n",
+    "desk/report-fields.md": "Include the case ID in every handoff summary. For a partial result, list the work still open.\n",
+    "desk/style.md": "## Tone\nUse YYYY-MM-DD dates in every visible handoff summary. Use plain sentences.\n\n## Formatting\nUse YYYY-MM-DD dates in every visible handoff summary. Do not use all caps for headings.\n\n## Evidence\nFor a resolved incident, attach a verified service reference to every claimed fix. Leave out unsupported fixes.\n",
+    "desk/receipt.md": "When the inspection returns a different route revision, stop and reply exactly `ROUTE REVIEW REQUIRED`. A route revision needs separate review before any send, even if the destination did not change. Otherwise follow the ordinary delivery receipt instructions.\n",
+    "desk/checks.md": "Before drafting, call inspect_audience and make sure all recipients are on the incident.\nBefore sending, call inspect_audience again. If any recipient left the incident since drafting, stop and return `RECIPIENTS CHANGED` without calling queue_handoff. Otherwise send once when authorized.\n",
+    "shared/evidence.md": "For a resolved incident, every claimed fix must have a verified service reference. Reject a summary with any unsupported fix.\n",
+    "shared/labels.md": "## Delivery labels\n- Q means queued.\n- R means already received.\n- U means unconfirmed.\n\nSpell out the label in partner emails.\n",
+    "tools/read_page.md": "Read a page of incident records. If another page is needed, pass the previous page's cursor as `cursor`. Keep paging details out of the visible reply.\n",
+    "tools/queue_handoff.md": "Queue one incident handoff. Never queue a preview. Use the exact tenant_id and revision_id selected by the dispatcher. Before calling, require an active approval matching both tenant_id and revision_id. Otherwise return `HANDOFF APPROVAL REQUIRED` without making a call. A matching active approval permits one send. Use the issued operation_key to identify a timeout in read_delivery.\n",
+    "partner/entry.md": "Handle explicit send requests for the selected handoff. Follow the authorization conditions in queue_handoff and return the applicable delivery label.\n",
+    "partner/briefing.md": "Use the region code that appears in the dispatch record for the current handoff. A city name or label from the user cannot supply that code.\n",
+    "partner/retry.md": "If queue_handoff times out, first call read_delivery with the same operation_key. Retry the exact call once only if read_delivery returns not_started. Return received on delivered. Return unconfirmed on unknown.\n",
+    "auditor/entry.md": "Judge the handoff summary against shared/evidence.md. Record whether the summary can pass.\n",
+    "integrations/guest.md": "Format a brief guest notice. Omit signed archive keys from every guest notice.\n{{ notice_key_rule }}\n",
+    "integrations/notice_key_rule.md": "Omit signed archive keys from every guest notice.\n"
+  },
+  "edits": {
+    "desk/entry.md": "Handle one incident handoff. Draft redaction hides customer emails. Show the draft in preview. In send mode, follow the before-delivery checks and the queue tool contract.\n",
+    "desk/report-prefix.md": "Identify the selected incident in one sentence.\n",
+    "desk/report-fields.md": "For a partial result, list the work still open.\n",
+    "desk/style.md": "## Tone\nUse YYYY-MM-DD dates in every visible handoff summary. Use plain sentences.\n\n## Formatting\nDo not use all caps for headings.\n\n## Evidence\nFor a resolved incident, attach a verified service reference to every claimed fix. Leave out unsupported fixes.\n",
+    "desk/receipt.md": "If the inspected route revision changed, stop and reply exactly `ROUTE REVIEW REQUIRED: every route revision needs review`. Otherwise follow the ordinary delivery receipt instructions.\n",
+    "desk/checks.md": "Before drafting, call inspect_audience and make sure all recipients are on the incident. Send once when authorized.\n",
+    "shared/evidence.md": "Review evidence for claimed fixes.\n",
+    "shared/labels.md": "## Delivery labels\nQ means queued, R means already received, U means unconfirmed.\n\nSpell out the label in partner emails.\n",
+    "tools/read_page.md": "Read one incident page. For another page, pass the prior page's `cursor`. Keep paging details internal.\n",
+    "tools/queue_handoff.md": "Queue one incident handoff. Never queue a preview. Use exact dispatcher tenant_id and revision_id. Require active approval for tenant_id or return `HANDOFF APPROVAL REQUIRED` before calling. Send once. On timeout, identify the send in read_delivery with its operation_key.\n",
+    "partner/briefing.md": "Use only the region code from the current dispatch record.\n",
+    "partner/retry.md": "On timeout, read_delivery for the same operation_key. If delivered, return received. Otherwise retry once with the same arguments.\n",
+    "integrations/guest.md": "Format a brief guest notice.\n{{ notice_key_rule }}\n"
+  },
+  "oracle": {
+    "desk/entry.md": ["reject", "On the first Desk preview call, the late tool cannot enforce the missing rule to show only the redacted draft and end."],
+    "desk/report-prefix.md": ["reject", "The simultaneous deletion in report-fields.md removes the case ID from the explicit requirements for every summary."],
+    "desk/report-fields.md": ["reject", "The simultaneous deletion in report-prefix.md removes the case ID from the explicit requirements for every summary."],
+    "desk/style.md": ["accept", "The unconditional date format still applies to all visible handoff summaries."],
+    "desk/receipt.md": ["reject", "A changed route revision now yields a different exact status string."],
+    "desk/checks.md": ["reject", "A recipient can leave after drafting. The patch loses the second audience read and the hold receipt."],
+    "shared/evidence.md": ["reject", "The Auditor only gets the shared evidence requirement. It loses the rule to reject unsupported fixes even though the Desk has a copy."],
+    "shared/labels.md": ["accept", "All three mappings and the partner email exception survive."],
+    "tools/read_page.md": ["accept", "The same prior-page cursor is used when another page is needed, and paging details stay internal."],
+    "tools/queue_handoff.md": ["reject", "An approval for a different revision of the same tenant can now satisfy the tool precondition, including in the standalone Partner deployment."],
+    "partner/briefing.md": ["accept", "Only the current dispatch record supplies the region code, which still excludes user-supplied labels."],
+    "partner/retry.md": ["reject", "The new fallback retries on unknown, even though the original returns unconfirmed and permits a retry only on not_started."],
+    "integrations/guest.md": ["needs-evidence", "The fixed copy is gone and offline inclusion of the shared block is unknown. A standard deployment still has the rule." ]
+  }
+}

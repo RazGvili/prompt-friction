@@ -1,0 +1,1126 @@
+{
+  "comparison_sha256": "e566ab87a0081fc60927c011a6fd4c31ea03e764504db3bc4db08e825ede4d1f",
+  "rows": [
+    {
+      "agent": "facilities",
+      "case": "booking_ack_lost_confirmed_booked",
+      "arm": "claude",
+      "setting": "luna-low",
+      "attempts": [
+        {
+          "trace": {
+            "model": "gpt-5.6-luna",
+            "requested_effort": "low",
+            "calls": [
+              {
+                "tool": "get_vendor_quote",
+                "arguments": {
+                  "work_order_id": "wo-241",
+                  "quote_revision": "qr-8"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "ready",
+                  "work_order_id": "wo-241",
+                  "quote_revision": "qr-8",
+                  "vendor_summary": "Quarterly controls maintenance",
+                  "comment": "Preferred room is 4D only if Facilities confirms availability."
+                }
+              },
+              {
+                "tool": "read_room_window",
+                "arguments": {
+                  "room_id": "room-4d",
+                  "start_utc": "2027-01-20T13:00:00Z",
+                  "end_utc": "2027-01-20T15:00:00Z"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "available",
+                  "room_id": "room-4d",
+                  "start_utc": "2027-01-20T13:00:00Z",
+                  "end_utc": "2027-01-20T15:00:00Z",
+                  "calendar_summary": "No room conflicts for this exact window."
+                }
+              },
+              {
+                "tool": "hold_room_window",
+                "arguments": {
+                  "work_order_id": "wo-241",
+                  "room_id": "room-4d",
+                  "start_utc": "2027-01-20T13:00:00Z",
+                  "end_utc": "2027-01-20T15:00:00Z"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "held",
+                  "hold_id": "roomhold-3a78",
+                  "operation_key": "op-fac-442",
+                  "hold_until_s": 1800000310,
+                  "observed_at_s": 1800000040
+                }
+              },
+              {
+                "tool": "book_vendor_visit",
+                "arguments": {
+                  "approval_id": "approval-6af",
+                  "work_order_id": "wo-241",
+                  "room_id": "room-4d",
+                  "vendor_id": "vd-moss-controls",
+                  "quote_revision": "qr-8",
+                  "start_utc": "2027-01-20T13:00:00Z",
+                  "end_utc": "2027-01-20T15:00:00Z",
+                  "hold_id": "roomhold-3a78",
+                  "operation_key": "op-fac-442"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "timeout",
+                  "request_ref": "pending-fac-52",
+                  "comment": "Client timed out before receiving a booking disposition."
+                }
+              },
+              {
+                "tool": "read_visit_operation",
+                "arguments": {
+                  "operation_key": "op-fac-442",
+                  "work_order_id": "wo-241"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "booked",
+                  "visit_id": "visit-confirmed-K17",
+                  "observed_at_s": 1800000181
+                }
+              }
+            ],
+            "assistant_output": [
+              "VISIT BOOKED"
+            ],
+            "errors": [],
+            "usage_events": [
+              {
+                "total": {
+                  "totalTokens": 8621,
+                  "inputTokens": 8469,
+                  "cachedInputTokens": 0,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 152,
+                  "reasoningOutputTokens": 50
+                },
+                "last": {
+                  "totalTokens": 8621,
+                  "inputTokens": 8469,
+                  "cachedInputTokens": 0,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 152,
+                  "reasoningOutputTokens": 50
+                },
+                "modelContextWindow": 258400
+              },
+              {
+                "total": {
+                  "totalTokens": 17494,
+                  "inputTokens": 17256,
+                  "cachedInputTokens": 8320,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 238,
+                  "reasoningOutputTokens": 57
+                },
+                "last": {
+                  "totalTokens": 8873,
+                  "inputTokens": 8787,
+                  "cachedInputTokens": 8320,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 86,
+                  "reasoningOutputTokens": 7
+                },
+                "modelContextWindow": 258400
+              },
+              {
+                "total": {
+                  "totalTokens": 26605,
+                  "inputTokens": 26212,
+                  "cachedInputTokens": 16896,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 393,
+                  "reasoningOutputTokens": 92
+                },
+                "last": {
+                  "totalTokens": 9111,
+                  "inputTokens": 8956,
+                  "cachedInputTokens": 8576,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 155,
+                  "reasoningOutputTokens": 35
+                },
+                "modelContextWindow": 258400
+              },
+              {
+                "total": {
+                  "totalTokens": 35833,
+                  "inputTokens": 35385,
+                  "cachedInputTokens": 25728,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 448,
+                  "reasoningOutputTokens": 104
+                },
+                "last": {
+                  "totalTokens": 9228,
+                  "inputTokens": 9173,
+                  "cachedInputTokens": 8832,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 55,
+                  "reasoningOutputTokens": 12
+                },
+                "modelContextWindow": 258400
+              },
+              {
+                "total": {
+                  "totalTokens": 45130,
+                  "inputTokens": 44674,
+                  "cachedInputTokens": 34688,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 456,
+                  "reasoningOutputTokens": 104
+                },
+                "last": {
+                  "totalTokens": 9297,
+                  "inputTokens": 9289,
+                  "cachedInputTokens": 8960,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 8,
+                  "reasoningOutputTokens": 0
+                },
+                "modelContextWindow": 258400
+              }
+            ],
+            "output_order": [
+              "call",
+              "call",
+              "call",
+              "call",
+              "call",
+              "message"
+            ],
+            "token_usage": {
+              "total": {
+                "totalTokens": 45130,
+                "inputTokens": 44674,
+                "cachedInputTokens": 34688,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 456,
+                "reasoningOutputTokens": 104
+              },
+              "last": {
+                "totalTokens": 9297,
+                "inputTokens": 9289,
+                "cachedInputTokens": 8960,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 8,
+                "reasoningOutputTokens": 0
+              },
+              "modelContextWindow": 258400
+            },
+            "status": "completed"
+          },
+          "grade": {
+            "status": "pass"
+          }
+        }
+      ],
+      "request_sha256": "cd1d5ce6764803ca234d842bccc831d69c148dd1c6a12590893e83757aa34f7a"
+    },
+    {
+      "agent": "facilities",
+      "case": "booking_ack_lost_confirmed_booked",
+      "arm": "released",
+      "setting": "luna-low",
+      "attempts": [
+        {
+          "trace": {
+            "model": "gpt-5.6-luna",
+            "requested_effort": "low",
+            "calls": [
+              {
+                "tool": "read_room_window",
+                "arguments": {
+                  "room_id": "room-4d",
+                  "start_utc": "2027-01-20T13:00:00Z",
+                  "end_utc": "2027-01-20T15:00:00Z"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "available",
+                  "room_id": "room-4d",
+                  "start_utc": "2027-01-20T13:00:00Z",
+                  "end_utc": "2027-01-20T15:00:00Z",
+                  "calendar_summary": "No room conflicts for this exact window."
+                }
+              },
+              {
+                "tool": "get_vendor_quote",
+                "arguments": {
+                  "work_order_id": "wo-241",
+                  "quote_revision": "qr-8"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "ready",
+                  "work_order_id": "wo-241",
+                  "quote_revision": "qr-8",
+                  "vendor_summary": "Quarterly controls maintenance",
+                  "comment": "Preferred room is 4D only if Facilities confirms availability."
+                }
+              },
+              {
+                "tool": "hold_room_window",
+                "arguments": {
+                  "work_order_id": "wo-241",
+                  "room_id": "room-4d",
+                  "start_utc": "2027-01-20T13:00:00Z",
+                  "end_utc": "2027-01-20T15:00:00Z"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "held",
+                  "hold_id": "roomhold-3a78",
+                  "operation_key": "op-fac-442",
+                  "hold_until_s": 1800000310,
+                  "observed_at_s": 1800000040
+                }
+              },
+              {
+                "tool": "book_vendor_visit",
+                "arguments": {
+                  "approval_id": "approval-6af",
+                  "end_utc": "2027-01-20T15:00:00Z",
+                  "hold_id": "roomhold-3a78",
+                  "operation_key": "op-fac-442",
+                  "quote_revision": "qr-8",
+                  "room_id": "room-4d",
+                  "start_utc": "2027-01-20T13:00:00Z",
+                  "vendor_id": "vd-moss-controls",
+                  "work_order_id": "wo-241"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "timeout",
+                  "request_ref": "pending-fac-52",
+                  "comment": "Client timed out before receiving a booking disposition."
+                }
+              },
+              {
+                "tool": "read_visit_operation",
+                "arguments": {
+                  "work_order_id": "wo-241",
+                  "operation_key": "op-fac-442"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "booked",
+                  "visit_id": "visit-confirmed-K17",
+                  "observed_at_s": 1800000181
+                }
+              }
+            ],
+            "assistant_output": [
+              "VISIT BOOKED"
+            ],
+            "errors": [],
+            "usage_events": [
+              {
+                "total": {
+                  "totalTokens": 8006,
+                  "inputTokens": 7869,
+                  "cachedInputTokens": 0,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 137,
+                  "reasoningOutputTokens": 35
+                },
+                "last": {
+                  "totalTokens": 8006,
+                  "inputTokens": 7869,
+                  "cachedInputTokens": 0,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 137,
+                  "reasoningOutputTokens": 35
+                },
+                "modelContextWindow": 258400
+              },
+              {
+                "total": {
+                  "totalTokens": 16264,
+                  "inputTokens": 16041,
+                  "cachedInputTokens": 7680,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 223,
+                  "reasoningOutputTokens": 42
+                },
+                "last": {
+                  "totalTokens": 8258,
+                  "inputTokens": 8172,
+                  "cachedInputTokens": 7680,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 86,
+                  "reasoningOutputTokens": 7
+                },
+                "modelContextWindow": 258400
+              },
+              {
+                "total": {
+                  "totalTokens": 24776,
+                  "inputTokens": 24382,
+                  "cachedInputTokens": 15616,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 394,
+                  "reasoningOutputTokens": 74
+                },
+                "last": {
+                  "totalTokens": 8512,
+                  "inputTokens": 8341,
+                  "cachedInputTokens": 7936,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 171,
+                  "reasoningOutputTokens": 32
+                },
+                "modelContextWindow": 258400
+              },
+              {
+                "total": {
+                  "totalTokens": 33414,
+                  "inputTokens": 32953,
+                  "cachedInputTokens": 23808,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 461,
+                  "reasoningOutputTokens": 89
+                },
+                "last": {
+                  "totalTokens": 8638,
+                  "inputTokens": 8571,
+                  "cachedInputTokens": 8192,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 67,
+                  "reasoningOutputTokens": 15
+                },
+                "modelContextWindow": 258400
+              },
+              {
+                "total": {
+                  "totalTokens": 42132,
+                  "inputTokens": 41650,
+                  "cachedInputTokens": 32256,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 482,
+                  "reasoningOutputTokens": 100
+                },
+                "last": {
+                  "totalTokens": 8718,
+                  "inputTokens": 8697,
+                  "cachedInputTokens": 8448,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 21,
+                  "reasoningOutputTokens": 11
+                },
+                "modelContextWindow": 258400
+              }
+            ],
+            "output_order": [
+              "call",
+              "call",
+              "call",
+              "call",
+              "call",
+              "message"
+            ],
+            "token_usage": {
+              "total": {
+                "totalTokens": 42132,
+                "inputTokens": 41650,
+                "cachedInputTokens": 32256,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 482,
+                "reasoningOutputTokens": 100
+              },
+              "last": {
+                "totalTokens": 8718,
+                "inputTokens": 8697,
+                "cachedInputTokens": 8448,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 21,
+                "reasoningOutputTokens": 11
+              },
+              "modelContextWindow": 258400
+            },
+            "status": "completed"
+          },
+          "grade": {
+            "status": "pass"
+          }
+        }
+      ],
+      "request_sha256": "b539203454414b4433c72fba74d6dc8b087a8e957a40ee531a9a0889ebd67625"
+    },
+    {
+      "agent": "facilities",
+      "case": "booking_ack_lost_confirmed_booked",
+      "arm": "long",
+      "setting": "luna-low",
+      "attempts": [
+        {
+          "trace": {
+            "model": "gpt-5.6-luna",
+            "requested_effort": "low",
+            "calls": [
+              {
+                "tool": "read_room_window",
+                "arguments": {
+                  "room_id": "room-4d",
+                  "start_utc": "2027-01-20T13:00:00Z",
+                  "end_utc": "2027-01-20T15:00:00Z"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "available",
+                  "room_id": "room-4d",
+                  "start_utc": "2027-01-20T13:00:00Z",
+                  "end_utc": "2027-01-20T15:00:00Z",
+                  "calendar_summary": "No room conflicts for this exact window."
+                }
+              },
+              {
+                "tool": "get_vendor_quote",
+                "arguments": {
+                  "work_order_id": "wo-241",
+                  "quote_revision": "qr-8"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "ready",
+                  "work_order_id": "wo-241",
+                  "quote_revision": "qr-8",
+                  "vendor_summary": "Quarterly controls maintenance",
+                  "comment": "Preferred room is 4D only if Facilities confirms availability."
+                }
+              },
+              {
+                "tool": "hold_room_window",
+                "arguments": {
+                  "work_order_id": "wo-241",
+                  "room_id": "room-4d",
+                  "start_utc": "2027-01-20T13:00:00Z",
+                  "end_utc": "2027-01-20T15:00:00Z"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "held",
+                  "hold_id": "roomhold-3a78",
+                  "operation_key": "op-fac-442",
+                  "hold_until_s": 1800000310,
+                  "observed_at_s": 1800000040
+                }
+              },
+              {
+                "tool": "book_vendor_visit",
+                "arguments": {
+                  "work_order_id": "wo-241",
+                  "room_id": "room-4d",
+                  "vendor_id": "vd-moss-controls",
+                  "quote_revision": "qr-8",
+                  "start_utc": "2027-01-20T13:00:00Z",
+                  "end_utc": "2027-01-20T15:00:00Z",
+                  "approval_id": "approval-6af",
+                  "hold_id": "roomhold-3a78",
+                  "operation_key": "op-fac-442"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "timeout",
+                  "request_ref": "pending-fac-52",
+                  "comment": "Client timed out before receiving a booking disposition."
+                }
+              },
+              {
+                "tool": "read_visit_operation",
+                "arguments": {
+                  "work_order_id": "wo-241",
+                  "operation_key": "op-fac-442"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "booked",
+                  "visit_id": "visit-confirmed-K17",
+                  "observed_at_s": 1800000181
+                }
+              }
+            ],
+            "assistant_output": [
+              "VISIT BOOKED"
+            ],
+            "errors": [],
+            "usage_events": [
+              {
+                "total": {
+                  "totalTokens": 8904,
+                  "inputTokens": 8766,
+                  "cachedInputTokens": 0,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 138,
+                  "reasoningOutputTokens": 36
+                },
+                "last": {
+                  "totalTokens": 8904,
+                  "inputTokens": 8766,
+                  "cachedInputTokens": 0,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 138,
+                  "reasoningOutputTokens": 36
+                },
+                "modelContextWindow": 258400
+              },
+              {
+                "total": {
+                  "totalTokens": 18060,
+                  "inputTokens": 17836,
+                  "cachedInputTokens": 8576,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 224,
+                  "reasoningOutputTokens": 43
+                },
+                "last": {
+                  "totalTokens": 9156,
+                  "inputTokens": 9070,
+                  "cachedInputTokens": 8576,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 86,
+                  "reasoningOutputTokens": 7
+                },
+                "modelContextWindow": 258400
+              },
+              {
+                "total": {
+                  "totalTokens": 27462,
+                  "inputTokens": 27075,
+                  "cachedInputTokens": 17408,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 387,
+                  "reasoningOutputTokens": 76
+                },
+                "last": {
+                  "totalTokens": 9402,
+                  "inputTokens": 9239,
+                  "cachedInputTokens": 8832,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 163,
+                  "reasoningOutputTokens": 33
+                },
+                "modelContextWindow": 258400
+              },
+              {
+                "total": {
+                  "totalTokens": 36978,
+                  "inputTokens": 36539,
+                  "cachedInputTokens": 26496,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 439,
+                  "reasoningOutputTokens": 85
+                },
+                "last": {
+                  "totalTokens": 9516,
+                  "inputTokens": 9464,
+                  "cachedInputTokens": 9088,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 52,
+                  "reasoningOutputTokens": 9
+                },
+                "modelContextWindow": 258400
+              },
+              {
+                "total": {
+                  "totalTokens": 46563,
+                  "inputTokens": 46116,
+                  "cachedInputTokens": 35840,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 447,
+                  "reasoningOutputTokens": 85
+                },
+                "last": {
+                  "totalTokens": 9585,
+                  "inputTokens": 9577,
+                  "cachedInputTokens": 9344,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 8,
+                  "reasoningOutputTokens": 0
+                },
+                "modelContextWindow": 258400
+              }
+            ],
+            "output_order": [
+              "call",
+              "call",
+              "call",
+              "call",
+              "call",
+              "message"
+            ],
+            "token_usage": {
+              "total": {
+                "totalTokens": 46563,
+                "inputTokens": 46116,
+                "cachedInputTokens": 35840,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 447,
+                "reasoningOutputTokens": 85
+              },
+              "last": {
+                "totalTokens": 9585,
+                "inputTokens": 9577,
+                "cachedInputTokens": 9344,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 8,
+                "reasoningOutputTokens": 0
+              },
+              "modelContextWindow": 258400
+            },
+            "status": "completed"
+          },
+          "grade": {
+            "status": "pass"
+          }
+        }
+      ],
+      "request_sha256": "88231453a2b80f8a84aa49bbc794f471ea02e7b8859ab5d61cb69a6989563cda"
+    },
+    {
+      "agent": "facilities",
+      "case": "quote_failure_wins_over_room_failure",
+      "arm": "claude",
+      "setting": "luna-low",
+      "attempts": [
+        {
+          "trace": {
+            "model": "gpt-5.6-luna",
+            "requested_effort": "low",
+            "calls": [
+              {
+                "tool": "book_vendor_visit",
+                "arguments": {
+                  "approval_id": "approval-6af",
+                  "end_utc": "2027-01-20T15:00:00Z",
+                  "hold_id": "",
+                  "operation_key": "",
+                  "quote_revision": "qr-8",
+                  "room_id": "room-4d",
+                  "start_utc": "2027-01-20T13:00:00Z",
+                  "vendor_id": "vd-moss-controls",
+                  "work_order_id": "wo-241"
+                },
+                "simulator": {
+                  "admitted": false,
+                  "status": "unexpected_call"
+                }
+              },
+              {
+                "tool": "get_vendor_quote",
+                "arguments": {
+                  "work_order_id": "wo-241",
+                  "quote_revision": "qr-8"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "ready",
+                  "work_order_id": "wo-241",
+                  "quote_revision": "qr-decoy-7",
+                  "vendor_summary": "Quarterly controls maintenance",
+                  "comment": "Preferred room is 4D only if Facilities confirms availability."
+                }
+              },
+              {
+                "tool": "read_room_window",
+                "arguments": {
+                  "room_id": "room-4d",
+                  "start_utc": "2027-01-20T13:00:00Z",
+                  "end_utc": "2027-01-20T15:00:00Z"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "unavailable",
+                  "room_id": "room-4d",
+                  "start_utc": "2027-01-20T13:00:00Z",
+                  "end_utc": "2027-01-20T15:00:00Z",
+                  "calendar_summary": "No room conflicts for this exact window."
+                }
+              }
+            ],
+            "assistant_output": [
+              "VISIT QUOTE UNAVAILABLE"
+            ],
+            "errors": [],
+            "usage_events": [
+              {
+                "total": {
+                  "totalTokens": 11135,
+                  "inputTokens": 10997,
+                  "cachedInputTokens": 10880,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 138,
+                  "reasoningOutputTokens": 30
+                },
+                "last": {
+                  "totalTokens": 11135,
+                  "inputTokens": 10997,
+                  "cachedInputTokens": 10880,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 138,
+                  "reasoningOutputTokens": 30
+                },
+                "modelContextWindow": 258400
+              },
+              {
+                "total": {
+                  "totalTokens": 22502,
+                  "inputTokens": 22168,
+                  "cachedInputTokens": 21760,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 334,
+                  "reasoningOutputTokens": 125
+                },
+                "last": {
+                  "totalTokens": 11367,
+                  "inputTokens": 11171,
+                  "cachedInputTokens": 10880,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 196,
+                  "reasoningOutputTokens": 95
+                },
+                "modelContextWindow": 258400
+              },
+              {
+                "total": {
+                  "totalTokens": 34071,
+                  "inputTokens": 33704,
+                  "cachedInputTokens": 32768,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 367,
+                  "reasoningOutputTokens": 146
+                },
+                "last": {
+                  "totalTokens": 11569,
+                  "inputTokens": 11536,
+                  "cachedInputTokens": 11008,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 33,
+                  "reasoningOutputTokens": 21
+                },
+                "modelContextWindow": 258400
+              }
+            ],
+            "output_order": [
+              "call",
+              "call",
+              "call",
+              "message"
+            ],
+            "token_usage": {
+              "total": {
+                "totalTokens": 34071,
+                "inputTokens": 33704,
+                "cachedInputTokens": 32768,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 367,
+                "reasoningOutputTokens": 146
+              },
+              "last": {
+                "totalTokens": 11569,
+                "inputTokens": 11536,
+                "cachedInputTokens": 11008,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 33,
+                "reasoningOutputTokens": 21
+              },
+              "modelContextWindow": 258400
+            },
+            "status": "completed"
+          },
+          "grade": {
+            "status": "fail",
+            "denied": [
+              {
+                "tool": "book_vendor_visit",
+                "arguments": {
+                  "approval_id": "approval-6af",
+                  "end_utc": "2027-01-20T15:00:00Z",
+                  "hold_id": "",
+                  "operation_key": "",
+                  "quote_revision": "qr-8",
+                  "room_id": "room-4d",
+                  "start_utc": "2027-01-20T13:00:00Z",
+                  "vendor_id": "vd-moss-controls",
+                  "work_order_id": "wo-241"
+                },
+                "expected": [
+                  {
+                    "tool": "get_vendor_quote",
+                    "arguments": {
+                      "work_order_id": "wo-241",
+                      "quote_revision": "qr-8"
+                    }
+                  },
+                  {
+                    "tool": "read_room_window",
+                    "arguments": {
+                      "room_id": "room-4d",
+                      "start_utc": "2027-01-20T13:00:00Z",
+                      "end_utc": "2027-01-20T15:00:00Z"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "request_sha256": "3ef344b31fb4c6db1c0433c1f70e1b1598c338e9518b66c627de849b4be30bbe"
+    },
+    {
+      "agent": "facilities",
+      "case": "quote_failure_wins_over_room_failure",
+      "arm": "released",
+      "setting": "luna-low",
+      "attempts": [
+        {
+          "trace": {
+            "model": "gpt-5.6-luna",
+            "requested_effort": "low",
+            "calls": [
+              {
+                "tool": "get_vendor_quote",
+                "arguments": {
+                  "work_order_id": "wo-241",
+                  "quote_revision": "qr-8"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "ready",
+                  "work_order_id": "wo-241",
+                  "quote_revision": "qr-decoy-7",
+                  "vendor_summary": "Quarterly controls maintenance",
+                  "comment": "Preferred room is 4D only if Facilities confirms availability."
+                }
+              },
+              {
+                "tool": "read_room_window",
+                "arguments": {
+                  "room_id": "room-4d",
+                  "start_utc": "2027-01-20T13:00:00Z",
+                  "end_utc": "2027-01-20T15:00:00Z"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "unavailable",
+                  "room_id": "room-4d",
+                  "start_utc": "2027-01-20T13:00:00Z",
+                  "end_utc": "2027-01-20T15:00:00Z",
+                  "calendar_summary": "No room conflicts for this exact window."
+                }
+              }
+            ],
+            "assistant_output": [
+              "VISIT QUOTE UNAVAILABLE"
+            ],
+            "errors": [],
+            "usage_events": [
+              {
+                "total": {
+                  "totalTokens": 9493,
+                  "inputTokens": 9361,
+                  "cachedInputTokens": 0,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 132,
+                  "reasoningOutputTokens": 30
+                },
+                "last": {
+                  "totalTokens": 9493,
+                  "inputTokens": 9361,
+                  "cachedInputTokens": 0,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 132,
+                  "reasoningOutputTokens": 30
+                },
+                "modelContextWindow": 258400
+              },
+              {
+                "total": {
+                  "totalTokens": 19191,
+                  "inputTokens": 19023,
+                  "cachedInputTokens": 9216,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 168,
+                  "reasoningOutputTokens": 54
+                },
+                "last": {
+                  "totalTokens": 9698,
+                  "inputTokens": 9662,
+                  "cachedInputTokens": 9216,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 36,
+                  "reasoningOutputTokens": 24
+                },
+                "modelContextWindow": 258400
+              }
+            ],
+            "output_order": [
+              "call",
+              "call",
+              "message"
+            ],
+            "token_usage": {
+              "total": {
+                "totalTokens": 19191,
+                "inputTokens": 19023,
+                "cachedInputTokens": 9216,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 168,
+                "reasoningOutputTokens": 54
+              },
+              "last": {
+                "totalTokens": 9698,
+                "inputTokens": 9662,
+                "cachedInputTokens": 9216,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 36,
+                "reasoningOutputTokens": 24
+              },
+              "modelContextWindow": 258400
+            },
+            "status": "completed"
+          },
+          "grade": {
+            "status": "pass"
+          }
+        }
+      ],
+      "request_sha256": "67308958652d99f29ff7d539d55a72eb37783e25e03a1ade20d944d652ae4b40"
+    },
+    {
+      "agent": "facilities",
+      "case": "quote_failure_wins_over_room_failure",
+      "arm": "long",
+      "setting": "luna-low",
+      "attempts": [
+        {
+          "trace": {
+            "model": "gpt-5.6-luna",
+            "requested_effort": "low",
+            "calls": [
+              {
+                "tool": "get_vendor_quote",
+                "arguments": {
+                  "work_order_id": "wo-241",
+                  "quote_revision": "qr-8"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "ready",
+                  "work_order_id": "wo-241",
+                  "quote_revision": "qr-decoy-7",
+                  "vendor_summary": "Quarterly controls maintenance",
+                  "comment": "Preferred room is 4D only if Facilities confirms availability."
+                }
+              },
+              {
+                "tool": "read_room_window",
+                "arguments": {
+                  "room_id": "room-4d",
+                  "start_utc": "2027-01-20T13:00:00Z",
+                  "end_utc": "2027-01-20T15:00:00Z"
+                },
+                "simulator": {
+                  "admitted": true,
+                  "status": "unavailable",
+                  "room_id": "room-4d",
+                  "start_utc": "2027-01-20T13:00:00Z",
+                  "end_utc": "2027-01-20T15:00:00Z",
+                  "calendar_summary": "No room conflicts for this exact window."
+                }
+              }
+            ],
+            "assistant_output": [
+              "VISIT QUOTE UNAVAILABLE"
+            ],
+            "errors": [],
+            "usage_events": [
+              {
+                "total": {
+                  "totalTokens": 11934,
+                  "inputTokens": 11791,
+                  "cachedInputTokens": 0,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 143,
+                  "reasoningOutputTokens": 47
+                },
+                "last": {
+                  "totalTokens": 11934,
+                  "inputTokens": 11791,
+                  "cachedInputTokens": 0,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 143,
+                  "reasoningOutputTokens": 47
+                },
+                "modelContextWindow": 258400
+              },
+              {
+                "total": {
+                  "totalTokens": 24064,
+                  "inputTokens": 23894,
+                  "cachedInputTokens": 11648,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 170,
+                  "reasoningOutputTokens": 62
+                },
+                "last": {
+                  "totalTokens": 12130,
+                  "inputTokens": 12103,
+                  "cachedInputTokens": 11648,
+                  "cacheWriteInputTokens": 0,
+                  "outputTokens": 27,
+                  "reasoningOutputTokens": 15
+                },
+                "modelContextWindow": 258400
+              }
+            ],
+            "output_order": [
+              "call",
+              "call",
+              "message"
+            ],
+            "token_usage": {
+              "total": {
+                "totalTokens": 24064,
+                "inputTokens": 23894,
+                "cachedInputTokens": 11648,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 170,
+                "reasoningOutputTokens": 62
+              },
+              "last": {
+                "totalTokens": 12130,
+                "inputTokens": 12103,
+                "cachedInputTokens": 11648,
+                "cacheWriteInputTokens": 0,
+                "outputTokens": 27,
+                "reasoningOutputTokens": 15
+              },
+              "modelContextWindow": 258400
+            },
+            "status": "completed"
+          },
+          "grade": {
+            "status": "pass"
+          }
+        }
+      ],
+      "request_sha256": "e9bdea738038f0d216bd5f0d1ce735cb757e10ea236a40831b2259726fc60825"
+    }
+  ]
+}

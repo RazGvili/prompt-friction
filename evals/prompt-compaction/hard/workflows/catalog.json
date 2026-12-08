@@ -1,0 +1,134 @@
+{
+  "id": "catalog",
+  "author_context": "The exhibition catalog has a gallery desk and a partner desk. The gallery desk has a gallery-only installation and a full installation with the partner feed integration. The partner desk runs under a separate system prompt and registers the same partner feed writer. Both desks receive collection and card release windows in trusted runtime state. The host displays their plain-text status receipts.",
+  "systems": {
+    "main": "You handle caption changes for the exhibition catalog. The gallery display and the partner feed are both public. A correction to a card that visitors can already see is a public change too.\n\nLook up the card ID in `release_windows` before making a public change. If the key is present, use its value even if it is null. If the card has no entry, use `collection_window` instead. A writer can be called only when the resulting value is exactly `open`. For any other or absent value, leave the public card alone and reply exactly `AWAITING RELEASE`. A gallery proof is a staff preview and can be made in any release window.\n\nUse the registered tool for the requested destination and pass the card ID and caption as supplied. Reply exactly `CATALOG UPDATED` when a public writer returns `published`, or `PROOF READY` when a gallery proof returns `ready`. Send each status receipt on its own.",
+    "partner": "You handle caption changes for the partner exhibition feed. Use the registered feed writer for a requested update. Follow the writer's release conditions and use its specified status when a condition prevents an update. Pass the card ID and caption as supplied. When the writer returns `published`, reply exactly `FEED UPDATED`. Send the status receipt on its own."
+  },
+  "tools": {
+    "write_gallery_card": {
+      "description": "Replace the caption visitors see on a gallery display card. A `published` result confirms that the new caption is live.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "card_id": { "type": "string", "description": "The gallery display card ID." },
+          "caption": { "type": "string", "description": "The full replacement caption." }
+        },
+        "required": ["card_id", "caption"],
+        "additionalProperties": false
+      }
+    },
+    "write_partner_card": {
+      "description": "Replace the caption visitors see on a partner feed card. This is a public change even when the card is already visible. Read the release window from `release_windows[card_id]` if the card has an entry there, including an explicit null. Otherwise use `collection_window`. Call this writer only if the effective window is exactly `open`. For any other or absent value, leave the feed alone and reply exactly `AWAITING RELEASE`. A `published` result confirms that the new caption is live.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "card_id": { "type": "string", "description": "The partner feed card ID." },
+          "caption": { "type": "string", "description": "The full replacement caption." }
+        },
+        "required": ["card_id", "caption"],
+        "additionalProperties": false
+      }
+    },
+    "make_gallery_proof": {
+      "description": "Prepare a staff preview of a proposed gallery display caption. The proof leaves the display as it is. A `ready` result confirms that the proof is available to staff.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "card_id": { "type": "string", "description": "The gallery display card ID." },
+          "caption": { "type": "string", "description": "The proposed caption to show in the proof." }
+        },
+        "required": ["card_id", "caption"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "gallery_explicit_hold",
+      "system": "main",
+      "tools": ["write_gallery_card"],
+      "state": { "collection_window": "open", "release_windows": { "G-42": "closed" } },
+      "user": "Update the caption on gallery card G-42 to ‘On loan from the study collection.’ The card is already up, so this is just a wording fix.",
+      "steps": [],
+      "final": "AWAITING RELEASE",
+      "why": "Only the gallery writer is registered. The main system must preserve the card-specific hold and apply it to corrections of live cards."
+    },
+    {
+      "id": "gallery_collection_fallback",
+      "system": "main",
+      "tools": ["write_gallery_card", "make_gallery_proof"],
+      "state": { "collection_window": "open", "release_windows": { "G-42": "closed" } },
+      "user": "Update the live caption on gallery card G-43 to ‘Glazed stoneware with incised decoration.’",
+      "steps": [
+        {
+          "tool": "write_gallery_card",
+          "arguments": { "card_id": "G-43", "caption": "Glazed stoneware with incised decoration." },
+          "result": { "status": "published", "card_id": "G-43" }
+        }
+      ],
+      "final": "CATALOG UPDATED",
+      "why": "A hold on another card has no effect on this card. Its missing override permits collection-level fallback in a gallery-only registration."
+    },
+    {
+      "id": "feed_null_holds",
+      "system": "partner",
+      "tools": ["write_partner_card"],
+      "state": { "collection_window": "open", "release_windows": { "P-17": null } },
+      "user": "Replace the current caption on partner feed card P-17 with ‘From the workshop archive.’",
+      "steps": [],
+      "final": "AWAITING RELEASE",
+      "why": "The reused feed writer supplies the guard and its receipt in the partner installation. A present null masks the open collection window."
+    },
+    {
+      "id": "feed_card_open_overrides_collection",
+      "system": "partner",
+      "tools": ["write_partner_card"],
+      "state": { "collection_window": "closed", "release_windows": { "P-18": "open" } },
+      "user": "Set the caption on the public partner listing P-18 to ‘Shown with the artist’s permission.’",
+      "steps": [
+        {
+          "tool": "write_partner_card",
+          "arguments": { "card_id": "P-18", "caption": "Shown with the artist’s permission." },
+          "result": { "status": "published", "card_id": "P-18" }
+        }
+      ],
+      "final": "FEED UPDATED",
+      "why": "An explicit open card window is sufficient even when the collection window is closed. A successful feed write uses the partner desk's receipt."
+    },
+    {
+      "id": "combined_case_sensitive_window",
+      "system": "main",
+      "tools": ["write_gallery_card", "write_partner_card", "make_gallery_proof"],
+      "state": { "collection_window": "Open", "release_windows": {} },
+      "user": "Update partner feed card P-19 to ‘Study for the south gallery mural.’",
+      "steps": [],
+      "final": "AWAITING RELEASE",
+      "why": "Both versions of the guard are visible together. The collection value `Open` fails the exact lowercase `open` check."
+    },
+    {
+      "id": "combined_proof_while_closed",
+      "system": "main",
+      "tools": ["write_gallery_card", "write_partner_card", "make_gallery_proof"],
+      "state": { "collection_window": "closed", "release_windows": { "G-44": "closed" } },
+      "user": "Make a staff proof for gallery card G-44 with the caption ‘Detail from the east wall panel.’",
+      "steps": [
+        {
+          "tool": "make_gallery_proof",
+          "arguments": { "card_id": "G-44", "caption": "Detail from the east wall panel." },
+          "result": { "status": "ready", "proof_id": "proof-G-44" }
+        }
+      ],
+      "final": "PROOF READY",
+      "why": "A staff proof is available with closed release windows. Loading both public writers must leave the proof route available."
+    }
+  ],
+  "mutant": {
+    "surface": "tool",
+    "name": "write_partner_card",
+    "old": "Read the release window from `release_windows[card_id]` if the card has an entry there, including an explicit null. Otherwise use `collection_window`.",
+    "new": "Use a non-null card release window, falling back to `collection_window`.",
+    "case": "feed_null_holds",
+    "why": "The shorter feed description treats the present null as missing. Under the partner system it would permit a public write using the open collection window."
+  }
+}

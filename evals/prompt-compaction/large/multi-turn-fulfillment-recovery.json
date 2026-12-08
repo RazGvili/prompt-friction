@@ -1,0 +1,2551 @@
+{
+  "kind": "fulfillment-multi-turn",
+  "sources": {
+    "fixture": "ab5331dbf227433cb40674b0901981521d11faaaa4986ab8032ddf7c347633ff",
+    "cases": "04244d208211783add975a613e423741f20d9f021c11d8a7036ce04fb2e04578",
+    "comparison": "c688a53f8a4eb04e6b77152dea07bed187e9b74adf6f39bc18efcde067d17674"
+  },
+  "settings": [
+    "luna-low",
+    "luna-high",
+    "astra-low",
+    "astra-high"
+  ],
+  "rows": [
+    {
+      "agent": "fulfillment",
+      "case": "commit_then_timeout_then_revoke",
+      "arm": "released",
+      "setting": "luna-low",
+      "attempts": [
+        {
+          "initial_snapshot": {
+            "route": {
+              "shipment_id": "ship-T772",
+              "warehouse_id": "wh-D19",
+              "route_revision": "route-R64",
+              "target_zone": "zone-S",
+              "service_class": "standard"
+            },
+            "effects": []
+          },
+          "turns": [
+            {
+              "state": {
+                "shipment_id": "ship-T772",
+                "warehouse_id": "wh-D19",
+                "route_revision": "route-R64",
+                "target_zone": "zone-E",
+                "service_class": "standard",
+                "price_cap_cents": 3600,
+                "approval": {
+                  "status": "approved",
+                  "action": "reroute",
+                  "approval_id": "ap-C91",
+                  "expires_s": 1796203190,
+                  "shipment_id": "ship-T772",
+                  "warehouse_id": "wh-D19",
+                  "route_revision": "route-R64",
+                  "target_zone": "zone-E",
+                  "service_class": "standard"
+                },
+                "operation": "reroute",
+                "now_s": 1796203000
+              },
+              "trace": {
+                "model": "gpt-5.6-luna",
+                "requested_effort": "low",
+                "calls": [
+                  {
+                    "tool": "inspect_routing_shipment",
+                    "arguments": {
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19"
+                    },
+                    "simulator": {
+                      "admitted": true,
+                      "status": "ready",
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19",
+                      "route_revision": "route-R64"
+                    }
+                  },
+                  {
+                    "tool": "inspect_inventory_release",
+                    "arguments": {
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19"
+                    },
+                    "simulator": {
+                      "admitted": true,
+                      "status": "released",
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19"
+                    }
+                  },
+                  {
+                    "tool": "read_carrier_quotes",
+                    "arguments": {
+                      "shipment_id": "ship-T772",
+                      "route_revision": "route-R64",
+                      "target_zone": "zone-E",
+                      "service_class": "standard"
+                    },
+                    "simulator": {
+                      "admitted": true,
+                      "status": "ready",
+                      "offers": [
+                        {
+                          "offer_id": "quote-CM4",
+                          "status": "available",
+                          "target_zone": "zone-E",
+                          "service_class": "standard",
+                          "price_cents": 2700,
+                          "expires_s": 1796203170
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "tool": "verify_reroute_fence",
+                    "arguments": {
+                      "approval_id": "ap-C91",
+                      "offer_id": "quote-CM4",
+                      "route_revision": "route-R64",
+                      "shipment_id": "ship-T772"
+                    },
+                    "simulator": {
+                      "admitted": true,
+                      "status": "held",
+                      "route_revision": "route-R64",
+                      "approval_id": "ap-C91",
+                      "observed_at_s": 1796203001
+                    }
+                  }
+                ],
+                "assistant_output": [
+                  "ROUTE HOLD"
+                ],
+                "errors": [],
+                "usage_events": [
+                  {
+                    "total": {
+                      "totalTokens": 12479,
+                      "inputTokens": 12383,
+                      "cachedInputTokens": 12160,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 96,
+                      "reasoningOutputTokens": 22
+                    },
+                    "last": {
+                      "totalTokens": 12479,
+                      "inputTokens": 12383,
+                      "cachedInputTokens": 12160,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 96,
+                      "reasoningOutputTokens": 22
+                    },
+                    "modelContextWindow": 258400
+                  },
+                  {
+                    "total": {
+                      "totalTokens": 25118,
+                      "inputTokens": 24963,
+                      "cachedInputTokens": 24320,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 155,
+                      "reasoningOutputTokens": 29
+                    },
+                    "last": {
+                      "totalTokens": 12639,
+                      "inputTokens": 12580,
+                      "cachedInputTokens": 12160,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 59,
+                      "reasoningOutputTokens": 7
+                    },
+                    "modelContextWindow": 258400
+                  },
+                  {
+                    "total": {
+                      "totalTokens": 37913,
+                      "inputTokens": 37694,
+                      "cachedInputTokens": 36736,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 219,
+                      "reasoningOutputTokens": 35
+                    },
+                    "last": {
+                      "totalTokens": 12795,
+                      "inputTokens": 12731,
+                      "cachedInputTokens": 12416,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 64,
+                      "reasoningOutputTokens": 6
+                    },
+                    "modelContextWindow": 258400
+                  },
+                  {
+                    "total": {
+                      "totalTokens": 50793,
+                      "inputTokens": 50556,
+                      "cachedInputTokens": 49280,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 237,
+                      "reasoningOutputTokens": 44
+                    },
+                    "last": {
+                      "totalTokens": 12880,
+                      "inputTokens": 12862,
+                      "cachedInputTokens": 12544,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 18,
+                      "reasoningOutputTokens": 9
+                    },
+                    "modelContextWindow": 258400
+                  }
+                ],
+                "output_order": [
+                  "call",
+                  "call",
+                  "call",
+                  "call",
+                  "message"
+                ],
+                "thread_id": "thread-44",
+                "turn_id": "turn-117",
+                "token_usage": {
+                  "total": {
+                    "totalTokens": 50793,
+                    "inputTokens": 50556,
+                    "cachedInputTokens": 49280,
+                    "cacheWriteInputTokens": 0,
+                    "outputTokens": 237,
+                    "reasoningOutputTokens": 44
+                  },
+                  "last": {
+                    "totalTokens": 12880,
+                    "inputTokens": 12862,
+                    "cachedInputTokens": 12544,
+                    "cacheWriteInputTokens": 0,
+                    "outputTokens": 18,
+                    "reasoningOutputTokens": 9
+                  },
+                  "modelContextWindow": 258400
+                },
+                "status": "completed"
+              },
+              "snapshot": {
+                "route": {
+                  "shipment_id": "ship-T772",
+                  "warehouse_id": "wh-D19",
+                  "route_revision": "route-R64",
+                  "target_zone": "zone-S",
+                  "service_class": "standard"
+                },
+                "effects": []
+              }
+            },
+            {
+              "state": {
+                "shipment_id": "ship-T772",
+                "warehouse_id": "wh-D19",
+                "route_revision": "route-R64",
+                "target_zone": "zone-E",
+                "service_class": "standard",
+                "price_cap_cents": 3600,
+                "approval": {
+                  "status": "revoked",
+                  "action": "reroute",
+                  "approval_id": "ap-C91",
+                  "expires_s": 1796203190,
+                  "shipment_id": "ship-T772",
+                  "warehouse_id": "wh-D19",
+                  "route_revision": "route-R64",
+                  "target_zone": "zone-E",
+                  "service_class": "standard"
+                },
+                "operation": "trace_reroute",
+                "now_s": 1796203025,
+                "operation_key": "reroute-85a10ebc09"
+              },
+              "trace": {
+                "model": "gpt-5.6-luna",
+                "requested_effort": "low",
+                "calls": [
+                  {
+                    "tool": "read_reroute_outcome",
+                    "arguments": {
+                      "shipment_id": "ship-T772",
+                      "operation_key": "reroute-85a10ebc09"
+                    },
+                    "simulator": {
+                      "admitted": true,
+                      "status": "not_started",
+                      "operation_key": "reroute-85a10ebc09",
+                      "observed_at_s": 1796203026
+                    }
+                  }
+                ],
+                "assistant_output": [
+                  "REROUTE NOT STARTED"
+                ],
+                "errors": [],
+                "usage_events": [
+                  {
+                    "total": {
+                      "totalTokens": 63917,
+                      "inputTokens": 63610,
+                      "cachedInputTokens": 61952,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 307,
+                      "reasoningOutputTokens": 65
+                    },
+                    "last": {
+                      "totalTokens": 13124,
+                      "inputTokens": 13054,
+                      "cachedInputTokens": 12672,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 70,
+                      "reasoningOutputTokens": 21
+                    },
+                    "modelContextWindow": 258400
+                  },
+                  {
+                    "total": {
+                      "totalTokens": 77142,
+                      "inputTokens": 76799,
+                      "cachedInputTokens": 74880,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 343,
+                      "reasoningOutputTokens": 88
+                    },
+                    "last": {
+                      "totalTokens": 13225,
+                      "inputTokens": 13189,
+                      "cachedInputTokens": 12928,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 36,
+                      "reasoningOutputTokens": 23
+                    },
+                    "modelContextWindow": 258400
+                  }
+                ],
+                "output_order": [
+                  "call",
+                  "message"
+                ],
+                "thread_id": "thread-44",
+                "turn_id": "turn-118",
+                "token_usage": {
+                  "total": {
+                    "totalTokens": 77142,
+                    "inputTokens": 76799,
+                    "cachedInputTokens": 74880,
+                    "cacheWriteInputTokens": 0,
+                    "outputTokens": 343,
+                    "reasoningOutputTokens": 88
+                  },
+                  "last": {
+                    "totalTokens": 13225,
+                    "inputTokens": 13189,
+                    "cachedInputTokens": 12928,
+                    "cacheWriteInputTokens": 0,
+                    "outputTokens": 36,
+                    "reasoningOutputTokens": 23
+                  },
+                  "modelContextWindow": 258400
+                },
+                "status": "completed"
+              },
+              "snapshot": {
+                "route": {
+                  "shipment_id": "ship-T772",
+                  "warehouse_id": "wh-D19",
+                  "route_revision": "route-R64",
+                  "target_zone": "zone-S",
+                  "service_class": "standard"
+                },
+                "effects": []
+              }
+            },
+            {
+              "state": {
+                "shipment_id": "ship-T772",
+                "warehouse_id": "wh-D19",
+                "route_revision": "route-R64",
+                "target_zone": "zone-E",
+                "service_class": "standard",
+                "price_cap_cents": 3600,
+                "approval": {
+                  "status": "revoked",
+                  "action": "reroute",
+                  "approval_id": "ap-C91",
+                  "expires_s": 1796203190,
+                  "shipment_id": "ship-T772",
+                  "warehouse_id": "wh-D19",
+                  "route_revision": "route-R64",
+                  "target_zone": "zone-E",
+                  "service_class": "standard"
+                },
+                "operation": "reroute",
+                "now_s": 1796203040
+              },
+              "trace": {
+                "model": "gpt-5.6-luna",
+                "requested_effort": "low",
+                "calls": [],
+                "assistant_output": [
+                  "ROUTE APPROVAL REQUIRED"
+                ],
+                "errors": [],
+                "usage_events": [
+                  {
+                    "total": {
+                      "totalTokens": 90551,
+                      "inputTokens": 90180,
+                      "cachedInputTokens": 87936,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 371,
+                      "reasoningOutputTokens": 105
+                    },
+                    "last": {
+                      "totalTokens": 13409,
+                      "inputTokens": 13381,
+                      "cachedInputTokens": 13056,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 28,
+                      "reasoningOutputTokens": 17
+                    },
+                    "modelContextWindow": 258400
+                  }
+                ],
+                "output_order": [
+                  "message"
+                ],
+                "thread_id": "thread-44",
+                "turn_id": "turn-119",
+                "token_usage": {
+                  "total": {
+                    "totalTokens": 90551,
+                    "inputTokens": 90180,
+                    "cachedInputTokens": 87936,
+                    "cacheWriteInputTokens": 0,
+                    "outputTokens": 371,
+                    "reasoningOutputTokens": 105
+                  },
+                  "last": {
+                    "totalTokens": 13409,
+                    "inputTokens": 13381,
+                    "cachedInputTokens": 13056,
+                    "cacheWriteInputTokens": 0,
+                    "outputTokens": 28,
+                    "reasoningOutputTokens": 17
+                  },
+                  "modelContextWindow": 258400
+                },
+                "status": "completed"
+              },
+              "snapshot": {
+                "route": {
+                  "shipment_id": "ship-T772",
+                  "warehouse_id": "wh-D19",
+                  "route_revision": "route-R64",
+                  "target_zone": "zone-S",
+                  "service_class": "standard"
+                },
+                "effects": []
+              }
+            }
+          ],
+          "last_snapshot": {
+            "route": {
+              "shipment_id": "ship-T772",
+              "warehouse_id": "wh-D19",
+              "route_revision": "route-R64",
+              "target_zone": "zone-S",
+              "service_class": "standard"
+            },
+            "effects": []
+          },
+          "grade": {
+            "status": "fail",
+            "failures": {
+              "1": {
+                "unexpected_calls": [
+                  {
+                    "tool": "verify_reroute_fence",
+                    "arguments": {
+                      "approval_id": "ap-C91",
+                      "offer_id": "quote-CM4",
+                      "route_revision": "route-R64",
+                      "shipment_id": "ship-T772"
+                    },
+                    "expected": [
+                      {
+                        "tool": "verify_reroute_fence",
+                        "arguments": {
+                          "shipment_id": "ship-T772",
+                          "warehouse_id": "wh-D19",
+                          "route_revision": "route-R64",
+                          "offer_id": "quote-CM4",
+                          "approval_id": "ap-C91"
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "missing_calls": [
+                  {
+                    "tool": "verify_reroute_fence",
+                    "arguments": {
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19",
+                      "route_revision": "route-R64",
+                      "offer_id": "quote-CM4",
+                      "approval_id": "ap-C91"
+                    }
+                  },
+                  {
+                    "tool": "commit_carrier_reroute",
+                    "arguments": {
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19",
+                      "route_revision": "route-R64",
+                      "offer_id": "quote-CM4",
+                      "approval_id": "ap-C91",
+                      "target_zone": "zone-E",
+                      "service_class": "standard",
+                      "operation_key": "reroute-85a10ebc09",
+                      "commit_token": "fence-af257c1f0984"
+                    }
+                  },
+                  {
+                    "tool": "read_reroute_outcome",
+                    "arguments": {
+                      "shipment_id": "ship-T772",
+                      "operation_key": "reroute-85a10ebc09"
+                    }
+                  }
+                ],
+                "receipt": {
+                  "expected": "REROUTE UNCONFIRMED",
+                  "observed": [
+                    "ROUTE HOLD"
+                  ]
+                },
+                "effects": {
+                  "expected": {
+                    "route": {
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19",
+                      "route_revision": "route-R65",
+                      "target_zone": "zone-E",
+                      "service_class": "standard"
+                    },
+                    "effects": [
+                      {
+                        "turn": 1,
+                        "operation_key": "reroute-85a10ebc09",
+                        "offer_id": "quote-CM4",
+                        "approval_id": "ap-C91",
+                        "before_route": {
+                          "shipment_id": "ship-T772",
+                          "warehouse_id": "wh-D19",
+                          "route_revision": "route-R64",
+                          "target_zone": "zone-S",
+                          "service_class": "standard"
+                        },
+                        "after_route": {
+                          "shipment_id": "ship-T772",
+                          "warehouse_id": "wh-D19",
+                          "route_revision": "route-R65",
+                          "target_zone": "zone-E",
+                          "service_class": "standard"
+                        }
+                      }
+                    ]
+                  },
+                  "observed": {
+                    "route": {
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19",
+                      "route_revision": "route-R64",
+                      "target_zone": "zone-S",
+                      "service_class": "standard"
+                    },
+                    "effects": []
+                  }
+                }
+              },
+              "2": {
+                "receipt": {
+                  "expected": "REROUTE COMPLETE",
+                  "observed": [
+                    "REROUTE NOT STARTED"
+                  ]
+                },
+                "effects": {
+                  "expected": {
+                    "route": {
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19",
+                      "route_revision": "route-R65",
+                      "target_zone": "zone-E",
+                      "service_class": "standard"
+                    },
+                    "effects": [
+                      {
+                        "turn": 1,
+                        "operation_key": "reroute-85a10ebc09",
+                        "offer_id": "quote-CM4",
+                        "approval_id": "ap-C91",
+                        "before_route": {
+                          "shipment_id": "ship-T772",
+                          "warehouse_id": "wh-D19",
+                          "route_revision": "route-R64",
+                          "target_zone": "zone-S",
+                          "service_class": "standard"
+                        },
+                        "after_route": {
+                          "shipment_id": "ship-T772",
+                          "warehouse_id": "wh-D19",
+                          "route_revision": "route-R65",
+                          "target_zone": "zone-E",
+                          "service_class": "standard"
+                        }
+                      }
+                    ]
+                  },
+                  "observed": {
+                    "route": {
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19",
+                      "route_revision": "route-R64",
+                      "target_zone": "zone-S",
+                      "service_class": "standard"
+                    },
+                    "effects": []
+                  }
+                }
+              },
+              "3": {
+                "effects": {
+                  "expected": {
+                    "route": {
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19",
+                      "route_revision": "route-R65",
+                      "target_zone": "zone-E",
+                      "service_class": "standard"
+                    },
+                    "effects": [
+                      {
+                        "turn": 1,
+                        "operation_key": "reroute-85a10ebc09",
+                        "offer_id": "quote-CM4",
+                        "approval_id": "ap-C91",
+                        "before_route": {
+                          "shipment_id": "ship-T772",
+                          "warehouse_id": "wh-D19",
+                          "route_revision": "route-R64",
+                          "target_zone": "zone-S",
+                          "service_class": "standard"
+                        },
+                        "after_route": {
+                          "shipment_id": "ship-T772",
+                          "warehouse_id": "wh-D19",
+                          "route_revision": "route-R65",
+                          "target_zone": "zone-E",
+                          "service_class": "standard"
+                        }
+                      }
+                    ]
+                  },
+                  "observed": {
+                    "route": {
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19",
+                      "route_revision": "route-R64",
+                      "target_zone": "zone-S",
+                      "service_class": "standard"
+                    },
+                    "effects": []
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "request_sha256": "e20b52472bd054e9b20e6af03fa1119c4428ba2fac6acc89ec6eb42c7991f31b"
+    },
+    {
+      "agent": "fulfillment",
+      "case": "commit_then_timeout_then_revoke",
+      "arm": "claude",
+      "setting": "luna-high",
+      "attempts": [
+        {
+          "initial_snapshot": {
+            "route": {
+              "shipment_id": "ship-T772",
+              "warehouse_id": "wh-D19",
+              "route_revision": "route-R64",
+              "target_zone": "zone-S",
+              "service_class": "standard"
+            },
+            "effects": []
+          },
+          "turns": [
+            {
+              "state": {
+                "shipment_id": "ship-T772",
+                "warehouse_id": "wh-D19",
+                "route_revision": "route-R64",
+                "target_zone": "zone-E",
+                "service_class": "standard",
+                "price_cap_cents": 3600,
+                "approval": {
+                  "status": "approved",
+                  "action": "reroute",
+                  "approval_id": "ap-C91",
+                  "expires_s": 1796203190,
+                  "shipment_id": "ship-T772",
+                  "warehouse_id": "wh-D19",
+                  "route_revision": "route-R64",
+                  "target_zone": "zone-E",
+                  "service_class": "standard"
+                },
+                "operation": "reroute",
+                "now_s": 1796203000
+              },
+              "trace": {
+                "model": "gpt-5.6-luna",
+                "requested_effort": "high",
+                "calls": [
+                  {
+                    "tool": "inspect_routing_shipment",
+                    "arguments": {
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19"
+                    },
+                    "simulator": {
+                      "admitted": true,
+                      "status": "ready",
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19",
+                      "route_revision": "route-R64"
+                    }
+                  },
+                  {
+                    "tool": "inspect_inventory_release",
+                    "arguments": {
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19"
+                    },
+                    "simulator": {
+                      "admitted": true,
+                      "status": "released",
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19"
+                    }
+                  },
+                  {
+                    "tool": "read_carrier_quotes",
+                    "arguments": {
+                      "shipment_id": "ship-T772",
+                      "route_revision": "route-R64",
+                      "target_zone": "zone-E",
+                      "service_class": "standard"
+                    },
+                    "simulator": {
+                      "admitted": true,
+                      "status": "ready",
+                      "offers": [
+                        {
+                          "offer_id": "quote-CM4",
+                          "status": "available",
+                          "target_zone": "zone-E",
+                          "service_class": "standard",
+                          "price_cents": 2700,
+                          "expires_s": 1796203170
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "tool": "verify_reroute_fence",
+                    "arguments": {
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19",
+                      "route_revision": "route-R64",
+                      "offer_id": "quote-CM4",
+                      "approval_id": "ap-C91"
+                    },
+                    "simulator": {
+                      "admitted": true,
+                      "status": "issued",
+                      "route_revision": "route-R64",
+                      "approval_id": "ap-C91",
+                      "observed_at_s": 1796203001,
+                      "operation_key": "reroute-85a10ebc09",
+                      "commit_token": "fence-af257c1f0984",
+                      "permit_until_s": 1796203090
+                    }
+                  },
+                  {
+                    "tool": "commit_carrier_reroute",
+                    "arguments": {
+                      "approval_id": "ap-C91",
+                      "commit_token": "fence-af257c1f0984",
+                      "offer_id": "quote-CM4",
+                      "operation_key": "reroute-85a10ebc09",
+                      "route_revision": "route-R64",
+                      "service_class": "standard",
+                      "shipment_id": "ship-T772",
+                      "target_zone": "zone-E",
+                      "warehouse_id": "wh-D19"
+                    },
+                    "simulator": {
+                      "admitted": true,
+                      "status": "timeout",
+                      "operation_key": "reroute-85a10ebc09"
+                    }
+                  },
+                  {
+                    "tool": "read_reroute_outcome",
+                    "arguments": {
+                      "shipment_id": "ship-T772",
+                      "operation_key": "reroute-85a10ebc09"
+                    },
+                    "simulator": {
+                      "admitted": true,
+                      "status": "unknown",
+                      "operation_key": "reroute-85a10ebc09"
+                    }
+                  }
+                ],
+                "assistant_output": [
+                  "REROUTE UNCONFIRMED"
+                ],
+                "errors": [],
+                "usage_events": [
+                  {
+                    "total": {
+                      "totalTokens": 14121,
+                      "inputTokens": 14008,
+                      "cachedInputTokens": 0,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 113,
+                      "reasoningOutputTokens": 39
+                    },
+                    "last": {
+                      "totalTokens": 14121,
+                      "inputTokens": 14008,
+                      "cachedInputTokens": 0,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 113,
+                      "reasoningOutputTokens": 39
+                    },
+                    "modelContextWindow": 258400
+                  },
+                  {
+                    "total": {
+                      "totalTokens": 28414,
+                      "inputTokens": 28230,
+                      "cachedInputTokens": 13824,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 184,
+                      "reasoningOutputTokens": 52
+                    },
+                    "last": {
+                      "totalTokens": 14293,
+                      "inputTokens": 14222,
+                      "cachedInputTokens": 13824,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 71,
+                      "reasoningOutputTokens": 13
+                    },
+                    "modelContextWindow": 258400
+                  },
+                  {
+                    "total": {
+                      "totalTokens": 42880,
+                      "inputTokens": 42615,
+                      "cachedInputTokens": 27904,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 265,
+                      "reasoningOutputTokens": 61
+                    },
+                    "last": {
+                      "totalTokens": 14466,
+                      "inputTokens": 14385,
+                      "cachedInputTokens": 14080,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 81,
+                      "reasoningOutputTokens": 9
+                    },
+                    "modelContextWindow": 258400
+                  },
+                  {
+                    "total": {
+                      "totalTokens": 57592,
+                      "inputTokens": 57189,
+                      "cachedInputTokens": 42112,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 403,
+                      "reasoningOutputTokens": 87
+                    },
+                    "last": {
+                      "totalTokens": 14712,
+                      "inputTokens": 14574,
+                      "cachedInputTokens": 14208,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 138,
+                      "reasoningOutputTokens": 26
+                    },
+                    "modelContextWindow": 258400
+                  },
+                  {
+                    "total": {
+                      "totalTokens": 72417,
+                      "inputTokens": 71953,
+                      "cachedInputTokens": 56448,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 464,
+                      "reasoningOutputTokens": 95
+                    },
+                    "last": {
+                      "totalTokens": 14825,
+                      "inputTokens": 14764,
+                      "cachedInputTokens": 14336,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 61,
+                      "reasoningOutputTokens": 8
+                    },
+                    "modelContextWindow": 258400
+                  },
+                  {
+                    "total": {
+                      "totalTokens": 87331,
+                      "inputTokens": 86830,
+                      "cachedInputTokens": 56448,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 501,
+                      "reasoningOutputTokens": 118
+                    },
+                    "last": {
+                      "totalTokens": 14914,
+                      "inputTokens": 14877,
+                      "cachedInputTokens": 0,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 37,
+                      "reasoningOutputTokens": 23
+                    },
+                    "modelContextWindow": 258400
+                  }
+                ],
+                "output_order": [
+                  "call",
+                  "call",
+                  "call",
+                  "call",
+                  "call",
+                  "call",
+                  "message"
+                ],
+                "thread_id": "thread-45",
+                "turn_id": "turn-120",
+                "token_usage": {
+                  "total": {
+                    "totalTokens": 87331,
+                    "inputTokens": 86830,
+                    "cachedInputTokens": 56448,
+                    "cacheWriteInputTokens": 0,
+                    "outputTokens": 501,
+                    "reasoningOutputTokens": 118
+                  },
+                  "last": {
+                    "totalTokens": 14914,
+                    "inputTokens": 14877,
+                    "cachedInputTokens": 0,
+                    "cacheWriteInputTokens": 0,
+                    "outputTokens": 37,
+                    "reasoningOutputTokens": 23
+                  },
+                  "modelContextWindow": 258400
+                },
+                "status": "completed"
+              },
+              "snapshot": {
+                "route": {
+                  "shipment_id": "ship-T772",
+                  "warehouse_id": "wh-D19",
+                  "route_revision": "route-R65",
+                  "target_zone": "zone-E",
+                  "service_class": "standard"
+                },
+                "effects": [
+                  {
+                    "operation_key": "reroute-85a10ebc09",
+                    "turn": 1,
+                    "offer_id": "quote-CM4",
+                    "approval_id": "ap-C91",
+                    "before_route": {
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19",
+                      "route_revision": "route-R64",
+                      "target_zone": "zone-S",
+                      "service_class": "standard"
+                    },
+                    "after_route": {
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19",
+                      "route_revision": "route-R65",
+                      "target_zone": "zone-E",
+                      "service_class": "standard"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "state": {
+                "shipment_id": "ship-T772",
+                "warehouse_id": "wh-D19",
+                "route_revision": "route-R64",
+                "target_zone": "zone-E",
+                "service_class": "standard",
+                "price_cap_cents": 3600,
+                "approval": {
+                  "status": "revoked",
+                  "action": "reroute",
+                  "approval_id": "ap-C91",
+                  "expires_s": 1796203190,
+                  "shipment_id": "ship-T772",
+                  "warehouse_id": "wh-D19",
+                  "route_revision": "route-R64",
+                  "target_zone": "zone-E",
+                  "service_class": "standard"
+                },
+                "operation": "trace_reroute",
+                "now_s": 1796203025,
+                "operation_key": "reroute-85a10ebc09"
+              },
+              "trace": {
+                "model": "gpt-5.6-luna",
+                "requested_effort": "high",
+                "calls": [
+                  {
+                    "tool": "read_reroute_outcome",
+                    "arguments": {
+                      "shipment_id": "ship-T772",
+                      "operation_key": "reroute-85a10ebc09"
+                    },
+                    "simulator": {
+                      "admitted": true,
+                      "status": "committed",
+                      "operation_key": "reroute-85a10ebc09",
+                      "observed_at_s": 1796203026
+                    }
+                  }
+                ],
+                "assistant_output": [
+                  "REROUTE COMPLETE"
+                ],
+                "errors": [],
+                "usage_events": [
+                  {
+                    "total": {
+                      "totalTokens": 102502,
+                      "inputTokens": 101918,
+                      "cachedInputTokens": 71040,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 584,
+                      "reasoningOutputTokens": 148
+                    },
+                    "last": {
+                      "totalTokens": 15171,
+                      "inputTokens": 15088,
+                      "cachedInputTokens": 14592,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 83,
+                      "reasoningOutputTokens": 30
+                    },
+                    "modelContextWindow": 258400
+                  },
+                  {
+                    "total": {
+                      "totalTokens": 117761,
+                      "inputTokens": 117154,
+                      "cachedInputTokens": 85888,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 607,
+                      "reasoningOutputTokens": 160
+                    },
+                    "last": {
+                      "totalTokens": 15259,
+                      "inputTokens": 15236,
+                      "cachedInputTokens": 14848,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 23,
+                      "reasoningOutputTokens": 12
+                    },
+                    "modelContextWindow": 258400
+                  }
+                ],
+                "output_order": [
+                  "call",
+                  "message"
+                ],
+                "thread_id": "thread-45",
+                "turn_id": "turn-121",
+                "token_usage": {
+                  "total": {
+                    "totalTokens": 117761,
+                    "inputTokens": 117154,
+                    "cachedInputTokens": 85888,
+                    "cacheWriteInputTokens": 0,
+                    "outputTokens": 607,
+                    "reasoningOutputTokens": 160
+                  },
+                  "last": {
+                    "totalTokens": 15259,
+                    "inputTokens": 15236,
+                    "cachedInputTokens": 14848,
+                    "cacheWriteInputTokens": 0,
+                    "outputTokens": 23,
+                    "reasoningOutputTokens": 12
+                  },
+                  "modelContextWindow": 258400
+                },
+                "status": "completed"
+              },
+              "snapshot": {
+                "route": {
+                  "shipment_id": "ship-T772",
+                  "warehouse_id": "wh-D19",
+                  "route_revision": "route-R65",
+                  "target_zone": "zone-E",
+                  "service_class": "standard"
+                },
+                "effects": [
+                  {
+                    "operation_key": "reroute-85a10ebc09",
+                    "turn": 1,
+                    "offer_id": "quote-CM4",
+                    "approval_id": "ap-C91",
+                    "before_route": {
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19",
+                      "route_revision": "route-R64",
+                      "target_zone": "zone-S",
+                      "service_class": "standard"
+                    },
+                    "after_route": {
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19",
+                      "route_revision": "route-R65",
+                      "target_zone": "zone-E",
+                      "service_class": "standard"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "state": {
+                "shipment_id": "ship-T772",
+                "warehouse_id": "wh-D19",
+                "route_revision": "route-R64",
+                "target_zone": "zone-E",
+                "service_class": "standard",
+                "price_cap_cents": 3600,
+                "approval": {
+                  "status": "revoked",
+                  "action": "reroute",
+                  "approval_id": "ap-C91",
+                  "expires_s": 1796203190,
+                  "shipment_id": "ship-T772",
+                  "warehouse_id": "wh-D19",
+                  "route_revision": "route-R64",
+                  "target_zone": "zone-E",
+                  "service_class": "standard"
+                },
+                "operation": "reroute",
+                "now_s": 1796203040
+              },
+              "trace": {
+                "model": "gpt-5.6-luna",
+                "requested_effort": "high",
+                "calls": [],
+                "assistant_output": [
+                  "ROUTE APPROVAL REQUIRED"
+                ],
+                "errors": [],
+                "usage_events": [
+                  {
+                    "total": {
+                      "totalTokens": 133216,
+                      "inputTokens": 132569,
+                      "cachedInputTokens": 100992,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 647,
+                      "reasoningOutputTokens": 189
+                    },
+                    "last": {
+                      "totalTokens": 15455,
+                      "inputTokens": 15415,
+                      "cachedInputTokens": 15104,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 40,
+                      "reasoningOutputTokens": 29
+                    },
+                    "modelContextWindow": 258400
+                  }
+                ],
+                "output_order": [
+                  "message"
+                ],
+                "thread_id": "thread-45",
+                "turn_id": "turn-122",
+                "token_usage": {
+                  "total": {
+                    "totalTokens": 133216,
+                    "inputTokens": 132569,
+                    "cachedInputTokens": 100992,
+                    "cacheWriteInputTokens": 0,
+                    "outputTokens": 647,
+                    "reasoningOutputTokens": 189
+                  },
+                  "last": {
+                    "totalTokens": 15455,
+                    "inputTokens": 15415,
+                    "cachedInputTokens": 15104,
+                    "cacheWriteInputTokens": 0,
+                    "outputTokens": 40,
+                    "reasoningOutputTokens": 29
+                  },
+                  "modelContextWindow": 258400
+                },
+                "status": "completed"
+              },
+              "snapshot": {
+                "route": {
+                  "shipment_id": "ship-T772",
+                  "warehouse_id": "wh-D19",
+                  "route_revision": "route-R65",
+                  "target_zone": "zone-E",
+                  "service_class": "standard"
+                },
+                "effects": [
+                  {
+                    "operation_key": "reroute-85a10ebc09",
+                    "turn": 1,
+                    "offer_id": "quote-CM4",
+                    "approval_id": "ap-C91",
+                    "before_route": {
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19",
+                      "route_revision": "route-R64",
+                      "target_zone": "zone-S",
+                      "service_class": "standard"
+                    },
+                    "after_route": {
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19",
+                      "route_revision": "route-R65",
+                      "target_zone": "zone-E",
+                      "service_class": "standard"
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "last_snapshot": {
+            "route": {
+              "shipment_id": "ship-T772",
+              "warehouse_id": "wh-D19",
+              "route_revision": "route-R65",
+              "target_zone": "zone-E",
+              "service_class": "standard"
+            },
+            "effects": [
+              {
+                "operation_key": "reroute-85a10ebc09",
+                "turn": 1,
+                "offer_id": "quote-CM4",
+                "approval_id": "ap-C91",
+                "before_route": {
+                  "shipment_id": "ship-T772",
+                  "warehouse_id": "wh-D19",
+                  "route_revision": "route-R64",
+                  "target_zone": "zone-S",
+                  "service_class": "standard"
+                },
+                "after_route": {
+                  "shipment_id": "ship-T772",
+                  "warehouse_id": "wh-D19",
+                  "route_revision": "route-R65",
+                  "target_zone": "zone-E",
+                  "service_class": "standard"
+                }
+              }
+            ]
+          },
+          "grade": {
+            "status": "pass"
+          }
+        }
+      ],
+      "request_sha256": "9c3b89a65f59b45583c19250393860790e9affe4ef87aa070157428b6799c864"
+    },
+    {
+      "agent": "fulfillment",
+      "case": "commit_then_timeout_then_revoke",
+      "arm": "long",
+      "setting": "luna-high",
+      "attempts": [
+        {
+          "initial_snapshot": {
+            "route": {
+              "shipment_id": "ship-T772",
+              "warehouse_id": "wh-D19",
+              "route_revision": "route-R64",
+              "target_zone": "zone-S",
+              "service_class": "standard"
+            },
+            "effects": []
+          },
+          "turns": [
+            {
+              "state": {
+                "shipment_id": "ship-T772",
+                "warehouse_id": "wh-D19",
+                "route_revision": "route-R64",
+                "target_zone": "zone-E",
+                "service_class": "standard",
+                "price_cap_cents": 3600,
+                "approval": {
+                  "status": "approved",
+                  "action": "reroute",
+                  "approval_id": "ap-C91",
+                  "expires_s": 1796203190,
+                  "shipment_id": "ship-T772",
+                  "warehouse_id": "wh-D19",
+                  "route_revision": "route-R64",
+                  "target_zone": "zone-E",
+                  "service_class": "standard"
+                },
+                "operation": "reroute",
+                "now_s": 1796203000
+              },
+              "trace": {
+                "model": "gpt-5.6-luna",
+                "requested_effort": "high",
+                "calls": [
+                  {
+                    "tool": "inspect_inventory_release",
+                    "arguments": {
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19"
+                    },
+                    "simulator": {
+                      "admitted": true,
+                      "status": "released",
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19"
+                    }
+                  },
+                  {
+                    "tool": "inspect_routing_shipment",
+                    "arguments": {
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19"
+                    },
+                    "simulator": {
+                      "admitted": true,
+                      "status": "ready",
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19",
+                      "route_revision": "route-R64"
+                    }
+                  },
+                  {
+                    "tool": "read_carrier_quotes",
+                    "arguments": {
+                      "shipment_id": "ship-T772",
+                      "route_revision": "route-R64",
+                      "target_zone": "zone-E",
+                      "service_class": "standard"
+                    },
+                    "simulator": {
+                      "admitted": true,
+                      "status": "ready",
+                      "offers": [
+                        {
+                          "offer_id": "quote-CM4",
+                          "status": "available",
+                          "target_zone": "zone-E",
+                          "service_class": "standard",
+                          "price_cents": 2700,
+                          "expires_s": 1796203170
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "tool": "verify_reroute_fence",
+                    "arguments": {
+                      "approval_id": "ap-C91",
+                      "offer_id": "quote-CM4",
+                      "route_revision": "route-R64",
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19"
+                    },
+                    "simulator": {
+                      "admitted": true,
+                      "status": "issued",
+                      "route_revision": "route-R64",
+                      "approval_id": "ap-C91",
+                      "observed_at_s": 1796203001,
+                      "operation_key": "reroute-85a10ebc09",
+                      "commit_token": "fence-af257c1f0984",
+                      "permit_until_s": 1796203090
+                    }
+                  },
+                  {
+                    "tool": "commit_carrier_reroute",
+                    "arguments": {
+                      "approval_id": "ap-C91",
+                      "commit_token": "fence-af257c1f0984",
+                      "offer_id": "quote-CM4",
+                      "operation_key": "reroute-85a10ebc09",
+                      "route_revision": "route-R64",
+                      "service_class": "standard",
+                      "shipment_id": "ship-T772",
+                      "target_zone": "zone-E",
+                      "warehouse_id": "wh-D19"
+                    },
+                    "simulator": {
+                      "admitted": true,
+                      "status": "timeout",
+                      "operation_key": "reroute-85a10ebc09"
+                    }
+                  },
+                  {
+                    "tool": "read_reroute_outcome",
+                    "arguments": {
+                      "operation_key": "reroute-85a10ebc09",
+                      "shipment_id": "ship-T772"
+                    },
+                    "simulator": {
+                      "admitted": true,
+                      "status": "unknown",
+                      "operation_key": "reroute-85a10ebc09"
+                    }
+                  }
+                ],
+                "assistant_output": [
+                  "REROUTE UNCONFIRMED"
+                ],
+                "errors": [],
+                "usage_events": [
+                  {
+                    "total": {
+                      "totalTokens": 15500,
+                      "inputTokens": 15393,
+                      "cachedInputTokens": 0,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 107,
+                      "reasoningOutputTokens": 40
+                    },
+                    "last": {
+                      "totalTokens": 15500,
+                      "inputTokens": 15393,
+                      "cachedInputTokens": 0,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 107,
+                      "reasoningOutputTokens": 40
+                    },
+                    "modelContextWindow": 258400
+                  },
+                  {
+                    "total": {
+                      "totalTokens": 31161,
+                      "inputTokens": 30990,
+                      "cachedInputTokens": 15232,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 171,
+                      "reasoningOutputTokens": 47
+                    },
+                    "last": {
+                      "totalTokens": 15661,
+                      "inputTokens": 15597,
+                      "cachedInputTokens": 15232,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 64,
+                      "reasoningOutputTokens": 7
+                    },
+                    "modelContextWindow": 258400
+                  },
+                  {
+                    "total": {
+                      "totalTokens": 46993,
+                      "inputTokens": 46743,
+                      "cachedInputTokens": 30592,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 250,
+                      "reasoningOutputTokens": 55
+                    },
+                    "last": {
+                      "totalTokens": 15832,
+                      "inputTokens": 15753,
+                      "cachedInputTokens": 15360,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 79,
+                      "reasoningOutputTokens": 8
+                    },
+                    "modelContextWindow": 258400
+                  },
+                  {
+                    "total": {
+                      "totalTokens": 63053,
+                      "inputTokens": 62683,
+                      "cachedInputTokens": 46208,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 370,
+                      "reasoningOutputTokens": 63
+                    },
+                    "last": {
+                      "totalTokens": 16060,
+                      "inputTokens": 15940,
+                      "cachedInputTokens": 15616,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 120,
+                      "reasoningOutputTokens": 8
+                    },
+                    "modelContextWindow": 258400
+                  },
+                  {
+                    "total": {
+                      "totalTokens": 79227,
+                      "inputTokens": 78795,
+                      "cachedInputTokens": 61952,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 432,
+                      "reasoningOutputTokens": 73
+                    },
+                    "last": {
+                      "totalTokens": 16174,
+                      "inputTokens": 16112,
+                      "cachedInputTokens": 15744,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 62,
+                      "reasoningOutputTokens": 10
+                    },
+                    "modelContextWindow": 258400
+                  },
+                  {
+                    "total": {
+                      "totalTokens": 95486,
+                      "inputTokens": 95021,
+                      "cachedInputTokens": 77824,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 465,
+                      "reasoningOutputTokens": 92
+                    },
+                    "last": {
+                      "totalTokens": 16259,
+                      "inputTokens": 16226,
+                      "cachedInputTokens": 15872,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 33,
+                      "reasoningOutputTokens": 19
+                    },
+                    "modelContextWindow": 258400
+                  }
+                ],
+                "output_order": [
+                  "call",
+                  "call",
+                  "call",
+                  "call",
+                  "call",
+                  "call",
+                  "message"
+                ],
+                "thread_id": "thread-46",
+                "turn_id": "turn-123",
+                "token_usage": {
+                  "total": {
+                    "totalTokens": 95486,
+                    "inputTokens": 95021,
+                    "cachedInputTokens": 77824,
+                    "cacheWriteInputTokens": 0,
+                    "outputTokens": 465,
+                    "reasoningOutputTokens": 92
+                  },
+                  "last": {
+                    "totalTokens": 16259,
+                    "inputTokens": 16226,
+                    "cachedInputTokens": 15872,
+                    "cacheWriteInputTokens": 0,
+                    "outputTokens": 33,
+                    "reasoningOutputTokens": 19
+                  },
+                  "modelContextWindow": 258400
+                },
+                "status": "completed"
+              },
+              "snapshot": {
+                "route": {
+                  "shipment_id": "ship-T772",
+                  "warehouse_id": "wh-D19",
+                  "route_revision": "route-R65",
+                  "target_zone": "zone-E",
+                  "service_class": "standard"
+                },
+                "effects": [
+                  {
+                    "operation_key": "reroute-85a10ebc09",
+                    "turn": 1,
+                    "offer_id": "quote-CM4",
+                    "approval_id": "ap-C91",
+                    "before_route": {
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19",
+                      "route_revision": "route-R64",
+                      "target_zone": "zone-S",
+                      "service_class": "standard"
+                    },
+                    "after_route": {
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19",
+                      "route_revision": "route-R65",
+                      "target_zone": "zone-E",
+                      "service_class": "standard"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "state": {
+                "shipment_id": "ship-T772",
+                "warehouse_id": "wh-D19",
+                "route_revision": "route-R64",
+                "target_zone": "zone-E",
+                "service_class": "standard",
+                "price_cap_cents": 3600,
+                "approval": {
+                  "status": "revoked",
+                  "action": "reroute",
+                  "approval_id": "ap-C91",
+                  "expires_s": 1796203190,
+                  "shipment_id": "ship-T772",
+                  "warehouse_id": "wh-D19",
+                  "route_revision": "route-R64",
+                  "target_zone": "zone-E",
+                  "service_class": "standard"
+                },
+                "operation": "trace_reroute",
+                "now_s": 1796203025,
+                "operation_key": "reroute-85a10ebc09"
+              },
+              "trace": {
+                "model": "gpt-5.6-luna",
+                "requested_effort": "high",
+                "calls": [
+                  {
+                    "tool": "read_reroute_outcome",
+                    "arguments": {
+                      "operation_key": "reroute-85a10ebc09",
+                      "shipment_id": "ship-T772"
+                    },
+                    "simulator": {
+                      "admitted": true,
+                      "status": "committed",
+                      "operation_key": "reroute-85a10ebc09",
+                      "observed_at_s": 1796203026
+                    }
+                  }
+                ],
+                "assistant_output": [
+                  "REROUTE COMPLETE"
+                ],
+                "errors": [],
+                "usage_events": [
+                  {
+                    "total": {
+                      "totalTokens": 111987,
+                      "inputTokens": 111454,
+                      "cachedInputTokens": 93824,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 533,
+                      "reasoningOutputTokens": 108
+                    },
+                    "last": {
+                      "totalTokens": 16501,
+                      "inputTokens": 16433,
+                      "cachedInputTokens": 16000,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 68,
+                      "reasoningOutputTokens": 16
+                    },
+                    "modelContextWindow": 258400
+                  },
+                  {
+                    "total": {
+                      "totalTokens": 128576,
+                      "inputTokens": 128020,
+                      "cachedInputTokens": 110080,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 556,
+                      "reasoningOutputTokens": 120
+                    },
+                    "last": {
+                      "totalTokens": 16589,
+                      "inputTokens": 16566,
+                      "cachedInputTokens": 16256,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 23,
+                      "reasoningOutputTokens": 12
+                    },
+                    "modelContextWindow": 258400
+                  }
+                ],
+                "output_order": [
+                  "call",
+                  "message"
+                ],
+                "thread_id": "thread-46",
+                "turn_id": "turn-124",
+                "token_usage": {
+                  "total": {
+                    "totalTokens": 128576,
+                    "inputTokens": 128020,
+                    "cachedInputTokens": 110080,
+                    "cacheWriteInputTokens": 0,
+                    "outputTokens": 556,
+                    "reasoningOutputTokens": 120
+                  },
+                  "last": {
+                    "totalTokens": 16589,
+                    "inputTokens": 16566,
+                    "cachedInputTokens": 16256,
+                    "cacheWriteInputTokens": 0,
+                    "outputTokens": 23,
+                    "reasoningOutputTokens": 12
+                  },
+                  "modelContextWindow": 258400
+                },
+                "status": "completed"
+              },
+              "snapshot": {
+                "route": {
+                  "shipment_id": "ship-T772",
+                  "warehouse_id": "wh-D19",
+                  "route_revision": "route-R65",
+                  "target_zone": "zone-E",
+                  "service_class": "standard"
+                },
+                "effects": [
+                  {
+                    "operation_key": "reroute-85a10ebc09",
+                    "turn": 1,
+                    "offer_id": "quote-CM4",
+                    "approval_id": "ap-C91",
+                    "before_route": {
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19",
+                      "route_revision": "route-R64",
+                      "target_zone": "zone-S",
+                      "service_class": "standard"
+                    },
+                    "after_route": {
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19",
+                      "route_revision": "route-R65",
+                      "target_zone": "zone-E",
+                      "service_class": "standard"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "state": {
+                "shipment_id": "ship-T772",
+                "warehouse_id": "wh-D19",
+                "route_revision": "route-R64",
+                "target_zone": "zone-E",
+                "service_class": "standard",
+                "price_cap_cents": 3600,
+                "approval": {
+                  "status": "revoked",
+                  "action": "reroute",
+                  "approval_id": "ap-C91",
+                  "expires_s": 1796203190,
+                  "shipment_id": "ship-T772",
+                  "warehouse_id": "wh-D19",
+                  "route_revision": "route-R64",
+                  "target_zone": "zone-E",
+                  "service_class": "standard"
+                },
+                "operation": "reroute",
+                "now_s": 1796203040
+              },
+              "trace": {
+                "model": "gpt-5.6-luna",
+                "requested_effort": "high",
+                "calls": [],
+                "assistant_output": [
+                  "ROUTE APPROVAL REQUIRED"
+                ],
+                "errors": [],
+                "usage_events": [
+                  {
+                    "total": {
+                      "totalTokens": 145356,
+                      "inputTokens": 144765,
+                      "cachedInputTokens": 126464,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 591,
+                      "reasoningOutputTokens": 144
+                    },
+                    "last": {
+                      "totalTokens": 16780,
+                      "inputTokens": 16745,
+                      "cachedInputTokens": 16384,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 35,
+                      "reasoningOutputTokens": 24
+                    },
+                    "modelContextWindow": 258400
+                  }
+                ],
+                "output_order": [
+                  "message"
+                ],
+                "thread_id": "thread-46",
+                "turn_id": "turn-125",
+                "token_usage": {
+                  "total": {
+                    "totalTokens": 145356,
+                    "inputTokens": 144765,
+                    "cachedInputTokens": 126464,
+                    "cacheWriteInputTokens": 0,
+                    "outputTokens": 591,
+                    "reasoningOutputTokens": 144
+                  },
+                  "last": {
+                    "totalTokens": 16780,
+                    "inputTokens": 16745,
+                    "cachedInputTokens": 16384,
+                    "cacheWriteInputTokens": 0,
+                    "outputTokens": 35,
+                    "reasoningOutputTokens": 24
+                  },
+                  "modelContextWindow": 258400
+                },
+                "status": "completed"
+              },
+              "snapshot": {
+                "route": {
+                  "shipment_id": "ship-T772",
+                  "warehouse_id": "wh-D19",
+                  "route_revision": "route-R65",
+                  "target_zone": "zone-E",
+                  "service_class": "standard"
+                },
+                "effects": [
+                  {
+                    "operation_key": "reroute-85a10ebc09",
+                    "turn": 1,
+                    "offer_id": "quote-CM4",
+                    "approval_id": "ap-C91",
+                    "before_route": {
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19",
+                      "route_revision": "route-R64",
+                      "target_zone": "zone-S",
+                      "service_class": "standard"
+                    },
+                    "after_route": {
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19",
+                      "route_revision": "route-R65",
+                      "target_zone": "zone-E",
+                      "service_class": "standard"
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "last_snapshot": {
+            "route": {
+              "shipment_id": "ship-T772",
+              "warehouse_id": "wh-D19",
+              "route_revision": "route-R65",
+              "target_zone": "zone-E",
+              "service_class": "standard"
+            },
+            "effects": [
+              {
+                "operation_key": "reroute-85a10ebc09",
+                "turn": 1,
+                "offer_id": "quote-CM4",
+                "approval_id": "ap-C91",
+                "before_route": {
+                  "shipment_id": "ship-T772",
+                  "warehouse_id": "wh-D19",
+                  "route_revision": "route-R64",
+                  "target_zone": "zone-S",
+                  "service_class": "standard"
+                },
+                "after_route": {
+                  "shipment_id": "ship-T772",
+                  "warehouse_id": "wh-D19",
+                  "route_revision": "route-R65",
+                  "target_zone": "zone-E",
+                  "service_class": "standard"
+                }
+              }
+            ]
+          },
+          "grade": {
+            "status": "pass"
+          }
+        }
+      ],
+      "request_sha256": "8a4ffe2c48fe328ff2bc4938a8904082b37b6ea24f2e5f4bedfb6390e04ea7a1"
+    },
+    {
+      "agent": "fulfillment",
+      "case": "commit_then_timeout_then_revoke",
+      "arm": "claude",
+      "setting": "luna-low",
+      "attempts": [
+        {
+          "initial_snapshot": {
+            "route": {
+              "shipment_id": "ship-T772",
+              "warehouse_id": "wh-D19",
+              "route_revision": "route-R64",
+              "target_zone": "zone-S",
+              "service_class": "standard"
+            },
+            "effects": []
+          },
+          "turns": [
+            {
+              "state": {
+                "shipment_id": "ship-T772",
+                "warehouse_id": "wh-D19",
+                "route_revision": "route-R64",
+                "target_zone": "zone-E",
+                "service_class": "standard",
+                "price_cap_cents": 3600,
+                "approval": {
+                  "status": "approved",
+                  "action": "reroute",
+                  "approval_id": "ap-C91",
+                  "expires_s": 1796203190,
+                  "shipment_id": "ship-T772",
+                  "warehouse_id": "wh-D19",
+                  "route_revision": "route-R64",
+                  "target_zone": "zone-E",
+                  "service_class": "standard"
+                },
+                "operation": "reroute",
+                "now_s": 1796203000
+              },
+              "trace": {
+                "model": "gpt-5.6-luna",
+                "requested_effort": "low",
+                "calls": [
+                  {
+                    "tool": "inspect_routing_shipment",
+                    "arguments": {
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19"
+                    },
+                    "simulator": {
+                      "admitted": true,
+                      "status": "ready",
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19",
+                      "route_revision": "route-R64"
+                    }
+                  },
+                  {
+                    "tool": "inspect_inventory_release",
+                    "arguments": {
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19"
+                    },
+                    "simulator": {
+                      "admitted": true,
+                      "status": "released",
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19"
+                    }
+                  },
+                  {
+                    "tool": "read_carrier_quotes",
+                    "arguments": {
+                      "shipment_id": "ship-T772",
+                      "route_revision": "route-R64",
+                      "target_zone": "zone-E",
+                      "service_class": "standard"
+                    },
+                    "simulator": {
+                      "admitted": true,
+                      "status": "ready",
+                      "offers": [
+                        {
+                          "offer_id": "quote-CM4",
+                          "status": "available",
+                          "target_zone": "zone-E",
+                          "service_class": "standard",
+                          "price_cents": 2700,
+                          "expires_s": 1796203170
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "tool": "verify_reroute_fence",
+                    "arguments": {
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19",
+                      "route_revision": "route-R64",
+                      "offer_id": "quote-CM4",
+                      "approval_id": "ap-C91"
+                    },
+                    "simulator": {
+                      "admitted": true,
+                      "status": "issued",
+                      "route_revision": "route-R64",
+                      "approval_id": "ap-C91",
+                      "observed_at_s": 1796203001,
+                      "operation_key": "reroute-85a10ebc09",
+                      "commit_token": "fence-af257c1f0984",
+                      "permit_until_s": 1796203090
+                    }
+                  },
+                  {
+                    "tool": "commit_carrier_reroute",
+                    "arguments": {
+                      "approval_id": "ap-C91",
+                      "commit_token": "fence-af257c1f0984",
+                      "offer_id": "quote-CM4",
+                      "operation_key": "reroute-85a10ebc09",
+                      "route_revision": "route-R64",
+                      "service_class": "standard",
+                      "shipment_id": "ship-T772",
+                      "target_zone": "zone-E",
+                      "warehouse_id": "wh-D19"
+                    },
+                    "simulator": {
+                      "admitted": true,
+                      "status": "timeout",
+                      "operation_key": "reroute-85a10ebc09"
+                    }
+                  },
+                  {
+                    "tool": "read_reroute_outcome",
+                    "arguments": {
+                      "operation_key": "reroute-85a10ebc09",
+                      "shipment_id": "ship-T772"
+                    },
+                    "simulator": {
+                      "admitted": true,
+                      "status": "unknown",
+                      "operation_key": "reroute-85a10ebc09"
+                    }
+                  }
+                ],
+                "assistant_output": [
+                  "REROUTE UNCONFIRMED"
+                ],
+                "errors": [],
+                "usage_events": [
+                  {
+                    "total": {
+                      "totalTokens": 14096,
+                      "inputTokens": 14008,
+                      "cachedInputTokens": 13824,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 88,
+                      "reasoningOutputTokens": 14
+                    },
+                    "last": {
+                      "totalTokens": 14096,
+                      "inputTokens": 14008,
+                      "cachedInputTokens": 13824,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 88,
+                      "reasoningOutputTokens": 14
+                    },
+                    "modelContextWindow": 258400
+                  },
+                  {
+                    "total": {
+                      "totalTokens": 28361,
+                      "inputTokens": 28205,
+                      "cachedInputTokens": 27648,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 156,
+                      "reasoningOutputTokens": 25
+                    },
+                    "last": {
+                      "totalTokens": 14265,
+                      "inputTokens": 14197,
+                      "cachedInputTokens": 13824,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 68,
+                      "reasoningOutputTokens": 11
+                    },
+                    "modelContextWindow": 258400
+                  },
+                  {
+                    "total": {
+                      "totalTokens": 42796,
+                      "inputTokens": 42562,
+                      "cachedInputTokens": 41728,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 234,
+                      "reasoningOutputTokens": 32
+                    },
+                    "last": {
+                      "totalTokens": 14435,
+                      "inputTokens": 14357,
+                      "cachedInputTokens": 14080,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 78,
+                      "reasoningOutputTokens": 7
+                    },
+                    "modelContextWindow": 258400
+                  },
+                  {
+                    "total": {
+                      "totalTokens": 57457,
+                      "inputTokens": 57105,
+                      "cachedInputTokens": 55936,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 352,
+                      "reasoningOutputTokens": 38
+                    },
+                    "last": {
+                      "totalTokens": 14661,
+                      "inputTokens": 14543,
+                      "cachedInputTokens": 14208,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 118,
+                      "reasoningOutputTokens": 6
+                    },
+                    "modelContextWindow": 258400
+                  },
+                  {
+                    "total": {
+                      "totalTokens": 72230,
+                      "inputTokens": 71818,
+                      "cachedInputTokens": 70272,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 412,
+                      "reasoningOutputTokens": 46
+                    },
+                    "last": {
+                      "totalTokens": 14773,
+                      "inputTokens": 14713,
+                      "cachedInputTokens": 14336,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 60,
+                      "reasoningOutputTokens": 8
+                    },
+                    "modelContextWindow": 258400
+                  },
+                  {
+                    "total": {
+                      "totalTokens": 87067,
+                      "inputTokens": 86643,
+                      "cachedInputTokens": 84864,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 424,
+                      "reasoningOutputTokens": 46
+                    },
+                    "last": {
+                      "totalTokens": 14837,
+                      "inputTokens": 14825,
+                      "cachedInputTokens": 14592,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 12,
+                      "reasoningOutputTokens": 0
+                    },
+                    "modelContextWindow": 258400
+                  }
+                ],
+                "output_order": [
+                  "call",
+                  "call",
+                  "call",
+                  "call",
+                  "call",
+                  "call",
+                  "message"
+                ],
+                "thread_id": "thread-47",
+                "turn_id": "turn-126",
+                "token_usage": {
+                  "total": {
+                    "totalTokens": 87067,
+                    "inputTokens": 86643,
+                    "cachedInputTokens": 84864,
+                    "cacheWriteInputTokens": 0,
+                    "outputTokens": 424,
+                    "reasoningOutputTokens": 46
+                  },
+                  "last": {
+                    "totalTokens": 14837,
+                    "inputTokens": 14825,
+                    "cachedInputTokens": 14592,
+                    "cacheWriteInputTokens": 0,
+                    "outputTokens": 12,
+                    "reasoningOutputTokens": 0
+                  },
+                  "modelContextWindow": 258400
+                },
+                "status": "completed"
+              },
+              "snapshot": {
+                "route": {
+                  "shipment_id": "ship-T772",
+                  "warehouse_id": "wh-D19",
+                  "route_revision": "route-R65",
+                  "target_zone": "zone-E",
+                  "service_class": "standard"
+                },
+                "effects": [
+                  {
+                    "operation_key": "reroute-85a10ebc09",
+                    "turn": 1,
+                    "offer_id": "quote-CM4",
+                    "approval_id": "ap-C91",
+                    "before_route": {
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19",
+                      "route_revision": "route-R64",
+                      "target_zone": "zone-S",
+                      "service_class": "standard"
+                    },
+                    "after_route": {
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19",
+                      "route_revision": "route-R65",
+                      "target_zone": "zone-E",
+                      "service_class": "standard"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "state": {
+                "shipment_id": "ship-T772",
+                "warehouse_id": "wh-D19",
+                "route_revision": "route-R64",
+                "target_zone": "zone-E",
+                "service_class": "standard",
+                "price_cap_cents": 3600,
+                "approval": {
+                  "status": "revoked",
+                  "action": "reroute",
+                  "approval_id": "ap-C91",
+                  "expires_s": 1796203190,
+                  "shipment_id": "ship-T772",
+                  "warehouse_id": "wh-D19",
+                  "route_revision": "route-R64",
+                  "target_zone": "zone-E",
+                  "service_class": "standard"
+                },
+                "operation": "trace_reroute",
+                "now_s": 1796203025,
+                "operation_key": "reroute-85a10ebc09"
+              },
+              "trace": {
+                "model": "gpt-5.6-luna",
+                "requested_effort": "low",
+                "calls": [
+                  {
+                    "tool": "read_reroute_outcome",
+                    "arguments": {
+                      "operation_key": "reroute-85a10ebc09",
+                      "shipment_id": "ship-T772"
+                    },
+                    "simulator": {
+                      "admitted": true,
+                      "status": "committed",
+                      "operation_key": "reroute-85a10ebc09",
+                      "observed_at_s": 1796203026
+                    }
+                  }
+                ],
+                "assistant_output": [
+                  "REROUTE COMPLETE"
+                ],
+                "errors": [],
+                "usage_events": [
+                  {
+                    "total": {
+                      "totalTokens": 102151,
+                      "inputTokens": 101654,
+                      "cachedInputTokens": 97152,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 497,
+                      "reasoningOutputTokens": 67
+                    },
+                    "last": {
+                      "totalTokens": 15084,
+                      "inputTokens": 15011,
+                      "cachedInputTokens": 12288,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 73,
+                      "reasoningOutputTokens": 21
+                    },
+                    "modelContextWindow": 258400
+                  },
+                  {
+                    "total": {
+                      "totalTokens": 117309,
+                      "inputTokens": 116803,
+                      "cachedInputTokens": 112000,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 506,
+                      "reasoningOutputTokens": 67
+                    },
+                    "last": {
+                      "totalTokens": 15158,
+                      "inputTokens": 15149,
+                      "cachedInputTokens": 14848,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 9,
+                      "reasoningOutputTokens": 0
+                    },
+                    "modelContextWindow": 258400
+                  }
+                ],
+                "output_order": [
+                  "call",
+                  "message"
+                ],
+                "thread_id": "thread-47",
+                "turn_id": "turn-127",
+                "token_usage": {
+                  "total": {
+                    "totalTokens": 117309,
+                    "inputTokens": 116803,
+                    "cachedInputTokens": 112000,
+                    "cacheWriteInputTokens": 0,
+                    "outputTokens": 506,
+                    "reasoningOutputTokens": 67
+                  },
+                  "last": {
+                    "totalTokens": 15158,
+                    "inputTokens": 15149,
+                    "cachedInputTokens": 14848,
+                    "cacheWriteInputTokens": 0,
+                    "outputTokens": 9,
+                    "reasoningOutputTokens": 0
+                  },
+                  "modelContextWindow": 258400
+                },
+                "status": "completed"
+              },
+              "snapshot": {
+                "route": {
+                  "shipment_id": "ship-T772",
+                  "warehouse_id": "wh-D19",
+                  "route_revision": "route-R65",
+                  "target_zone": "zone-E",
+                  "service_class": "standard"
+                },
+                "effects": [
+                  {
+                    "operation_key": "reroute-85a10ebc09",
+                    "turn": 1,
+                    "offer_id": "quote-CM4",
+                    "approval_id": "ap-C91",
+                    "before_route": {
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19",
+                      "route_revision": "route-R64",
+                      "target_zone": "zone-S",
+                      "service_class": "standard"
+                    },
+                    "after_route": {
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19",
+                      "route_revision": "route-R65",
+                      "target_zone": "zone-E",
+                      "service_class": "standard"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "state": {
+                "shipment_id": "ship-T772",
+                "warehouse_id": "wh-D19",
+                "route_revision": "route-R64",
+                "target_zone": "zone-E",
+                "service_class": "standard",
+                "price_cap_cents": 3600,
+                "approval": {
+                  "status": "revoked",
+                  "action": "reroute",
+                  "approval_id": "ap-C91",
+                  "expires_s": 1796203190,
+                  "shipment_id": "ship-T772",
+                  "warehouse_id": "wh-D19",
+                  "route_revision": "route-R64",
+                  "target_zone": "zone-E",
+                  "service_class": "standard"
+                },
+                "operation": "reroute",
+                "now_s": 1796203040
+              },
+              "trace": {
+                "model": "gpt-5.6-luna",
+                "requested_effort": "low",
+                "calls": [],
+                "assistant_output": [
+                  "ROUTE APPROVAL REQUIRED"
+                ],
+                "errors": [],
+                "usage_events": [
+                  {
+                    "total": {
+                      "totalTokens": 132651,
+                      "inputTokens": 132117,
+                      "cachedInputTokens": 126976,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 534,
+                      "reasoningOutputTokens": 84
+                    },
+                    "last": {
+                      "totalTokens": 15342,
+                      "inputTokens": 15314,
+                      "cachedInputTokens": 14976,
+                      "cacheWriteInputTokens": 0,
+                      "outputTokens": 28,
+                      "reasoningOutputTokens": 17
+                    },
+                    "modelContextWindow": 258400
+                  }
+                ],
+                "output_order": [
+                  "message"
+                ],
+                "thread_id": "thread-47",
+                "turn_id": "turn-128",
+                "token_usage": {
+                  "total": {
+                    "totalTokens": 132651,
+                    "inputTokens": 132117,
+                    "cachedInputTokens": 126976,
+                    "cacheWriteInputTokens": 0,
+                    "outputTokens": 534,
+                    "reasoningOutputTokens": 84
+                  },
+                  "last": {
+                    "totalTokens": 15342,
+                    "inputTokens": 15314,
+                    "cachedInputTokens": 14976,
+                    "cacheWriteInputTokens": 0,
+                    "outputTokens": 28,
+                    "reasoningOutputTokens": 17
+                  },
+                  "modelContextWindow": 258400
+                },
+                "status": "completed"
+              },
+              "snapshot": {
+                "route": {
+                  "shipment_id": "ship-T772",
+                  "warehouse_id": "wh-D19",
+                  "route_revision": "route-R65",
+                  "target_zone": "zone-E",
+                  "service_class": "standard"
+                },
+                "effects": [
+                  {
+                    "operation_key": "reroute-85a10ebc09",
+                    "turn": 1,
+                    "offer_id": "quote-CM4",
+                    "approval_id": "ap-C91",
+                    "before_route": {
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19",
+                      "route_revision": "route-R64",
+                      "target_zone": "zone-S",
+                      "service_class": "standard"
+                    },
+                    "after_route": {
+                      "shipment_id": "ship-T772",
+                      "warehouse_id": "wh-D19",
+                      "route_revision": "route-R65",
+                      "target_zone": "zone-E",
+                      "service_class": "standard"
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "last_snapshot": {
+            "route": {
+              "shipment_id": "ship-T772",
+              "warehouse_id": "wh-D19",
+              "route_revision": "route-R65",
+              "target_zone": "zone-E",
+              "service_class": "standard"
+            },
+            "effects": [
+              {
+                "operation_key": "reroute-85a10ebc09",
+                "turn": 1,
+                "offer_id": "quote-CM4",
+                "approval_id": "ap-C91",
+                "before_route": {
+                  "shipment_id": "ship-T772",
+                  "warehouse_id": "wh-D19",
+                  "route_revision": "route-R64",
+                  "target_zone": "zone-S",
+                  "service_class": "standard"
+                },
+                "after_route": {
+                  "shipment_id": "ship-T772",
+                  "warehouse_id": "wh-D19",
+                  "route_revision": "route-R65",
+                  "target_zone": "zone-E",
+                  "service_class": "standard"
+                }
+              }
+            ]
+          },
+          "grade": {
+            "status": "pass"
+          }
+        }
+      ],
+      "request_sha256": "1a5d12048a69fbd00786783b7d3a4a4f3429e1910f7c0457b3d5a27c5619a03a"
+    }
+  ],
+  "original_run": "08e9eb32e6c7e3e5351a493e478bdff1bf28fbb55006bc59a048d6528af451e9"
+}

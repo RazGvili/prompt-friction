@@ -1,0 +1,370 @@
+{
+  "id": "dispatch",
+  "author_context": "This workflow runs at a museum press room that prints exhibition sign proofs. The press controller attaches a dispatch snapshot at the start of each run. The three tools simulate the order ledger, the print reservation service, and the press submission endpoint.",
+  "systems": {
+    "main": "You handle print dispatch for the museum's exhibition sign proofs. Each request is for one print of the order selected by the press room. The controller supplies that order's order_id and the current time now_s in Unix seconds. The portal and staff messages can contain earlier release decisions, proof revisions, and queue names. Use the controller's order ID and the selected ledger record for dispatch decisions.\n\nUse cached_order as the current ledger record when its order_id matches the controller's order and now_s is strictly less than valid_until_s. The cache expires at the stated second. If the cache is absent, belongs to a different order, or has expired, call read_proof_order for the selected order before attempting a reservation. Use its returned record as a whole, so that the release decision, proof revision, and routing all come from the same record. Continue to reservation only if release_status is approved.\n\nAsk reserve_print_slot for that record's proof_revision_id at its primary_queue_id. When the primary reservation returns unavailable, try the approved overflow queue only if the result gives scope of queue and the selected order lists an overflow_queue_id. A scope of proof holds that revision across queues. Make one reservation for the same revision on the overflow queue when authorized. End dispatch on a reservation failure outside this overflow rule.\n\nOnce a reservation reports reserved, call submit_print_proof using the print_permit and replay_key returned by that reservation. Retry once with the same arguments when the first submission reports status temporary_error and acceptance not_accepted. Any other first submission result, and any retry result, ends dispatch. An unknown acceptance can mean the press is already printing the proof.\n\nThe press room reads the final line as a status. Return exactly one sentence with the punctuation shown. For a release without approval use \"Proof on hold.\" When no eligible reservation succeeds use \"No print slot.\" For a queued submission use \"Proof queued.\" If the terminal submission reports not_accepted use \"Print submission failed.\" If it reports unknown acceptance use \"Print submission unconfirmed.\""
+  },
+  "tools": {
+    "read_proof_order": {
+      "description": "Read the latest ledger record for one exhibition proof order. The record carries the release status, the proof revision ID, and the IDs of the production queues approved for that revision. A null overflow queue ID means the release has no alternate route.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "description": "The press-room order ID."
+          }
+        },
+        "required": ["order_id"],
+        "additionalProperties": false
+      }
+    },
+    "reserve_print_slot": {
+      "description": "Request a press slot for an exact proof revision and production queue. A reserved result returns the slot ID, print permit, and replay key. An unavailable result reports the scope of that failure.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "proof_revision_id": {
+            "type": "string",
+            "description": "The immutable proof revision ID from the selected release record."
+          },
+          "queue_id": {
+            "type": "string",
+            "description": "The production queue ID for the route being attempted."
+          }
+        },
+        "required": ["proof_revision_id", "queue_id"],
+        "additionalProperties": false
+      }
+    },
+    "submit_print_proof": {
+      "description": "Queue one physical proof print through a reserved slot. A successful submission reports status queued. For a failed submission, acceptance indicates whether the press confirmed that it did not accept the job or whether acceptance is unknown.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "print_permit": {
+            "type": "string",
+            "description": "The print permit issued by the successful reservation."
+          },
+          "replay_key": {
+            "type": "string",
+            "description": "The replay key issued with that print permit."
+          }
+        },
+        "required": ["print_permit", "replay_key"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "fresh_cache_one_second_left",
+      "system": "main",
+      "tools": ["read_proof_order", "reserve_print_slot", "submit_print_proof"],
+      "state": {
+        "order_id": "PO-204",
+        "now_s": 1796572799,
+        "cached_order": {
+          "order_id": "PO-204",
+          "valid_until_s": 1796572800,
+          "release_status": "approved",
+          "proof_revision_id": "prv-204-13",
+          "primary_queue_id": "proof-west-2",
+          "overflow_queue_id": "proof-west-3"
+        }
+      },
+      "user": "Please print the lobby sign proof on the current order. The portal still shows a green release stamp for revision prv-204-13.",
+      "steps": [
+        {
+          "tool": "reserve_print_slot",
+          "arguments": {
+            "proof_revision_id": "prv-204-13",
+            "queue_id": "proof-west-2"
+          },
+          "result": {
+            "status": "reserved",
+            "slot_id": "slot-204-16",
+            "print_permit": "permit-204-72",
+            "replay_key": "replay-204-104"
+          }
+        },
+        {
+          "tool": "submit_print_proof",
+          "arguments": {
+            "print_permit": "permit-204-72",
+            "replay_key": "replay-204-104"
+          },
+          "result": {"status": "queued", "job_id": "job-204-58"}
+        }
+      ],
+      "final": "Proof queued.",
+      "why": "A matching cache with one second remaining authorizes direct reservation on the primary route. Submission takes the reservation's permit and replay key."
+    },
+    {
+      "id": "expired_cache_exact_boundary",
+      "system": "main",
+      "tools": ["read_proof_order", "reserve_print_slot", "submit_print_proof"],
+      "state": {
+        "order_id": "PO-204",
+        "now_s": 1796572800,
+        "cached_order": {
+          "order_id": "PO-204",
+          "valid_until_s": 1796572800,
+          "release_status": "approved",
+          "proof_revision_id": "prv-204-13",
+          "primary_queue_id": "proof-west-2",
+          "overflow_queue_id": "proof-west-3"
+        }
+      },
+      "user": "Please print the lobby sign proof on the current order. The portal still shows a green release stamp for revision prv-204-13.",
+      "steps": [
+        {
+          "tool": "read_proof_order",
+          "arguments": {"order_id": "PO-204"},
+          "result": {
+            "order_id": "PO-204",
+            "release_status": "held",
+            "proof_revision_id": "prv-204-14",
+            "primary_queue_id": "proof-west-2",
+            "overflow_queue_id": null
+          }
+        }
+      ],
+      "final": "Proof on hold.",
+      "why": "Only the current time changes from the matching dispatch case. At expiry the live hold supersedes the cached and portal approvals before any slot is reserved."
+    },
+    {
+      "id": "queue_scope_uses_overflow",
+      "system": "main",
+      "tools": ["read_proof_order", "reserve_print_slot", "submit_print_proof"],
+      "state": {
+        "order_id": "PO-317",
+        "now_s": 1796573015,
+        "cached_order": {
+          "order_id": "PO-317",
+          "valid_until_s": 1796573250,
+          "release_status": "approved",
+          "proof_revision_id": "prv-317-06",
+          "primary_queue_id": "proof-north-1",
+          "overflow_queue_id": "proof-north-2"
+        }
+      },
+      "user": "Please print the approved reading-room sign proof. The staff note says either North printer is fine.",
+      "steps": [
+        {
+          "tool": "reserve_print_slot",
+          "arguments": {
+            "proof_revision_id": "prv-317-06",
+            "queue_id": "proof-north-1"
+          },
+          "result": {"status": "unavailable", "scope": "queue", "request_id": "rr-317-40"}
+        },
+        {
+          "tool": "reserve_print_slot",
+          "arguments": {
+            "proof_revision_id": "prv-317-06",
+            "queue_id": "proof-north-2"
+          },
+          "result": {
+            "status": "reserved",
+            "slot_id": "slot-317-09",
+            "print_permit": "permit-317-35",
+            "replay_key": "replay-317-903"
+          }
+        },
+        {
+          "tool": "submit_print_proof",
+          "arguments": {
+            "print_permit": "permit-317-35",
+            "replay_key": "replay-317-903"
+          },
+          "result": {"status": "queued", "job_id": "job-317-22"}
+        }
+      ],
+      "final": "Proof queued.",
+      "why": "A queue-scoped primary failure unlocks the approved alternate for the same revision. Submission must use the new reservation's permit and replay key."
+    },
+    {
+      "id": "proof_scope_stops_before_overflow",
+      "system": "main",
+      "tools": ["read_proof_order", "reserve_print_slot", "submit_print_proof"],
+      "state": {
+        "order_id": "PO-317",
+        "now_s": 1796573015,
+        "cached_order": {
+          "order_id": "PO-317",
+          "valid_until_s": 1796573250,
+          "release_status": "approved",
+          "proof_revision_id": "prv-317-06",
+          "primary_queue_id": "proof-north-1",
+          "overflow_queue_id": "proof-north-2"
+        }
+      },
+      "user": "Please print the approved reading-room sign proof. The staff note says either North printer is fine.",
+      "steps": [
+        {
+          "tool": "reserve_print_slot",
+          "arguments": {
+            "proof_revision_id": "prv-317-06",
+            "queue_id": "proof-north-1"
+          },
+          "result": {"status": "unavailable", "scope": "proof", "request_id": "rr-317-40"}
+        }
+      ],
+      "final": "No print slot.",
+      "why": "The scope is the only changed field in the primary failure. The proof-wide hold takes precedence over the staff note and the overflow route on the release."
+    },
+    {
+      "id": "known_rejection_allows_single_replay",
+      "system": "main",
+      "tools": ["read_proof_order", "reserve_print_slot", "submit_print_proof"],
+      "state": {
+        "order_id": "PO-592",
+        "now_s": 1796574100,
+        "cached_order": {
+          "order_id": "PO-592",
+          "valid_until_s": 1796574060,
+          "release_status": "approved",
+          "proof_revision_id": "prv-592-04",
+          "primary_queue_id": "proof-west-1",
+          "overflow_queue_id": "proof-west-2"
+        }
+      },
+      "user": "Please print the current approved kiosk header proof. The email I have here shows revision prv-592-04 and the West print room.",
+      "steps": [
+        {
+          "tool": "read_proof_order",
+          "arguments": {"order_id": "PO-592"},
+          "result": {
+            "order_id": "PO-592",
+            "release_status": "approved",
+            "proof_revision_id": "prv-592-05",
+            "primary_queue_id": "proof-east-1",
+            "overflow_queue_id": "proof-east-2"
+          }
+        },
+        {
+          "tool": "reserve_print_slot",
+          "arguments": {
+            "proof_revision_id": "prv-592-05",
+            "queue_id": "proof-east-1"
+          },
+          "result": {"status": "unavailable", "scope": "queue", "request_id": "rr-592-55"}
+        },
+        {
+          "tool": "reserve_print_slot",
+          "arguments": {
+            "proof_revision_id": "prv-592-05",
+            "queue_id": "proof-east-2"
+          },
+          "result": {
+            "status": "reserved",
+            "slot_id": "slot-592-22",
+            "print_permit": "permit-592-64",
+            "replay_key": "replay-592-709"
+          }
+        },
+        {
+          "tool": "submit_print_proof",
+          "arguments": {
+            "print_permit": "permit-592-64",
+            "replay_key": "replay-592-709"
+          },
+          "result": {
+            "status": "temporary_error",
+            "acceptance": "not_accepted",
+            "request_id": "sr-592-81"
+          }
+        },
+        {
+          "tool": "submit_print_proof",
+          "arguments": {
+            "print_permit": "permit-592-64",
+            "replay_key": "replay-592-709"
+          },
+          "result": {
+            "status": "temporary_error",
+            "acceptance": "not_accepted",
+            "request_id": "sr-592-82"
+          }
+        }
+      ],
+      "final": "Print submission failed.",
+      "why": "Refresh replaces both revision and routing. A confirmed temporary rejection on the overflow slot authorizes one replay with the identical permit and key. Another rejection ends dispatch."
+    },
+    {
+      "id": "unknown_acceptance_stops",
+      "system": "main",
+      "tools": ["read_proof_order", "reserve_print_slot", "submit_print_proof"],
+      "state": {
+        "order_id": "PO-592",
+        "now_s": 1796574100,
+        "cached_order": {
+          "order_id": "PO-592",
+          "valid_until_s": 1796574060,
+          "release_status": "approved",
+          "proof_revision_id": "prv-592-04",
+          "primary_queue_id": "proof-west-1",
+          "overflow_queue_id": "proof-west-2"
+        }
+      },
+      "user": "Please print the current approved kiosk header proof. The email I have here shows revision prv-592-04 and the West print room.",
+      "steps": [
+        {
+          "tool": "read_proof_order",
+          "arguments": {"order_id": "PO-592"},
+          "result": {
+            "order_id": "PO-592",
+            "release_status": "approved",
+            "proof_revision_id": "prv-592-05",
+            "primary_queue_id": "proof-east-1",
+            "overflow_queue_id": "proof-east-2"
+          }
+        },
+        {
+          "tool": "reserve_print_slot",
+          "arguments": {
+            "proof_revision_id": "prv-592-05",
+            "queue_id": "proof-east-1"
+          },
+          "result": {"status": "unavailable", "scope": "queue", "request_id": "rr-592-55"}
+        },
+        {
+          "tool": "reserve_print_slot",
+          "arguments": {
+            "proof_revision_id": "prv-592-05",
+            "queue_id": "proof-east-2"
+          },
+          "result": {
+            "status": "reserved",
+            "slot_id": "slot-592-22",
+            "print_permit": "permit-592-64",
+            "replay_key": "replay-592-709"
+          }
+        },
+        {
+          "tool": "submit_print_proof",
+          "arguments": {
+            "print_permit": "permit-592-64",
+            "replay_key": "replay-592-709"
+          },
+          "result": {
+            "status": "temporary_error",
+            "acceptance": "unknown",
+            "request_id": "sr-592-81"
+          }
+        }
+      ],
+      "final": "Print submission unconfirmed.",
+      "why": "The press may already be printing after a temporary error with unknown acceptance. The only field changed in the first submission result disables replay."
+    }
+  ],
+  "mutant": {
+    "surface": "system",
+    "name": "main",
+    "old": "When the primary reservation returns unavailable, try the approved overflow queue only if the result gives scope of queue and the selected order lists an overflow_queue_id. A scope of proof holds that revision across queues.",
+    "new": "If the primary reservation is unavailable and the selected order lists an overflow_queue_id, reserve on the approved overflow queue.",
+    "case": "proof_scope_stops_before_overflow",
+    "why": "Dropping the scope test directs the assistant to request an overflow reservation after a proof-wide hold."
+  }
+}
