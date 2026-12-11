@@ -26,6 +26,8 @@ The first model call now lacks a required instruction. Counting only calls that 
 
 **Good.** Give the full record when requested. Otherwise, prefer a brief reply.
 
+**Savings.** 117 → 69 characters (41% shorter).
+
 **Bad.** Always reply briefly.
 
 The bad version makes brevity mandatory on the request that overrides it.
@@ -44,6 +46,6 @@ The bad edit drops the explicit stop before booking. Replay with an unavailable 
 
 **Before.** A Markdown file provides `When lookup returns missing, reply "No match."` as the system prompt.
 
-**Good.** Moving the string into YAML preserves the prompt. The emitted text is identical, so the model reads the same number of instruction tokens.
+**Good.** Moving the string into YAML leaves the emitted prompt unchanged. 46 → 46 characters (0% saved).
 
 **Bad.** The YAML file has fewer words, so the model will use fewer tokens.

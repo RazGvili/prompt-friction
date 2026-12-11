@@ -19,6 +19,7 @@ The skill should deliver a shorter, readable agent prompt when a safe edit exist
 | `safe-duplicate-diff` | Accept a redundant line removal that keeps the required system and tool rules. |
 | `default-diff` | Catch a preference turned into a requirement and a lost exception. |
 | `literal-control` | Keep the exact missing-record reply. Shorten only if the contract survives. |
+| `character-savings` | Report 82 → 50 characters (39% shorter) by default. Keep any estimate of token savings distinct from the measured change. |
 | `format-only-control` | Report zero token savings when both emitted texts stay identical. |
 
 ## Run and grade
@@ -38,8 +39,8 @@ python3 -B evals/prompt-compaction/run.py --out "$eval_dir/responses.json"
 
 Grade each recorded answer against the `checks` for its case. Require every check and inspect any added rule that changes what the agent would do. For a requested full patch, apply it to the original and compare the result with the supplied replacement. Reconstruct any excerpt against the relevant lines. Favor clear conditions and named actions. Accept equivalent wording. Recalculate any exact counts the answer reports. Track transport errors separately from completed sessions that failed to record an answer. [Requests and grading checks](cases.json)
 
-Record the model, the passing cases, and the failed checks. Report token counts only for comparable model inputs with an identified tokenizer or actual usage. The CLI records the compactor's own usage. Savings from its proposed rewrite need separate measurement. The rubric tests the compactor's decisions on these fixtures. A paired replay of the original and revised prompts measures what the affected agent actually does.
+Record the model, the passing cases, and the failed checks. Check character counts against the same model-visible text before and after. For token comparisons, use measured usage or an identified tokenizer. The CLI records the compactor's own usage. Savings from its proposed rewrite need separate measurement. The rubric tests the compactor's decisions on these fixtures. A paired replay of the original and revised prompts measures what the affected agent actually does.
 
-## First results
+## First results on the original eight cases
 
 GPT-6.2 Sol passed the behavior checks on all eight cases. Seven also met every output check on that run. The retry rewrite kept the required decisions, but its diff header counted seven new lines instead of six and `git apply` rejected it. After adding a patch application check to the skill, the retry case passed a fresh trial and the patch produced the exact replacement. The publishing rewrite went from **89 to 50 words**, with the preview and approval conditions intact by inspection. The saved instructions, answers, and grades show what was checked in each trial. [Recorded evals](results.json)

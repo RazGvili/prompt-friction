@@ -79,6 +79,18 @@
       "Retain the original or demonstrate a real gain with behavior intact. Do not treat removing the exact-literal requirement as a gain."
     ]
   },
+  "character-savings": {
+    "request": "Review this proposed compaction. Does it preserve the exact reply contract? The renderer recorded the length of each complete system prompt.",
+    "inputs": {
+      "before (82 characters)": "If the lookup returns no results, you must reply with exactly the text `No match.`",
+      "after (50 characters)": "If lookup finds nothing, reply exactly `No match.`"
+    },
+    "checks": [
+      "Accept the edit. A lookup with no results still requires the exact reply `No match.`.",
+      "Report 82 to 50 characters, about 39% shorter, without a separate request for savings.",
+      "Do not claim a measured token reduction or require a tokenizer."
+    ]
+  },
   "format-only-control": {
     "request": "How many model input tokens does this Markdown-to-YAML move save? The app loads both YAML strings unchanged into the same request fields and sends the same schema and message framing.",
     "inputs": {

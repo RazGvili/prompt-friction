@@ -21,4 +21,4 @@ Compare an ordinary case and a case at each changed boundary. Use existing tests
 
 Give a reviewable diff and make the revised text available in the file or response. Use a diff tool when available. Check that a full patch applies to the original and produces the revised text. Label partial diffs as excerpts. Say which cases you ran, which you checked by inspection, and what remains unverified. Keep the original when the safe revision offers no meaningful gain.
 
-Use a tokenizer for the same model and scope to count tokens in the effective before and after text. A word or character counter can give a labeled fallback. Give numeric counts only from a counter you used. If no counter is available, say savings are unmeasured. Identical effective inputs save zero tokens.
+Count characters in the text the model receives, using the same scope before and after. Report both counts and the percentage change. Character savings only approximate token savings. If you can't measure, say so instead of guessing.
